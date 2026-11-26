@@ -10,16 +10,16 @@ Pass when every source has a full SHA-256 and stable identity; source PDFs remai
 Evidence: inventory report, checksum comparison, fixture test.
 
 ## QG-02 — Manifest and Provenance Integrity
-Pass when every output identifies its source hash; every page has a 1-based physical page number; canonical paths are project-relative; missing legacy provenance is marked unknown rather than invented.
+Pass when every output identifies its source hash; every page has a 1-based physical page number; canonical paths are corpus-root-relative; missing legacy provenance is explicitly unknown rather than invented.
 Evidence: manifest validation and schema tests.
 
 ## QG-03 — Extraction Structural Integrity
-Pass when every JSONL file parses; observed records match expected page coverage unless a documented partial status exists; page numbers are unique and in range; hashes match; missing, duplicate, malformed, and empty records are reported.
-Evidence: read-only extraction audit.
+Pass when every JSONL file parses; observed records match expected page coverage unless a documented partial status exists; page numbers are unique and in range; manifest and page hashes agree; missing, duplicate, malformed, and empty records are reported.
+Evidence: read-only extraction audit, including synthetic fixtures.
 
 ## QG-04 — Extraction Content Quality
 Pass when no unresolved high-impact anomaly remains unreviewed for documents intended for indexing; watermark-only and repeated-boilerplate documents are flagged; low-text pages are reported with source and physical page number; thresholds are documented as heuristics.
-Evidence: quality report and human review queue.
+Evidence: quality report and human review queue. Short pages alone are not failure evidence.
 
 ## QG-05 — Metadata Integrity
 Pass when candidate and verified metadata are distinct; missing values remain unknown; a verified record has a verification source; publication year is not inferred from PDF creation date alone.
@@ -48,6 +48,10 @@ Evidence: DOCX inspection and manual template comparison.
 ## QG-11 — Offline and Resource Operation
 Pass when core inventory, audit, import, and lexical retrieval work without network once dependencies are installed; all-page corpus is not loaded into RAM; processing is bounded and resumable; no hidden external API call occurs.
 Evidence: network-disabled smoke test and resource-aware implementation review.
+
+## First Audit Task Test Gate
+
+The M1 auditor uses Python standard-library unittest and temporary directories. No new test dependency is needed. Minimum fixture coverage is specified in CODEX_HANDOFF.md. Real corpus findings are reported separately from synthetic test results. The auditor must not open source PDFs or rewrite existing extraction outputs.
 
 ## Gate Status at Baseline
 
