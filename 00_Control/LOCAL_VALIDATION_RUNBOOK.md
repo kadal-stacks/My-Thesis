@@ -23,7 +23,8 @@ Inspect:
 - 38 expected source/extraction records.
 - pass, review_required and fail counts.
 - exact filename and physical page for every structural/content issue.
-- the two known candidates: Jiang et al. early-access notice and New Equations watermark-only pages.
+- empty and low-text pages; these now trigger human review rather than silently passing.
+- the two known candidates: Jiang et al. early-access/front-matter anomaly (confirm its extent page by page) and New Equations watermark-only pages.
 - any false positive/false negative caused by the heuristic thresholds.
 
 The audit command exits with code 1 when one or more individual documents have structural failures. This is not automatically a corpus-wide stop. Confirm that the manifest/report is readable and that failures are isolated to named documents. The importer keeps those source records in the inventory and excludes their page text from search. Continue with the other quality-pass documents when the corpus-level manifests are coherent.
@@ -43,7 +44,8 @@ Check:
 - no hash/page coverage errors.
 - SQLite integrity_check is ok and foreign_key_violations is empty.
 - FTS5 is available.
-- repeated db-import is safe and does not duplicate pages.
+- repeated db-import with unchanged source pages is safe and preserves existing evidence.
+- if extracted page content or source quality changes after evidence is curated, import must abort rather than replace or orphan the cited page; preserve the database and investigate the changed source before proceeding.
 
 Run exact-term smoke queries based on the current corpus:
 
@@ -55,7 +57,7 @@ For one returned hit, call page with its exact source_id and physical page numbe
 
 ## 3. M5 — Evidence workflow
 
-The commands and schema are implemented. Do not manufacture real evidence records to make the database look populated. Use only researcher-selected excerpts checked against the PDF. Evidence starts unverified; source_checked and researcher_verified require human action.
+The commands and schema are implemented. Do not manufacture real evidence records to make the database look populated. Use only researcher-selected excerpts checked against the PDF. Evidence starts unverified; source_checked and researcher_verified require human action. A non-literal transcription correction requires a --locator-note explaining what was checked against the PDF.
 
 Validate CRUD and context-pack behavior using synthetic unit tests. If a real evidence item is manually created, preserve source_id, filename and physical page. Never label extracted text as researcher-verified automatically.
 
@@ -82,7 +84,7 @@ Before using an actual thesis draft:
 - compare against the current university template and official writing guide;
 - report visual differences. Do not silently change the official template.
 
-Citation style is not assumed. The generator uses only explicitly verified metadata for author/year citations; unverified metadata gets a visible verification marker. Confirm the UI's required citation style before using exported references as final.
+Citation style is not assumed. Section-level evidence links are emitted as visible [CITATION TO FORMAT] or [VERIFY CITATION] placeholders after section text; this does not establish sentence-level citation placement. Unknown or rejected evidence links block export, and non-pass source quality is flagged. Researchers must place citations at the correct claim locations and confirm the UI's required citation style before using exported references as final.
 
 ## 6. Required work receipt
 
