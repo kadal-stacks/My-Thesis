@@ -284,7 +284,16 @@ class WorkflowTests(unittest.TestCase):
     def test_docx_refuses_unknown_section_evidence(self):
         did = tc.draft_create(self.db, "Unknown evidence test", None, None)
         missing = "12345678-1234-1234-1234-123456789012"
-        tc.draft_section(self.db, did, "Unsupported", "Claim.", [missing], None)
+        section_id = tc.draft_section(self.db, did, "Unsupported", "Claim.", [], None)
+        c = tc.connect(self.db)
+        try:
+            c.execute(
+                "UPDATE draft_sections SET evidence_ids=? WHERE section_id=?",
+                (json.dumps([missing]), section_id)
+            )
+            c.commit()
+        finally:
+            c.close()
         template = self.root / "unknown-template.docx"
         output = self.root / "unknown-output.docx"
         with zipfile.ZipFile(template, "w") as z:
