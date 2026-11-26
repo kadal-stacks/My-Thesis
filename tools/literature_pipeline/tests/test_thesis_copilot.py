@@ -471,6 +471,25 @@ class ImportTests(unittest.TestCase):
         finally:
             c.close()
 
+    def test_stale_extraction_hash_removes_previously_indexed_pages(self):
+        tc.do_import(self.root, self.db, include_review=False)
+        extracts = tc.loadj(self.root / tc.EXTRACTION)
+        extracts["documents"][0]["sha256"] = "f" * 64
+        tc.writej(self.root / tc.EXTRACTION, extracts)
+        result = tc.do_import(self.root, self.db, include_review=False)
+        self.assertTrue(any("manifest hash mismatch" in x["error"] for x in result["errors"]))
+        c = tc.connect(self.db)
+        try:
+            sid = "sha256:" + "d" * 64
+            self.assertEqual(0, c.execute(
+                "SELECT COUNT(*) FROM pages WHERE source_id=?", (sid,)
+            ).fetchone()[0])
+            self.assertEqual(0, c.execute(
+                "SELECT COUNT(*) FROM pages_fts WHERE source_id=?", (sid,)
+            ).fetchone()[0])
+        finally:
+            c.close()
+
     def test_reaudit_removes_pages_when_source_becomes_review_required(self):
         tc.do_import(self.root, self.db, include_review=False)
         audit = tc.loadj(self.root / tc.AUDIT_JSON)
