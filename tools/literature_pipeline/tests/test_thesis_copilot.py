@@ -31,7 +31,8 @@ class AuditTests(unittest.TestCase):
         return path
 
     def item(self, name, pages, digest="a" * 64):
-        return {"filename": "fixture.pdf", "page_count": pages, "sha256": digest, "output_file": name}
+        return {"filename": "fixture.pdf", "page_count": pages, "profile_page_count": pages,
+                "sha256": digest, "profile_sha256": digest, "output_file": name}
 
     def test_valid_multipage_document(self):
         rows = [
@@ -56,6 +57,36 @@ class AuditTests(unittest.TestCase):
             "profiling_extraction_page_count_mismatch" in issue
             for issue in result["structural_issues"]
         ))
+
+    def test_missing_manifest_source_hash_fails(self):
+        self.write_jsonl("missing-hash.jsonl", [
+            {"page_number": 1, "sha256": "a" * 64, "text": "A substantive page of source text."}
+        ])
+        item = self.item("missing-hash.jsonl", 1)
+        item["extraction_sha256"] = None
+        result = tc.audit_document(item, self.outdir)
+        self.assertEqual("fail", result["status"])
+        self.assertIn("missing_or_invalid_extraction_manifest_sha256", result["structural_issues"])
+
+    def test_missing_profiling_record_fails(self):
+        self.write_jsonl("orphan-extraction.jsonl", [
+            {"page_number": 1, "sha256": "a" * 64, "text": "A substantive page of source text."}
+        ])
+        item = self.item("orphan-extraction.jsonl", 1)
+        item["profile_record_missing"] = True
+        result = tc.audit_document(item, self.outdir)
+        self.assertEqual("fail", result["status"])
+        self.assertIn("missing_profiling_manifest_record", result["structural_issues"])
+
+    def test_missing_expected_page_count_fails(self):
+        self.write_jsonl("missing-count.jsonl", [
+            {"page_number": 1, "sha256": "a" * 64, "text": "A substantive page of source text."}
+        ])
+        item = self.item("missing-count.jsonl", 1)
+        item["page_count"] = None
+        result = tc.audit_document(item, self.outdir)
+        self.assertEqual("fail", result["status"])
+        self.assertIn("missing_or_invalid_expected_page_count", result["structural_issues"])
 
     def test_empty_page_is_reported_but_not_automatically_failure(self):
         rows = [
