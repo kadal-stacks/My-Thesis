@@ -1,0 +1,216 @@
+from __future__ import annotations
+
+import importlib.util
+import json
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "thesis_copilot.py"
+spec = importlib.util.spec_from_file_location("thesis_copilot", SCRIPT)
+tc = importlib.util.module_from_spec(spec)
+assert spec.loader is not None
+spec.loader.exec_module(tc)
+
+
+class AuditTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.outdir = self.root / "text"
+        self.outdir.mkdir()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def write_jsonl(self, name, rows):
+        path = self.outdir / name
+        path.write_text("".join(json.dumps(x) + "\n" for x in rows), encoding="utf-8")
+        return path
+
+    def item(self, name, pages, digest="a" * 64):
+        return {"filename": "fixture.pdf", "page_count": pages, "sha256": digest, "output_file": name}
+
+    def test_valid_multipage_document(self):
+        rows = [
+            {"page_number": 1, "sha256": "a" * 64, "text": "Introduction to the physical model and its assumptions."},
+            {"page_number": 2, "sha256": "a" * 64, "text": "Methods describe the sensor and the calibration experiment."},
+        ]
+        self.write_jsonl("valid.jsonl", rows)
+        result = tc.audit_document(self.item("valid.jsonl", 2), self.outdir)
+        self.assertEqual("pass", result["status"])
+
+    def test_empty_page_is_reported_but_not_automatically_failure(self):
+        rows = [
+            {"page_number": 1, "sha256": "a" * 64, "text": ""},
+            {"page_number": 2, "sha256": "a" * 64, "text": "A substantive scientific page with distinct content."},
+        ]
+        self.write_jsonl("empty.jsonl", rows)
+        result = tc.audit_document(self.item("empty.jsonl", 2), self.outdir)
+        self.assertIn(1, result["empty_pages"])
+        self.assertNotEqual("fail", result["status"])
+
+    def test_malformed_jsonl_fails(self):
+        (self.outdir / "bad.jsonl").write_text('{"page_number":1}\n{broken\n', encoding="utf-8")
+        result = tc.audit_document(self.item("bad.jsonl", 1), self.outdir)
+        self.assertEqual("fail", result["status"])
+        self.assertTrue(any("jsonl_parse_error" in x for x in result["structural_issues"]))
+
+    def test_duplicate_missing_out_of_range_and_noninteger_pages_fail(self):
+        rows = [
+            {"page_number": 1, "sha256": "a" * 64, "text": "one"},
+            {"page_number": 1, "sha256": "a" * 64, "text": "duplicate"},
+            {"page_number": 3, "sha256": "a" * 64, "text": "outside"},
+            {"page_number": "x", "sha256": "a" * 64, "text": "bad number"},
+        ]
+        self.write_jsonl("pages.jsonl", rows)
+        result = tc.audit_document(self.item("pages.jsonl", 2), self.outdir)
+        self.assertEqual("fail", result["status"])
+        joined = " ".join(result["structural_issues"])
+        self.assertIn("duplicate_page_numbers", joined)
+        self.assertIn("missing_pages", joined)
+        self.assertIn("out_of_range_pages", joined)
+        self.assertIn("invalid_page_number", joined)
+
+    def test_hash_mismatch_fails(self):
+        self.write_jsonl("hash.jsonl", [{"page_number": 1, "sha256": "b" * 64, "text": "text"}])
+        result = tc.audit_document(self.item("hash.jsonl", 1), self.outdir)
+        self.assertEqual("fail", result["status"])
+        self.assertIn("manifest_page_hash_mismatch", result["structural_issues"])
+
+    def test_repeated_watermark_is_review_required(self):
+        text = "Unauthenticated | Downloaded 11/22/26 07:13 AM UTC"
+        rows = [{"page_number": n, "sha256": "a" * 64, "text": text} for n in range(1, 7)]
+        self.write_jsonl("watermark.jsonl", rows)
+        result = tc.audit_document(self.item("watermark.jsonl", 6), self.outdir)
+        self.assertEqual("review_required", result["status"])
+        self.assertIn("watermark_dominated_document", result["content_warnings"])
+
+    def test_short_notice_page_is_review_required(self):
+        self.write_jsonl("notice.jsonl", [{
+            "page_number": 1, "sha256": "a" * 64,
+            "text": "This article is available online. Early Access version. Published online."
+        }])
+        result = tc.audit_document(self.item("notice.jsonl", 1), self.outdir)
+        self.assertEqual("review_required", result["status"])
+        self.assertIn("notice_dominated_short_document", result["content_warnings"])
+
+    def test_windows_absolute_path_resolves_by_basename(self):
+        resolved = tc.safe_manifest_output(
+            r"C:\Users\SomeUser\Documents\Skripsi\01_Literature\extracted\text\paper.jsonl",
+            self.outdir,
+        )
+        self.assertEqual(self.outdir.resolve() / "paper.jsonl", resolved)
+
+    def test_path_traversal_is_rejected(self):
+        with self.assertRaises(ValueError):
+            tc.safe_manifest_output("../../outside.jsonl", self.outdir)
+
+
+class WorkflowTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.db = self.root / "test.sqlite3"
+        self.fts = tc.db_init(self.db)
+        self.sid = "sha256:" + "c" * 64
+        self.conn = tc.connect(self.db)
+        self.conn.execute(
+            "INSERT INTO sources VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+            (self.sid, "c" * 64, "paper.pdf", "paper.pdf", 123, 1, "ok", "pass",
+             json.dumps({"pdf_metadata_title": "Test paper"}), "candidate", tc.stamp())
+        )
+        self.conn.execute(
+            "INSERT INTO pages VALUES(?,?,?,?,?,?,?,?,?)",
+            (self.sid + ":p000001", self.sid, 1,
+             "This is a source excerpt about soft sensors and process monitoring.",
+             68, "unknown_legacy", None, None, "pass")
+        )
+        if self.fts:
+            self.conn.execute("INSERT INTO pages_fts VALUES(?,?,?,?,?)",
+                               (self.sid + ":p000001", self.sid, "paper.pdf", 1,
+                                "This is a source excerpt about soft sensors and process monitoring."))
+        self.conn.commit()
+
+    def tearDown(self):
+        self.conn.close()
+        self.tmp.cleanup()
+
+    def test_search_has_page_provenance(self):
+        if not self.fts:
+            self.skipTest("SQLite build does not include FTS5")
+        rows = tc.do_search(self.db, "soft sensors", 5, False, None)
+        self.assertEqual(1, len(rows))
+        self.assertEqual(1, rows[0]["page_number"])
+        self.assertEqual(self.sid, rows[0]["source_id"])
+
+    def test_evidence_round_trip_and_context_pack(self):
+        eid = tc.add_evidence(
+            self.db, self.sid, 1, "supporting_statement",
+            "soft sensors and process monitoring", "Identifies the topic",
+            "Potentially relevant to the research question", False
+        )
+        tc.evidence_update(self.db, eid, "Finding", "Interpretation", "source_checked")
+        pack = tc.context_pack(self.db, [eid], 5000)
+        self.assertIn(eid, pack)
+        self.assertIn("Physical PDF page: 1", pack)
+        self.assertIn("source excerpt", pack.lower())
+
+    def test_matrix_and_draft_validation(self):
+        eid = tc.add_evidence(
+            self.db, self.sid, 1, "methodology",
+            "soft sensors and process monitoring", None, None, False
+        )
+        mid = tc.matrix_add(
+            self.db, self.sid,
+            {"methodology": "Documented in source", "main_findings": "Not yet verified"},
+            [eid], "candidate"
+        )
+        self.assertTrue(mid)
+        count = tc.matrix_export(self.db, self.root / "matrix.csv")
+        self.assertEqual(1, count)
+        did = tc.draft_create(self.db, "Bab II", "Bab II", None)
+        tc.draft_section(self.db, did, "Soft Sensor", "A draft paragraph.", [eid], None)
+        check = tc.draft_check(self.db, did)
+        self.assertEqual("review_required", check["status"])
+        self.assertTrue(any(x["issue"] == "evidence_not_verified" for x in check["findings"]))
+
+    def test_docx_export_creates_copy_and_preserves_template(self):
+        did = tc.draft_create(self.db, "Draft title", "Bab I", None)
+        tc.draft_section(self.db, did, "Background", "A paragraph.", [], None)
+        template = self.root / "template.docx"
+        output = self.root / "generated.docx"
+        document = ET.Element("{%s}document" % tc.W)
+        body = ET.SubElement(document, "{%s}body" % tc.W)
+        p = ET.SubElement(body, "{%s}p" % tc.W)
+        r = ET.SubElement(p, "{%s}r" % tc.W)
+        t = ET.SubElement(r, "{%s}t" % tc.W)
+        t.text = "Template content"
+        sect = ET.SubElement(body, "{%s}sectPr" % tc.W)
+        with zipfile.ZipFile(template, "w") as z:
+            z.writestr("word/document.xml", ET.tostring(document, encoding="utf-8", xml_declaration=True))
+            z.writestr("[Content_Types].xml", "<Types/>")
+        before = template.read_bytes()
+        result = tc.export_docx(self.db, did, template, output)
+        self.assertTrue(output.is_file())
+        self.assertEqual(before, template.read_bytes())
+        self.assertTrue(result["template_preserved"])
+        with zipfile.ZipFile(output) as z:
+            xml = ET.fromstring(z.read("word/document.xml"))
+            text = "".join(x.text or "" for x in xml.findall(".//{%s}t" % tc.W))
+            self.assertIn("Draft title", text)
+            self.assertIn("Background", text)
+
+    def test_docx_cannot_overwrite_template(self):
+        did = tc.draft_create(self.db, "Title", None, None)
+        template = self.root / "template.docx"
+        with zipfile.ZipFile(template, "w") as z:
+            z.writestr("word/document.xml", "<w:document xmlns:w='%s'><w:body/></w:document>" % tc.W)
+        with self.assertRaises(ValueError):
+            tc.export_docx(self.db, did, template, template)
+
+
+if __name__ == "__main__":
+    unittest.main()
