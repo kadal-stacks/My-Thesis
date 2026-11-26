@@ -225,6 +225,11 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(self.sid, rows[0]["source_id"])
 
     def test_nonliteral_evidence_requires_a_locator_note(self):
+        with self.assertRaisesRegex(ValueError, "must not be empty"):
+            tc.add_evidence(
+                self.db, self.sid, 1, "direct_quote", "   ",
+                None, None, False
+            )
         with self.assertRaises(ValueError):
             tc.add_evidence(
                 self.db, self.sid, 1, "direct_quote", "corrected transcription",
