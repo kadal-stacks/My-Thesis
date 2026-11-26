@@ -357,6 +357,12 @@ def do_import(root: Path, db: Path, include_review: bool) -> dict[str, Any]:
     summary = {"sources_imported": 0, "pages_imported": 0, "pages_skipped": 0, "errors": [], "fts5": False}
     try:
         conn.executescript(SCHEMA)
+        conn.execute(
+            "INSERT INTO schema_meta(key,value) VALUES('schema_version',?) "
+            "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+            (str(SCHEMA_VERSION),)
+        )
+        conn.execute("PRAGMA user_version=1")
         try:
             conn.execute("CREATE VIRTUAL TABLE IF NOT EXISTS pages_fts USING "
                          "fts5(page_id UNINDEXED,source_id UNINDEXED,filename UNINDEXED,"
@@ -467,7 +473,8 @@ def do_search(db: Path, query: str, limit: int, include_review: bool, sid: str |
             params.append(sid)
         params.append(max(1,min(100,limit)))
         sql="""SELECT p.page_id,p.source_id,s.filename,p.page_number,
-        snippet(pages_fts,4,'[',']',' ... ',18) AS excerpt,p.text,s.quality_status
+        snippet(pages_fts,4,'[',']',' ... ',18) AS excerpt,p.text AS context_text,
+        s.quality_status,s.metadata_verification_status
         FROM pages_fts JOIN pages p ON p.page_id=pages_fts.page_id
         JOIN sources s ON s.source_id=p.source_id WHERE """+" AND ".join(where)+"""
         ORDER BY bm25(pages_fts) LIMIT ?"""
@@ -607,9 +614,13 @@ def db_check(db: Path) -> dict[str, Any]:
             fts=True
         except sqlite3.OperationalError:
             fts=False
+        fts_count = c.execute("SELECT COUNT(*) FROM pages_fts").fetchone()[0] if fts else None
+        page_count = counts["pages"]
         return {"integrity_check":integrity,"foreign_key_violations":fk,
-                "fts5_index_available":fts,"counts":counts,
-                "status":"pass" if integrity=="ok" and not fk else "fail"}
+                "fts5_index_available":fts,"fts_rows":fts_count,"page_rows":page_count,
+                "fts_page_count_matches":(fts_count == page_count) if fts else False,
+                "counts":counts,
+                "status":"pass" if integrity=="ok" and not fk and fts and fts_count == page_count else "fail"}
     finally:
         c.close()
 
@@ -725,7 +736,10 @@ def draft_check(db: Path,did: str) -> dict[str,Any]:
                     (r["quality_status"]!="pass","source_quality_not_pass"),
                     (r["metadata_verification_status"]!="verified","metadata_not_verified")
                 ]:
-                    if cond: findings.append({"severity":"review_required","section":s["heading"],"issue":issue,"filename":r["filename"],"evidence_id":eid})
+                    if r["verification_status"] == "rejected":
+                    findings.append({"severity":"fail","section":s["heading"],"issue":"rejected_evidence_linked","filename":r["filename"],"evidence_id":eid})
+                elif cond:
+                    findings.append({"severity":"review_required","section":s["heading"],"issue":issue,"filename":r["filename"],"evidence_id":eid})
         status="fail" if any(x["severity"]=="fail" for x in findings) else ("review_required" if findings else "pass")
         return {"draft_id":did,"title":d["title"],"sections":len(sections),
                 "linked_evidence_count":len(linked),"status":status,"findings":findings,
@@ -758,6 +772,8 @@ def export_docx(db: Path,did: str,template: Path,output: Path) -> dict[str,Any]:
                 FROM evidence e JOIN sources s ON s.source_id=e.source_id WHERE e.evidence_id=?""",(eid,)).fetchone()
                 if row:
                     x=dict(row)
+                    if x["verification_status"] == "rejected":
+                        raise ValueError("Cannot export a draft linked to rejected evidence: " + eid)
                     x["verified_meta"]={r["field_name"]:r["field_value"] for r in c.execute(
                         "SELECT field_name,field_value FROM bibliographic_metadata WHERE source_id=? AND verification_status='verified'",
                         (x["source_id"],))}
@@ -772,7 +788,7 @@ def export_docx(db: Path,did: str,template: Path,output: Path) -> dict[str,Any]:
                 return "[VERIFY CITATION: "+e["filename"]+", PDF p. "+str(e["page_number"])+"]"
             meta=e["verified_meta"]; author=meta.get("authors") or "Author not verified"
             year=meta.get("publication_year") or "n.d."
-            return "("+str(author)+", "+str(year)+", PDF p. "+str(e["page_number"])+")"
+            return "[CITATION TO FORMAT: "+str(author)+" | "+str(year)+" | PDF p. "+str(e["page_number"])+"]"
         return re.sub(r"\[EVIDENCE:([0-9a-fA-F-]{36})\]",repl,text)
 
     output.parent.mkdir(parents=True,exist_ok=True)

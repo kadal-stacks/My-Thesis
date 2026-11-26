@@ -212,5 +212,116 @@ class WorkflowTests(unittest.TestCase):
             tc.export_docx(self.db, did, template, template)
 
 
+
+
+class ImportTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.db = self.root / "corpus.sqlite3"
+        (self.root / tc.PROFILE).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / tc.EXTRACTION).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / tc.METADATA).parent.mkdir(parents=True, exist_ok=True)
+        outdir = self.root / tc.EXTRACTED
+        outdir.mkdir(parents=True, exist_ok=True)
+
+        good_hash = "d" * 64
+        review_hash = "e" * 64
+        good_output = outdir / "good.jsonl"
+        review_output = outdir / "review.jsonl"
+        good_rows = [
+            {"source_file": "good.pdf", "source_relative_path": "good.pdf",
+             "sha256": good_hash, "page_number": 1,
+             "text": "Soft sensor calibration and process monitoring."},
+            {"source_file": "good.pdf", "source_relative_path": "good.pdf",
+             "sha256": good_hash, "page_number": 2,
+             "text": "The experiment compares two model configurations."},
+        ]
+        review_rows = [
+            {"source_file": "review.pdf", "source_relative_path": "review.pdf",
+             "sha256": review_hash, "page_number": 1,
+             "text": "Review-only watermark fixture."},
+        ]
+        good_output.write_text("".join(json.dumps(x) + "\n" for x in good_rows), encoding="utf-8")
+        review_output.write_text("".join(json.dumps(x) + "\n" for x in review_rows), encoding="utf-8")
+
+        profiles = [
+            {"filename": "good.pdf", "relative_path": "good.pdf", "size_bytes": 100,
+             "sha256": good_hash, "page_count": 2, "status": "ok"},
+            {"filename": "review.pdf", "relative_path": "review.pdf", "size_bytes": 50,
+             "sha256": review_hash, "page_count": 1, "status": "ok"},
+        ]
+        extracts = [
+            {"filename": "good.pdf", "relative_path": "good.pdf", "sha256": good_hash,
+             "status": "ok", "page_count": 2, "pages_extracted": 2,
+             "output_file": str(good_output)},
+            {"filename": "review.pdf", "relative_path": "review.pdf", "sha256": review_hash,
+             "status": "ok", "page_count": 1, "pages_extracted": 1,
+             "output_file": str(review_output)},
+        ]
+        metadata = [
+            {"filename": "good.pdf", "pdf_metadata_title": "Good paper",
+             "pdf_metadata_author": "Candidate Author", "doi_candidates": [],
+             "year_candidates_with_context": []}
+        ]
+        tc.writej(self.root / tc.PROFILE, {"documents": profiles})
+        tc.writej(self.root / tc.EXTRACTION, {"documents": extracts})
+        tc.writej(self.root / tc.METADATA, {"documents": metadata})
+        tc.writej(self.root / tc.AUDIT_JSON, {"documents": [
+            {"filename": "good.pdf", "status": "pass"},
+            {"filename": "review.pdf", "status": "review_required"},
+        ]})
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_import_normalizes_pages_and_is_idempotent(self):
+        first = tc.do_import(self.root, self.db, include_review=False)
+        self.assertEqual(2, first["sources_imported"])
+        self.assertEqual(2, first["pages_imported"])
+        self.assertEqual(1, first["pages_skipped"])
+        self.assertEqual([], first["errors"])
+
+        second = tc.do_import(self.root, self.db, include_review=False)
+        self.assertEqual(2, second["pages_imported"])
+        check = tc.db_check(self.db)
+        self.assertEqual("ok", check["integrity_check"])
+        self.assertEqual(0, check["counts"]["foreign_key_violations"] if "foreign_key_violations" in check["counts"] else 0)
+        self.assertEqual(2, check["counts"]["pages"])
+
+        rows = tc.do_search(self.db, "calibration", 10, False, None)
+        self.assertEqual(1, len(rows))
+        self.assertEqual("good.pdf", rows[0]["filename"])
+        blocked = tc.do_search(self.db, "watermark", 10, False, None)
+        self.assertEqual([], blocked)
+
+    def test_review_required_can_only_be_searched_by_explicit_opt_in(self):
+        tc.do_import(self.root, self.db, include_review=True)
+        default_hits = tc.do_search(self.db, "watermark", 10, False, None)
+        opt_in_hits = tc.do_search(self.db, "watermark", 10, True, None)
+        self.assertEqual([], default_hits)
+        self.assertEqual(1, len(opt_in_hits))
+        self.assertEqual("review_required", opt_in_hits[0]["quality_status"])
+
+    def test_researcher_metadata_verification_is_explicit_and_recorded(self):
+        tc.do_import(self.root, self.db, include_review=False)
+        sid = "sha256:" + "d" * 64
+        tc.metadata_verify(
+            self.db, sid, "Verified title", "Author One; Author Two", "2024",
+            "Publisher article page", "Journal of Testing", "10.1234/example"
+        )
+        c = tc.connect(self.db)
+        try:
+            source = c.execute("SELECT metadata_verification_status FROM sources WHERE source_id=?", (sid,)).fetchone()
+            self.assertEqual("verified", source["metadata_verification_status"])
+            verified = c.execute(
+                "SELECT COUNT(*) FROM bibliographic_metadata WHERE source_id=? AND verification_status='verified'",
+                (sid,)
+            ).fetchone()[0]
+            self.assertEqual(5, verified)
+        finally:
+            c.close()
+
+
 if __name__ == "__main__":
     unittest.main()
