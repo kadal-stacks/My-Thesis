@@ -50,7 +50,19 @@ class AuditTests(unittest.TestCase):
         self.write_jsonl("empty.jsonl", rows)
         result = tc.audit_document(self.item("empty.jsonl", 2), self.outdir)
         self.assertIn(1, result["empty_pages"])
-        self.assertNotEqual("fail", result["status"])
+        self.assertEqual("review_required", result["status"])
+        self.assertIn("empty_pages_present", result["content_warnings"])
+
+    def test_low_text_pages_require_human_review(self):
+        self.write_jsonl("low-text.jsonl", [
+            {"page_number": 1, "sha256": "a" * 64, "text": "tiny"},
+            {"page_number": 2, "sha256": "a" * 64,
+             "text": "A substantive scientific page with enough distinct content."},
+        ])
+        result = tc.audit_document(self.item("low-text.jsonl", 2), self.outdir)
+        self.assertEqual([1], result["low_text_pages"])
+        self.assertEqual("review_required", result["status"])
+        self.assertIn("low_text_pages_present", result["content_warnings"])
 
     def test_malformed_jsonl_fails(self):
         (self.outdir / "bad.jsonl").write_text('{"page_number":1}\n{broken\n', encoding="utf-8")
@@ -166,6 +178,23 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(1, rows[0]["page_number"])
         self.assertEqual(self.sid, rows[0]["source_id"])
 
+    def test_nonliteral_evidence_requires_a_locator_note(self):
+        with self.assertRaises(ValueError):
+            tc.add_evidence(
+                self.db, self.sid, 1, "direct_quote", "corrected transcription",
+                None, None, True
+            )
+        eid = tc.add_evidence(
+            self.db, self.sid, 1, "direct_quote", "corrected transcription",
+            None, None, True, "Transcription manually checked against the PDF image."
+        )
+        c = tc.connect(self.db)
+        try:
+            note = c.execute("SELECT locator_note FROM evidence WHERE evidence_id=?", (eid,)).fetchone()[0]
+            self.assertIn("checked against the PDF", note)
+        finally:
+            c.close()
+
     def test_evidence_round_trip_and_context_pack(self):
         eid = tc.add_evidence(
             self.db, self.sid, 1, "supporting_statement",
@@ -223,6 +252,49 @@ class WorkflowTests(unittest.TestCase):
             self.assertIn("Draft title", text)
             self.assertIn("Background", text)
 
+
+    def test_docx_exports_section_evidence_as_citation_placeholder(self):
+        eid = tc.add_evidence(
+            self.db, self.sid, 1, "supporting_statement",
+            "soft sensors and process monitoring", "Relevant finding", None, False
+        )
+        tc.evidence_update(self.db, eid, None, None, "researcher_verified")
+        tc.metadata_verify(
+            self.db, self.sid, "Verified paper title", "Author One; Author Two", "2024",
+            "Publisher article page", "Journal of Testing", None
+        )
+        did = tc.draft_create(self.db, "Citation trace test", "Bab II", None)
+        tc.draft_section(self.db, did, "Related work", "A claim supported by this paper.", [eid], None)
+        template = self.root / "citation-template.docx"
+        output = self.root / "citation-output.docx"
+        with zipfile.ZipFile(template, "w") as z:
+            z.writestr(
+                "word/document.xml",
+                "<w:document xmlns:w='%s'><w:body><w:sectPr/></w:body></w:document>" % tc.W
+            )
+        tc.export_docx(self.db, did, template, output)
+        with zipfile.ZipFile(output) as z:
+            xml = ET.fromstring(z.read("word/document.xml"))
+            text = "".join(x.text or "" for x in xml.findall(".//{%s}t" % tc.W))
+        self.assertIn("[CITATION TO FORMAT:", text)
+        self.assertIn("Author One; Author Two", text)
+        self.assertIn("2024", text)
+        self.assertIn("PDF p. 1", text)
+
+    def test_docx_refuses_unknown_section_evidence(self):
+        did = tc.draft_create(self.db, "Unknown evidence test", None, None)
+        missing = "12345678-1234-1234-1234-123456789012"
+        tc.draft_section(self.db, did, "Unsupported", "Claim.", [missing], None)
+        template = self.root / "unknown-template.docx"
+        output = self.root / "unknown-output.docx"
+        with zipfile.ZipFile(template, "w") as z:
+            z.writestr(
+                "word/document.xml",
+                "<w:document xmlns:w='%s'><w:body/></w:document>" % tc.W
+            )
+        with self.assertRaisesRegex(ValueError, "unknown evidence IDs"):
+            tc.export_docx(self.db, did, template, output)
+        self.assertFalse(output.exists())
 
     def test_docx_preserves_template_namespace_prefixes(self):
         did = tc.draft_create(self.db, "Namespace preservation", None, None)
@@ -349,6 +421,55 @@ class ImportTests(unittest.TestCase):
         blocked = tc.do_search(self.db, "watermark", 10, False, None)
         self.assertEqual([], blocked)
 
+
+    def test_reimport_unchanged_source_preserves_curated_evidence(self):
+        tc.do_import(self.root, self.db, include_review=False)
+        sid = "sha256:" + "d" * 64
+        eid = tc.add_evidence(
+            self.db, sid, 1, "supporting_statement", "Soft sensor calibration",
+            "Curated finding", "Researcher interpretation", False
+        )
+        second = tc.do_import(self.root, self.db, include_review=False)
+        self.assertEqual([], second["errors"])
+        c = tc.connect(self.db)
+        try:
+            preserved = c.execute(
+                "SELECT evidence_id FROM evidence WHERE evidence_id=?", (eid,)
+            ).fetchone()
+            self.assertIsNotNone(preserved)
+            self.assertEqual(2, c.execute(
+                "SELECT COUNT(*) FROM pages WHERE source_id=?", (sid,)
+            ).fetchone()[0])
+            self.assertEqual("ok", tc.db_check(self.db)["integrity_check"])
+        finally:
+            c.close()
+
+    def test_reimport_refuses_to_replace_pages_referenced_by_evidence(self):
+        tc.do_import(self.root, self.db, include_review=False)
+        sid = "sha256:" + "d" * 64
+        tc.add_evidence(
+            self.db, sid, 1, "supporting_statement", "Soft sensor calibration",
+            "Curated finding", None, False
+        )
+        path = self.root / tc.EXTRACTED / "good.jsonl"
+        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+        rows[0]["text"] = "Changed source-page text after evidence curation."
+        path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "after evidence was curated"):
+            tc.do_import(self.root, self.db, include_review=False)
+        c = tc.connect(self.db)
+        try:
+            old_text = c.execute(
+                "SELECT text FROM pages WHERE source_id=? AND page_number=1", (sid,)
+            ).fetchone()[0]
+            self.assertEqual(
+                "Soft sensor calibration and process monitoring.", old_text
+            )
+            self.assertEqual(1, c.execute(
+                "SELECT COUNT(*) FROM evidence WHERE source_id=?", (sid,)
+            ).fetchone()[0])
+        finally:
+            c.close()
 
     def test_reaudit_removes_pages_when_source_becomes_review_required(self):
         tc.do_import(self.root, self.db, include_review=False)
