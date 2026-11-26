@@ -1,7 +1,17 @@
-﻿.venv/
+.venv/
 venv/
 __pycache__/
 *.py[cod]
 .env
 .vscode/
 .idea/
+
+# Local research data and generated outputs (existing tracked files are unaffected)
+01_Literature/source_PDFs/
+01_Literature/extracted/
+01_Literature/index/quality/
+01_Literature/index/*.sqlite
+01_Literature/index/*.sqlite3
+01_Literature/index/*.db
+01_Literature/evidence/
+03_Proposal/drafts/
