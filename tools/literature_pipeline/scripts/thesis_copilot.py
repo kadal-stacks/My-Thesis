@@ -175,7 +175,17 @@ def audit_document(item: dict[str, Any], outdir: Path) -> dict[str, Any]:
     if len(nums) != len(set(nums)):
         res["structural_issues"].append("duplicate_page_numbers")
     expected = item.get("page_count")
-    if isinstance(expected, int):
+    profile_expected = item.get("profile_page_count")
+    if (
+        isinstance(expected, int) and not isinstance(expected, bool) and
+        isinstance(profile_expected, int) and not isinstance(profile_expected, bool) and
+        expected != profile_expected
+    ):
+        res["structural_issues"].append(
+            "profiling_extraction_page_count_mismatch: profile=" +
+            str(profile_expected) + ", extraction=" + str(expected)
+        )
+    if isinstance(expected, int) and not isinstance(expected, bool):
         missing = sorted(set(range(1, expected + 1)) - set(nums))
         outside = sorted(x for x in set(nums) if x < 1 or x > expected)
         if missing:
@@ -239,7 +249,9 @@ def run_audit(root: Path, report_json: Path, report_csv: Path) -> dict[str, Any]
     for item in extraction.get("documents", []):
         merged = dict(item)
         p = profiles.get(str(item.get("filename")), {})
-        merged["page_count"] = merged.get("page_count") or p.get("page_count")
+        if merged.get("page_count") is None:
+            merged["page_count"] = p.get("page_count")
+        merged["profile_page_count"] = p.get("page_count")
         merged["profile_sha256"] = p.get("sha256")
         merged["sha256"] = merged.get("sha256") or p.get("sha256")
         rows.append(audit_document(merged, root / EXTRACTED))
