@@ -463,7 +463,7 @@ class ImportTests(unittest.TestCase):
         first = tc.do_import(self.root, self.db, include_review=False)
         self.assertEqual(2, first["sources_imported"])
         self.assertEqual(2, first["pages_imported"])
-        self.assertEqual(1, first["pages_skipped"])
+        self.assertEqual(1, first["sources_skipped"])
         self.assertEqual([], first["errors"])
 
         second = tc.do_import(self.root, self.db, include_review=False)
