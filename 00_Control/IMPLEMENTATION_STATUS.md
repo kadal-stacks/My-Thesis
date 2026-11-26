@@ -9,13 +9,13 @@
 | Milestone | Implementation present | Runtime / real-data status |
 |---|---|---|
 | M0 — Architecture and contracts | Architecture, ADRs, contracts, governance and plans | Awaiting consolidated review |
-| M1 — Extraction audit | Read-only JSONL/manifest auditor, JSON/CSV report, synthetic tests | Unit tests and 38-document local audit not yet run |
-| M2 — Normalization | Legacy source/page normalization during SQLite import; portable SHA-based IDs; legacy provenance remains unknown | Local import not yet run |
+| M1 — Extraction audit | Read-only JSONL/manifest auditor, JSON/CSV report; empty and low-text pages explicitly require human review | CI and 38-document local audit status pending |
+| M2 — Normalization | Legacy source/page normalization during SQLite import; portable SHA-based IDs; legacy provenance remains unknown; unchanged re-import preserves curated evidence and changed cited pages fail closed | Local import not yet run |
 | M3 — SQLite store | Version 1 schema for sources, pages, metadata candidates/verification, evidence, matrix, drafts and processing records | Local integrity/foreign-key checks pending |
 | M4 — Retrieval | FTS5 page-level lexical index, exact-term search, source/page/excerpt result contract | FTS5 runtime check and corpus smoke tests pending |
-| M5 — Evidence | Add/update/list/delete; page/excerpt validation; bounded selected-evidence context pack | Synthetic tests pending; no real evidence curated |
+| M5 — Evidence | Add/update/list/delete; page/excerpt validation; non-literal corrections require a locator note; bounded selected-evidence context pack | CI and local workflow validation pending; no real evidence curated |
 | M6 — Research synthesis and drafting | Literature matrix CRUD/export; chapter draft/section workflow; evidence-link validation | No matrix or real chapter draft has been populated; requires researcher review |
-| M7 — DOCX production | New DOCX export by appending draft to a copy of the UI template; verified-metadata-only author/year citations; unverified markers | Synthetic package test pending; actual template visual check and citation-style confirmation required |
+| M7 — DOCX production | New DOCX export to a fresh template copy; section-level citation placeholders from linked evidence; unknown/rejected evidence blocks export; non-pass source quality is flagged | Synthetic package tests and actual template visual check/citation-style confirmation pending |
 
 ## Existing source pipeline
 
@@ -29,7 +29,7 @@ They are unchanged. Do not rerun them during the MVP validation pass.
 ## Known source-quality candidates
 
 Earlier GitHub inspection confirmed:
-- Jiang et al. (2021) extracted output contains an early-access notice/front matter instead of the substantive review.
+- Jiang et al. (2021) has an earlier-reported early-access/front-matter extraction anomaly; confirm the affected page range and overall extent in the new local audit rather than treating the whole document as unusable.
 - New Equations for Computing Vapor Pressure and Enhancement Factor contains repeated download-watermark text across its six extracted pages.
 
 The new real-corpus audit may find additional issues. Its results are not yet available.
@@ -38,11 +38,11 @@ The new real-corpus audit may find additional issues. Its results are not yet av
 
 - Source PDFs and legacy extracted JSONL remain immutable.
 - SQLite and quality reports are local derived artifacts.
-- Initial import excludes review_required pages by default; failed sources remain in inventory without pages indexed.
+- Initial import excludes review_required pages by default; failed sources remain in inventory without pages indexed. Unchanged re-import preserves curated evidence; changed cited page content or quality status causes a fail-closed error rather than destructive replacement.
 - Metadata candidates remain unverified until a researcher uses metadata-verify with a verification source.
 - Exact lexical retrieval is the baseline. No embeddings, vector DB, local LLM, external API or GUI.
 - Evidence and draft workflows are software capabilities; the system must not create academic content to populate empty tables.
-- DOCX export does not overwrite the official template and does not claim final formatting compliance.
+- DOCX export does not overwrite the official template and does not claim final formatting compliance. Linked evidence is represented by section-level placeholders, not claim-positioned citations; manual citation placement and visual review remain mandatory.
 
 ## Verification boundary
 
