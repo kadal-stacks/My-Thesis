@@ -7,8 +7,8 @@
 |---|---|---|
 | QG-01 Source integrity | Full SHA-256 identity; original PDFs unchanged; duplicate paths preserved | Existing profiler computes hashes. Local hash comparison and immutability check pending |
 | QG-02 Provenance | Page IDs derive from full hash and physical page number; portable relative paths; unknown historical provenance remains unknown | Importer implements canonical IDs; real corpus check pending |
-| QG-03 Structural extraction | JSONL parses; page coverage is complete; page numbers unique/in-range; hashes agree | Auditor and synthetic tests committed; local run pending |
-| QG-04 Content quality | Watermark/notice/boilerplate warnings are surfaced for human review | Heuristics committed; inspect real report and false positives/negatives |
+| QG-03 Structural extraction | JSONL parses; page coverage is complete; page numbers unique/in-range; profiling/extraction page counts and hashes agree | Auditor and synthetic tests committed; local run pending |
+| QG-04 Content quality | Empty/low-text pages and watermark/notice/boilerplate patterns are surfaced for human review | Heuristics committed; inspect real report and false positives/negatives |
 | QG-05 Metadata | Candidate/verified values separated; verified values require a verification source | metadata-verify command committed; no local metadata verification claimed |
 | QG-06 Database | Schema version, integrity and foreign keys checked; imports are transaction-bound | SQLite schema and db-check committed; Windows runtime pending |
 | QG-07 Search | FTS5 returns exact source/page identity and excerpt; default excludes review_required and fail | FTS5 implementation committed; runtime and relevance smoke test pending |
