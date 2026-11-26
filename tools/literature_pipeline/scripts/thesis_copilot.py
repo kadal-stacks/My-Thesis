@@ -731,15 +731,16 @@ def draft_check(db: Path,did: str) -> dict[str,Any]:
                 if r is None:
                     findings.append({"severity":"fail","section":s["heading"],"issue":"unknown_evidence_id","id":eid}); continue
                 linked.add(eid)
-                for cond,issue in [
-                    (r["verification_status"] not in ("source_checked","researcher_verified"),"evidence_not_verified"),
-                    (r["quality_status"]!="pass","source_quality_not_pass"),
-                    (r["metadata_verification_status"]!="verified","metadata_not_verified")
-                ]:
-                    if r["verification_status"] == "rejected":
+                if r["verification_status"] == "rejected":
                     findings.append({"severity":"fail","section":s["heading"],"issue":"rejected_evidence_linked","filename":r["filename"],"evidence_id":eid})
-                elif cond:
-                    findings.append({"severity":"review_required","section":s["heading"],"issue":issue,"filename":r["filename"],"evidence_id":eid})
+                else:
+                    for cond,issue in [
+                        (r["verification_status"] not in ("source_checked","researcher_verified"),"evidence_not_verified"),
+                        (r["quality_status"]!="pass","source_quality_not_pass"),
+                        (r["metadata_verification_status"]!="verified","metadata_not_verified")
+                    ]:
+                        if cond:
+                            findings.append({"severity":"review_required","section":s["heading"],"issue":issue,"filename":r["filename"],"evidence_id":eid})
         status="fail" if any(x["severity"]=="fail" for x in findings) else ("review_required" if findings else "pass")
         return {"draft_id":did,"title":d["title"],"sections":len(sections),
                 "linked_evidence_count":len(linked),"status":status,"findings":findings,
