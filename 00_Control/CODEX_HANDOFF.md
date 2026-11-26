@@ -75,6 +75,10 @@ The auditor must detect and explain these conditions; do not hardcode filenames 
 - Real-corpus run writes only under 01_Literature/index/quality/.
 - Work receipt lists exact files read/created/modified/deleted and actual command/test results.
 
+### Local Preflight Before Implementation
+
+Before changing files, perform read-only checks of the current working directory, Git repository status, remotes, Python version, uv version, and existing environment. Follow LOCAL_SYNC_GUIDE.md. The earlier audit reported that the Skripsi folder was not a Git repository; verify current state rather than assuming git pull is available. Never initialize Git or clone over the populated data folder. Compare local PDF and JSONL relative paths and hashes with the repository inventory where feasible. Report mismatches before proceeding.
+
 ### Required Work Protocol
 
 1. Before implementation, inspect current scripts, manifests, and relevant project instructions.
