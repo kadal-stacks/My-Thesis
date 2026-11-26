@@ -468,11 +468,34 @@ def do_import(root: Path, db: Path, include_review: bool) -> dict[str, Any]:
                 if summary["fts5"]:
                     conn.execute("DELETE FROM pages_fts WHERE source_id=?", (sid,))
                 conn.execute("DELETE FROM pages WHERE source_id=?", (sid,))
+                summary["errors"].append({
+                    "filename":filename,
+                    "error":"extraction status is not usable: "+str(e.get("status") or "missing manifest record")
+                })
+                continue
+            if str(e.get("sha256") or "").lower() != digest:
+                if has_evidence:
+                    raise ValueError(
+                        "Extraction manifest hash changed for " + filename +
+                        " after evidence was curated; refusing destructive re-import"
+                    )
+                if summary["fts5"]:
+                    conn.execute("DELETE FROM pages_fts WHERE source_id=?", (sid,))
+                conn.execute("DELETE FROM pages WHERE source_id=?", (sid,))
+                summary["errors"].append({"filename":filename,"error":"profiling/extraction manifest hash mismatch"})
                 continue
             try:
                 outdir=(root/EXTRACTED).resolve()
                 path=safe_manifest_output(str(e.get("output_file") or ""),outdir)
             except Exception as ex:
+                if has_evidence:
+                    raise ValueError(
+                        "Extraction output path changed for " + filename +
+                        " after evidence was curated; refusing destructive re-import"
+                    ) from ex
+                if summary["fts5"]:
+                    conn.execute("DELETE FROM pages_fts WHERE source_id=?", (sid,))
+                conn.execute("DELETE FROM pages WHERE source_id=?", (sid,))
                 summary["errors"].append({"filename":filename,"error":"unsafe output path: "+str(ex)})
                 continue
             if not path.is_file():
@@ -497,7 +520,10 @@ def do_import(root: Path, db: Path, include_review: bool) -> dict[str, Any]:
                 seen.add(n)
                 if str(row.get("sha256") or "").lower()!=digest:
                     errors.append("page hash mismatch")
-                text=row.get("text") if isinstance(row.get("text"),str) else ""
+                if not isinstance(row.get("text"),str):
+                    errors.append("page "+str(n)+": text_not_string")
+                    continue
+                text=row["text"]
                 page_rows.append((sid+":p"+str(n).zfill(6),sid,n,text,len(text),"unknown_legacy",None,None,qstatus))
             expected=int(source.get("page_count") or 0)
             if expected and seen!=set(range(1,expected+1)):
