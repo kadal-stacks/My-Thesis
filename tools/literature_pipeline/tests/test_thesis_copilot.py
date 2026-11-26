@@ -296,6 +296,24 @@ class ImportTests(unittest.TestCase):
         blocked = tc.do_search(self.db, "watermark", 10, False, None)
         self.assertEqual([], blocked)
 
+
+    def test_reaudit_removes_pages_when_source_becomes_review_required(self):
+        tc.do_import(self.root, self.db, include_review=False)
+        audit = tc.loadj(self.root / tc.AUDIT_JSON)
+        audit["documents"][0]["status"] = "review_required"
+        tc.writej(self.root / tc.AUDIT_JSON, audit)
+        tc.do_import(self.root, self.db, include_review=False)
+        c = tc.connect(self.db)
+        try:
+            pages = c.execute("SELECT COUNT(*) FROM pages WHERE source_id=?",
+                              ("sha256:" + "d" * 64,)).fetchone()[0]
+            fts = c.execute("SELECT COUNT(*) FROM pages_fts WHERE source_id=?",
+                            ("sha256:" + "d" * 64,)).fetchone()[0]
+            self.assertEqual(0, pages)
+            self.assertEqual(0, fts)
+        finally:
+            c.close()
+
     def test_review_required_can_only_be_searched_by_explicit_opt_in(self):
         tc.do_import(self.root, self.db, include_review=True)
         default_hits = tc.do_search(self.db, "watermark", 10, False, None)

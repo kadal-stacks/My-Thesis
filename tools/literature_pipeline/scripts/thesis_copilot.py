@@ -370,6 +370,9 @@ def do_import(root: Path, db: Path, include_review: bool) -> dict[str, Any]:
             summary["fts5"] = True
         except sqlite3.OperationalError:
             summary["fts5"] = False
+        # DDL and schema-version metadata must be committed before opening
+        # the explicit all-or-nothing corpus import transaction.
+        conn.commit()
         conn.execute("BEGIN")
         for source in profile.get("documents", []):
             filename = str(source.get("filename") or "")
@@ -408,9 +411,17 @@ def do_import(root: Path, db: Path, include_review: bool) -> dict[str, Any]:
                         (str(uuid.uuid4()),sid,field,str(value),"candidate",stamp())
                     )
             if qstatus == "fail" or (qstatus == "review_required" and not include_review):
+                # Remove any stale page/index rows from an earlier import so a
+                # newly disqualified source cannot remain searchable.
+                if summary["fts5"]:
+                    conn.execute("DELETE FROM pages_fts WHERE source_id=?", (sid,))
+                conn.execute("DELETE FROM pages WHERE source_id=?", (sid,))
                 summary["pages_skipped"] += 1
                 continue
             if e.get("status") not in ("ok","skipped_existing"):
+                if summary["fts5"]:
+                    conn.execute("DELETE FROM pages_fts WHERE source_id=?", (sid,))
+                conn.execute("DELETE FROM pages WHERE source_id=?", (sid,))
                 continue
             try:
                 outdir=(root/EXTRACTED).resolve()
@@ -419,6 +430,9 @@ def do_import(root: Path, db: Path, include_review: bool) -> dict[str, Any]:
                 summary["errors"].append({"filename":filename,"error":"unsafe output path: "+str(ex)})
                 continue
             if not path.is_file():
+                if summary["fts5"]:
+                    conn.execute("DELETE FROM pages_fts WHERE source_id=?", (sid,))
+                conn.execute("DELETE FROM pages WHERE source_id=?", (sid,))
                 summary["errors"].append({"filename":filename,"error":"missing JSONL"})
                 continue
             rows, errors=jsonl(path)
@@ -438,6 +452,9 @@ def do_import(root: Path, db: Path, include_review: bool) -> dict[str, Any]:
             if expected and seen!=set(range(1,expected+1)):
                 errors.append("page coverage mismatch")
             if errors:
+                if summary["fts5"]:
+                    conn.execute("DELETE FROM pages_fts WHERE source_id=?", (sid,))
+                conn.execute("DELETE FROM pages WHERE source_id=?", (sid,))
                 summary["errors"].append({"filename":filename,"error":"; ".join(errors[:5])})
                 continue
             conn.execute("DELETE FROM pages WHERE source_id=?",(sid,))
