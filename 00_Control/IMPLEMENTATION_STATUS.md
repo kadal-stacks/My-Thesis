@@ -1,51 +1,100 @@
-# Implementation Status
+# Implementation and Research Work Status
 
 **Updated:** 2026-11-26  
-**Repository ref:** architecture/mvp-baseline  
-**Status rule:** Code present is not the same as locally validated.
+**Repository ref:** `architecture/mvp-baseline`  
+**PR:** [#1 — Thesis Copilot integrated local MVP (M1–M7)](https://github.com/kadal-stacks/My-Thesis/pull/1)  
+**Status rule:** Implementation present, local validation, and academic evidence curation are separate states.
 
-**Latest CI:** Windows / CPython 3.13 — 34 standard-library tests passed; CLI `--help` passed. Run: [45747295666](https://github.com/kadal-stacks/My-Thesis/actions/runs/45747295666). This is synthetic-fixture validation, not the 38-document local corpus run.
+## 1. Executive status
 
-## Implemented in the current branch
+- **M1–M7 implementation:** present on the branch.
+- **Local software and corpus validation:** completed by the user on Windows, with the results recorded below.
+- **Academic evidence curation:** in progress and intentionally incomplete.
+- **Literature matrix and thesis drafting:** not yet populated as substantive research content.
+- **DOCX visual/citation-style validation:** still pending.
+- **PR #1:** remains draft; do not merge without explicit user approval.
 
-| Milestone | Implementation present | Runtime / real-data status |
+## 2. Implementation and local validation receipt
+
+The following local results were reported by the user after running the workflow on the existing Windows corpus. These are user-machine results, distinct from GitHub Actions CI.
+
+| Check | Reported result | Status |
 |---|---|---|
-| M0 — Architecture and contracts | Architecture, ADRs, contracts, governance and plans | Awaiting consolidated review |
-| M1 — Extraction audit | Read-only JSONL/manifest auditor, JSON/CSV report; extraction/profile page-count and hash consistency; empty and low-text pages explicitly require human review | Latest CI result and 38-document local audit tracked separately |
-| M2 — Normalization | Legacy source/page normalization during SQLite import; portable SHA-based IDs; legacy provenance remains unknown; unchanged re-import preserves curated evidence and changed cited pages fail closed | Local import not yet run |
-| M3 — SQLite store | Version 1 schema for sources, pages, metadata candidates/verification, evidence, matrix, drafts and processing records | Local integrity/foreign-key checks pending |
-| M4 — Retrieval | FTS5 page-level lexical index, exact-term search, source/page/excerpt result contract | FTS5 runtime check and corpus smoke tests pending |
-| M5 — Evidence | Add/update/list/delete; page/excerpt validation; non-literal corrections require a locator note; bounded selected-evidence context pack | CI and local workflow validation pending; no real evidence curated |
-| M6 — Research synthesis and drafting | Literature matrix CRUD/export; chapter draft/section workflow; evidence-link validation | No matrix or real chapter draft has been populated; requires researcher review |
-| M7 — DOCX production | New DOCX export to a fresh template copy; section-level citation placeholders from linked evidence; unknown/rejected evidence blocks export; non-pass source quality is flagged | Synthetic package tests and actual template visual check/citation-style confirmation pending |
+| Runtime | Python 3.13.18; uv 0.13.10; SQLite 3.54.1 | Completed |
+| SQLite capability | FTS5 available | Completed |
+| Unit tests | 34 passed | Completed |
+| M1 extraction audit | 38 documents: 35 pass, 3 review_required, 0 fail | Completed |
+| M2 import | 38 source records; 652 pages imported; 3 sources excluded from default page indexing | Completed |
+| Bibliographic candidates | 109 candidate rows | Imported; not equivalent to verified metadata |
+| Database integrity | `integrity_check = ok`; no foreign-key violations | Completed |
+| FTS consistency | 652 FTS rows for 652 imported pages; counts match | Completed |
+| Search smoke tests | `humidity`, `anomaly detection`, and `soft sensor` | Completed |
+| Page provenance spot checks | Four retrieved source/page excerpts checked against the expected PDF content | Completed |
 
-## Existing source pipeline
+Search is lexical FTS5 retrieval, not semantic retrieval. The smoke tests do not establish complete recall or ranking quality.
 
-The earlier PDF scripts remain the only source of raw profiling/extraction:
-- profile_pdfs.py
-- extract_text.py
-- enrich_metadata.py
+### Source-quality items requiring human disposition
 
-They are unchanged. Do not rerun them during the MVP validation pass.
+1. **Jiang et al. (2021):** the 14-page full paper is source inventory item #1. Item #16 is a one-page early-access/front-matter notice with the same DOI and is a duplicate/incomplete copy. Preserve both source records; use the full paper for substantive review.
+2. **Buck (1981), item #20:** six-page extraction has repeated watermark/download-notice contamination. Inspect the PDF itself before relying on extracted equations or excerpts.
+3. **Khalisha thesis, item #35:** 99 pages; the audit flagged one empty physical page (PDF p. 2). This does not imply the entire thesis is unusable.
 
-## Known source-quality candidates
+### Metadata limitations
 
-Earlier GitHub inspection confirmed:
-- Jiang et al. (2021) has an earlier-reported early-access/front-matter extraction anomaly; confirm the affected page range and overall extent in the new local audit rather than treating the whole document as unusable.
-- New Equations for Computing Vapor Pressure and Enhancement Factor contains repeated download-watermark text across its six extracted pages.
+There are 38 source records: 1 metadata record is verified and 37 remain candidates. Only Nie et al. (2023), item #33, has been verified against a trusted bibliographic source so far.
 
-The new real-corpus audit may find additional issues. Its results are not yet available.
+The first-page inventory exposed metadata extraction problems that need manual confirmation, including:
+- item #3: extracted title is a PII value rather than the article title;
+- item #9: extracted title resembles a DOI rather than the article title;
+- item #12: extracted author is a computer/device label rather than the listed authors;
+- item #21: extracted title is a PII value;
+- item #22: extracted title is a proof filename;
+- item #28: title/author fields are missing from PDF metadata despite bibliographic information being visible in the first-page preview.
 
-## Operational design
+Do not promote any candidate metadata to verified without checking the paper or a trusted publisher/bibliographic record.
 
-- Source PDFs and legacy extracted JSONL remain immutable.
-- SQLite and quality reports are local derived artifacts.
-- Initial import excludes review_required pages by default; failed sources remain in inventory without pages indexed. Unchanged re-import preserves curated evidence; changed cited page content or quality status causes a fail-closed error rather than destructive replacement.
-- Metadata candidates remain unverified until a researcher uses metadata-verify with a verification source.
-- Exact lexical retrieval is the baseline. No embeddings, vector DB, local LLM, external API or GUI.
-- Evidence and draft workflows are software capabilities; the system must not create academic content to populate empty tables.
-- DOCX export does not overwrite the official template and does not claim final formatting compliance. Linked evidence is represented by section-level placeholders, not claim-positioned citations; manual citation placement and visual review remain mandatory.
+## 3. Evidence curation status
 
-## Verification boundary
+The database currently contains **three evidence records**, all attached to Nie et al. (2023), item #33:
 
-The implementation is committed on the architecture branch. No claim is made that the script has run on the user's Windows laptop, the existing 38 JSONL files have been audited, FTS5 works in the user's Python/SQLite build, the database has been imported, or the actual UI template has been visually validated. The local receipt is required before these items can be marked complete.
+| Evidence UUID | Evidence type | PDF page | Current state |
+|---|---|---:|---|
+| `2cc3c4ee-d125-4e85-8582-dddb06082b43` | direct_quote | 2 | source_checked |
+| `149f9be2-e43a-4f7d-865d-28332728df60` | methodology | 2 | source_checked |
+| `b1174272-ed1e-41c1-a884-700b0bd27310` | direct_quote | 2 | unverified |
+
+The third record still needs its finding and interpretation reviewed and its verification state updated only after checking the excerpt against the original PDF. Its proposed finding/interpretation is documented in the current conversation handoff, not automatically approved as final research evidence.
+
+**Three records from one paper are a pilot, not a completed evidence base.** No broad claim about the AWS research gap should be written from this pilot alone.
+
+Follow [EVIDENCE_CURATION_WORKFLOW.md](EVIDENCE_CURATION_WORKFLOW.md) for the controlled paper-review sequence and evidence criteria.
+
+## 4. Preliminary literature prioritization
+
+The 38-source map is a triage aid, not a final literature review and not a judgment that every P1 paper is directly applicable.
+
+- **Batch I — soft sensors and sensor diagnosis:** Mattera et al. (2018), Darvishi et al. (2023), Jiang et al. (2021), Kadlec et al. (2009), and Nie et al. (2023).
+- **Batch II — moisture thermodynamics/psychrometrics:** Koutsoyiannis (2012), Buck (1981), Singh et al. (2002), and Simões-Moreira (1999).
+- **Batch III — meteorological temperature reconstruction and constraints:** Zanetta et al. (2023), Peng et al. (2026), Moreno Soto et al. (2024), and Shtiliyanova et al. (2017).
+- **Batch IV — physics-informed learning foundations:** Karniadakis et al. (2021), Raissi et al. (2019), Bischof and Kraus (2025), Wang et al. (2020), and Waqas and Kim (2026).
+- **Batch V — local AWS prior work:** Khalisha Haura Zahra thesis (2026).
+
+P2/P3 sources remain available as supporting or contrast material where justified. Do not force every source into the core argument.
+
+## 5. Research framing guardrails
+
+The working direction is a meteorology-informed / physics-informed soft sensor to estimate AWS air temperature independently of the temperature channel under test, with residual analysis as a possible sensor-monitoring signal. It remains a working direction, not a finalized title, model, or validated method.
+
+- Independent input availability has not yet been confirmed. Do not assume dew point, radiation, wind, neighboring stations, or NWP data are available.
+- A dew point derived from the temperature/RH channel under test is not an independent input; using it would create leakage/circularity.
+- RH and pressure alone do not uniquely determine air temperature without additional independent state information and assumptions.
+- A large residual is a suspect signal, not proof of sensor fault. Estimator uncertainty, weather extremes, spatial mismatch, and sensor dynamics must be considered.
+- Keep estimation, sensor validation, fault detection, isolation, classification, and accommodation as distinct functions.
+- Do not commit to PINN, graph models, online learning, a classifier, thresholds, or a specific loss function before the data and physical constraints are inspected.
+- No RUL or broad predictive-maintenance claim is in scope.
+
+## 6. Remaining non-evidence validation
+
+M7 implementation tests do not replace visual inspection of an exported DOCX made from the actual UI template. The actual Word/LibreOffice rendering, page layout, and university citation style still require confirmation before academic use.
+
+Generated SQLite, reports, evidence, matrices, drafts, and DOCX outputs remain local and must not be committed to GitHub.
