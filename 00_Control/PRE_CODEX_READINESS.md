@@ -20,13 +20,16 @@ This checklist defines what must be ready before the first Codex implementation 
 | Project change governance | Documented | PROJECT_GOVERNANCE.md |
 | MVP milestone sequence | Drafted | MVP_EXECUTION_PLAN.md |
 | First Codex task | Prepared | CODEX_HANDOFF.md |
+| Safe synchronization path | Documented | LOCAL_SYNC_GUIDE.md |
+| MVP milestone and exit sequence | Documented | MVP_EXECUTION_PLAN.md |
+| Architecture decision records | Drafted | DECISIONS/ADR-*.md |
 | Repository overview | Present | README.md |
 
 ## B. Local Checks That Require Codex or User's Windows Machine
 
 | Check | Status | Required evidence |
 |---|---|---|
-| Local branch and working tree state | Not verified | git status, branch, local commits |
+| Local branch and working tree state | Not verified | LOCAL_SYNC_GUIDE.md; read-only git status and remote checks |
 | Python version | Not verified | python --version |
 | uv version and environment | Not verified | uv --version, uv run python --version |
 | Dependency import health | Not verified | Import smoke test in existing project venv |
