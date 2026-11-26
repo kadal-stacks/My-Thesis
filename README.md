@@ -1,0 +1,39 @@
+# Thesis Copilot
+
+A local-first research assistant for turning a curated scientific PDF corpus into traceable evidence and a defensible undergraduate thesis proposal.
+
+## Current MVP Goal
+
+1. Validate existing PDF extraction outputs.
+2. Normalize source, metadata, and page-level records.
+3. Provide reliable local full-text search with source/page provenance.
+4. Curate evidence and export bounded research context.
+5. Support staged proposal drafting and DOCX production.
+
+## Repository Guide
+
+- 00_Control/PRD.md: product requirements and scope.
+- 00_Control/ARCHITECTURE.md: component boundaries and data flow.
+- 00_Control/DATA_CONTRACTS.md: canonical record contracts.
+- 00_Control/IMPLEMENTATION_STATUS.md: verified implementation state.
+- 00_Control/QUALITY_GATES.md: testable quality requirements.
+- 00_Control/CODEX_HANDOFF.md: first bounded implementation task.
+- AGENTS.md: repository-level AI development and academic integrity rules.
+
+## Existing Processing Scripts
+
+Located in tools/literature_pipeline/scripts/:
+- profile_pdfs.py
+- extract_text.py
+- enrich_metadata.py
+- common.py
+
+See tools/literature_pipeline/README.md for current usage.
+
+## Local-First Data
+
+PDFs, extracted full text, local database/indexes, quality reports, and generated thesis drafts should be treated as local research data. The current private repository contains corpus artifacts from initial setup. Do not delete or untrack them until a complete local backup and deliberate migration plan are confirmed.
+
+## Status
+
+The repository is at architecture-baseline stage. Profiling, extraction, and metadata-candidate scripts exist. Quality audit, normalized database, retrieval, evidence management, and DOCX generation are not yet implemented. See 00_Control/IMPLEMENTATION_STATUS.md.
