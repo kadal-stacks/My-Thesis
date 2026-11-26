@@ -68,7 +68,7 @@ Metadata is a candidate until the researcher checks the article or a trusted bib
 
     python scripts/thesis_copilot.py metadata-verify sha256:<full-digest> --title "Article title" --authors "Author A; Author B" --year 2024 --verification-source "Publisher article page" --venue "Journal name" --doi "10.xxxx/example"
 
-Evidence excerpts must be found in the extracted page text by default. Use --allow-nonliteral only for a documented transcription correction after checking the PDF. Evidence starts as unverified. A researcher must explicitly update its status.
+Evidence excerpts must be found in the extracted page text by default. Use --allow-nonliteral only for a transcription correction checked against the PDF, and supply --locator-note to record what was checked. Evidence starts as unverified. A researcher must explicitly update its status.
 
 Context packs accept comma-separated evidence UUIDs and have a default 24,000-character cap:
 
@@ -99,4 +99,4 @@ DOCX export requires a draft and a template path. The generator never overwrites
 - The tool makes no LLM/API calls, creates no embeddings, and needs no vector database.
 - Local database, evidence, draft, quality and generated DOCX outputs must remain local and ignored by Git.
 - Metadata candidate values are not upgraded to verified automatically.
-- DOCX citation formatting is deliberately conservative until the university's required citation style and template rendering are confirmed.
+- DOCX citation formatting is deliberately conservative until the university's required citation style and template rendering are confirmed. Section-level evidence links are emitted as visible [CITATION TO FORMAT] or [VERIFY CITATION] placeholders after section text, not as sentence-level citations; researchers must place citations at the correct claim locations.
