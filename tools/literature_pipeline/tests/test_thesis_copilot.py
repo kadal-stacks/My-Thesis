@@ -42,6 +42,21 @@ class AuditTests(unittest.TestCase):
         result = tc.audit_document(self.item("valid.jsonl", 2), self.outdir)
         self.assertEqual("pass", result["status"])
 
+    def test_profiling_and_extraction_page_count_mismatch_fails(self):
+        rows = [
+            {"page_number": 1, "sha256": "a" * 64, "text": "First substantive page with enough content."},
+            {"page_number": 2, "sha256": "a" * 64, "text": "Second substantive page with enough content."},
+        ]
+        self.write_jsonl("count-mismatch.jsonl", rows)
+        item = self.item("count-mismatch.jsonl", 2)
+        item["profile_page_count"] = 3
+        result = tc.audit_document(item, self.outdir)
+        self.assertEqual("fail", result["status"])
+        self.assertTrue(any(
+            "profiling_extraction_page_count_mismatch" in issue
+            for issue in result["structural_issues"]
+        ))
+
     def test_empty_page_is_reported_but_not_automatically_failure(self):
         rows = [
             {"page_number": 1, "sha256": "a" * 64, "text": ""},
