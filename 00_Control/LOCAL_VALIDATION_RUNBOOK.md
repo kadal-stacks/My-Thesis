@@ -26,7 +26,7 @@ Inspect:
 - the two known candidates: Jiang et al. early-access notice and New Equations watermark-only pages.
 - any false positive/false negative caused by the heuristic thresholds.
 
-Do not rerun profile_pdfs.py, extract_text.py, enrich_metadata.py, or use --overwrite. The audit must not open PDFs.
+The audit command exits with code 1 when one or more individual documents have structural failures. This is not automatically a corpus-wide stop. Confirm that the manifest/report is readable and that failures are isolated to named documents. The importer keeps those source records in the inventory and excludes their page text from search. Continue with the other quality-pass documents when the corpus-level manifests are coherent.
 
 ## 2. M2–M4 — Normalize, store and index
 
@@ -104,10 +104,13 @@ Return:
 Stop and report rather than improvise when:
 - local changes are present before sync;
 - branch synchronization risks overwriting work;
-- manifest hashes do not match page hashes;
-- audit reports structural failures;
+- profiling and extraction manifests are unreadable or inventory counts are materially inconsistent;
+- hash/page-coverage failures affect many sources or cannot be isolated to specific documents;
+- a quality-pass document fails validation during import (import errors must be resolved before search is trusted);
 - FTS5 is unavailable;
-- import reports page/hash errors;
+- SQLite integrity or foreign-key checks fail;
 - DOCX template cannot be parsed or rendering differs materially.
+
+An isolated document-level audit failure (including the known Jiang page-coverage problem) is quarantined by the importer and must not prevent indexing unrelated pass-quality papers. A review_required source (including the known watermark-only paper) stays out of default search. Keep both visible in the quality report for later human disposition.
 
 Do not start OCR, vector embeddings, local LLM setup, a GUI, cloud APIs, or new infrastructure in this pass.
