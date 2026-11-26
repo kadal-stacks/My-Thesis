@@ -4,6 +4,8 @@
 **Repository ref:** architecture/mvp-baseline  
 **Status rule:** Code present is not the same as locally validated.
 
+**Latest CI:** Windows / CPython 3.13 — 34 standard-library tests passed; CLI `--help` passed. Run: [45747295666](https://github.com/kadal-stacks/My-Thesis/actions/runs/45747295666). This is synthetic-fixture validation, not the 38-document local corpus run.
+
 ## Implemented in the current branch
 
 | Milestone | Implementation present | Runtime / real-data status |
