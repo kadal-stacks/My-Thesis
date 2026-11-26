@@ -639,6 +639,8 @@ def add_evidence(db: Path, sid: str, page: int, kind: str, excerpt: str,
         row=c.execute("SELECT text FROM pages WHERE source_id=? AND page_number=?",(sid,page)).fetchone()
         if source is None or row is None:
             raise ValueError("Source or page not imported")
+        if not norm(excerpt):
+            raise ValueError("Source excerpt must not be empty")
         if norm(excerpt).casefold() not in norm(row["text"]).casefold() and not allow_nonliteral:
             raise ValueError("Excerpt not found in extracted page; verify source or use --allow-nonliteral")
         eid=str(uuid.uuid4()); t=stamp()
