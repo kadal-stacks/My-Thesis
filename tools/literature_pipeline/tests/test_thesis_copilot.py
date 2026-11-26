@@ -80,6 +80,14 @@ class AuditTests(unittest.TestCase):
         self.assertEqual("fail", result["status"])
         self.assertIn("manifest_page_hash_mismatch", result["structural_issues"])
 
+    def test_profile_and_extraction_manifest_hash_mismatch_fails(self):
+        self.write_jsonl("profile-hash.jsonl", [{"page_number": 1, "sha256": "a" * 64, "text": "text"}])
+        item = self.item("profile-hash.jsonl", 1)
+        item["profile_sha256"] = "b" * 64
+        result = tc.audit_document(item, self.outdir)
+        self.assertEqual("fail", result["status"])
+        self.assertIn("profiling_extraction_manifest_hash_mismatch", result["structural_issues"])
+
     def test_repeated_watermark_is_review_required(self):
         text = "Unauthenticated | Downloaded 11/22/26 07:13 AM UTC"
         rows = [{"page_number": n, "sha256": "a" * 64, "text": text} for n in range(1, 7)]
@@ -211,6 +219,17 @@ class WorkflowTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             tc.export_docx(self.db, did, template, template)
 
+    def test_docx_does_not_overwrite_existing_generated_output(self):
+        did = tc.draft_create(self.db, "Title", None, None)
+        template = self.root / "template.docx"
+        output = self.root / "existing.docx"
+        with zipfile.ZipFile(template, "w") as z:
+            z.writestr("word/document.xml", "<w:document xmlns:w='%s'><w:body/></w:document>" % tc.W)
+        output.write_bytes(b"existing artifact")
+        with self.assertRaises(FileExistsError):
+            tc.export_docx(self.db, did, template, output)
+        self.assertEqual(b"existing artifact", output.read_bytes())
+
 
 
 
@@ -289,6 +308,7 @@ class ImportTests(unittest.TestCase):
         self.assertEqual([], check["foreign_key_violations"])
         self.assertTrue(check["fts_page_count_matches"])
         self.assertEqual(2, check["counts"]["pages"])
+        self.assertEqual(2, check["counts"]["source_locations"])
 
         rows = tc.do_search(self.db, "calibration", 10, False, None)
         self.assertEqual(1, len(rows))

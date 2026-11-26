@@ -172,6 +172,9 @@ def audit_document(item: dict[str, Any], outdir: Path) -> dict[str, Any]:
         if len(rows) != expected:
             res["structural_issues"].append("record_count_mismatch")
     expected_hash = str(item.get("sha256") or "").lower()
+    profile_hash = str(item.get("profile_sha256") or "").lower()
+    if profile_hash and expected_hash and profile_hash != expected_hash:
+        res["structural_issues"].append("profiling_extraction_manifest_hash_mismatch")
     if expected_hash and hashes and hashes != {expected_hash}:
         res["structural_issues"].append("manifest_page_hash_mismatch")
     elif expected_hash and not hashes:
@@ -220,6 +223,7 @@ def run_audit(root: Path, report_json: Path, report_csv: Path) -> dict[str, Any]
         merged = dict(item)
         p = profiles.get(str(item.get("filename")), {})
         merged["page_count"] = merged.get("page_count") or p.get("page_count")
+        merged["profile_sha256"] = p.get("sha256")
         merged["sha256"] = merged.get("sha256") or p.get("sha256")
         rows.append(audit_document(merged, root / EXTRACTED))
     present = {str(x.get("filename")) for x in extraction.get("documents", [])}
@@ -274,6 +278,11 @@ CREATE TABLE IF NOT EXISTS sources(
  processing_status TEXT NOT NULL,quality_status TEXT NOT NULL,
  metadata_candidate_json TEXT NOT NULL DEFAULT '{}',
  metadata_verification_status TEXT NOT NULL DEFAULT 'candidate',imported_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS source_locations(
+ source_id TEXT NOT NULL REFERENCES sources(source_id) ON DELETE CASCADE,
+ source_relative_path TEXT NOT NULL,filename TEXT NOT NULL,
+ first_seen_at TEXT NOT NULL,last_seen_at TEXT NOT NULL,
+ PRIMARY KEY(source_id,source_relative_path));
 CREATE TABLE IF NOT EXISTS pages(
  page_id TEXT PRIMARY KEY,source_id TEXT NOT NULL REFERENCES sources(source_id) ON DELETE CASCADE,
  page_number INTEGER NOT NULL CHECK(page_number>=1),text TEXT NOT NULL,text_char_count INTEGER NOT NULL,
@@ -395,6 +404,14 @@ def do_import(root: Path, db: Path, include_review: bool) -> dict[str, Any]:
                  qstatus,jdump(m),"candidate",stamp())
             )
             summary["sources_imported"] += 1
+            relative_path = str(source.get("relative_path") or filename)
+            conn.execute(
+                """INSERT INTO source_locations(
+                source_id,source_relative_path,filename,first_seen_at,last_seen_at)
+                VALUES(?,?,?,?,?) ON CONFLICT(source_id,source_relative_path)
+                DO UPDATE SET filename=excluded.filename,last_seen_at=excluded.last_seen_at""",
+                (sid,relative_path,filename,stamp(),stamp())
+            )
             candidates = {
                 "title": m.get("pdf_metadata_title"),
                 "authors": m.get("pdf_metadata_author"),
@@ -410,9 +427,10 @@ def do_import(root: Path, db: Path, include_review: bool) -> dict[str, Any]:
                         DO UPDATE SET field_value=excluded.field_value""",
                         (str(uuid.uuid4()),sid,field,str(value),"candidate",stamp())
                     )
-            if qstatus == "fail" or (qstatus == "review_required" and not include_review):
+            eligible = qstatus == "pass" or (qstatus == "review_required" and include_review)
+            if not eligible:
                 # Remove any stale page/index rows from an earlier import so a
-                # newly disqualified source cannot remain searchable.
+                # newly disqualified or unassessed source cannot remain searchable.
                 if summary["fts5"]:
                     conn.execute("DELETE FROM pages_fts WHERE source_id=?", (sid,))
                 conn.execute("DELETE FROM pages WHERE source_id=?", (sid,))
@@ -624,7 +642,7 @@ def db_check(db: Path) -> dict[str, Any]:
         integrity=c.execute("PRAGMA integrity_check").fetchone()[0]
         fk=[dict(x) for x in c.execute("PRAGMA foreign_key_check")]
         counts={}
-        for table in ("sources","pages","bibliographic_metadata","evidence","literature_matrix","drafts","draft_sections"):
+        for table in ("sources","source_locations","pages","bibliographic_metadata","evidence","literature_matrix","drafts","draft_sections"):
             counts[table]=c.execute("SELECT COUNT(*) FROM "+table).fetchone()[0]
         try:
             c.execute("SELECT COUNT(*) FROM pages_fts").fetchone()
@@ -778,6 +796,7 @@ def word_p(text: str,style: str="Normal",pagebreak: bool=False) -> ET.Element:
 def export_docx(db: Path,did: str,template: Path,output: Path) -> dict[str,Any]:
     if not template.is_file(): raise FileNotFoundError("Template not found: "+str(template))
     if template.resolve()==output.resolve(): raise ValueError("Cannot overwrite official template")
+    if output.exists(): raise FileExistsError("DOCX output already exists; choose a new versioned output path")
     c=connect(db)
     try:
         d=c.execute("SELECT * FROM drafts WHERE draft_id=?",(did,)).fetchone()
