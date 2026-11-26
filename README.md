@@ -18,6 +18,10 @@ A local-first research assistant for turning a curated scientific PDF corpus int
 - 00_Control/IMPLEMENTATION_STATUS.md: verified implementation state.
 - 00_Control/QUALITY_GATES.md: testable quality requirements.
 - 00_Control/CODEX_HANDOFF.md: first bounded implementation task.
+- 00_Control/MVP_EXECUTION_PLAN.md: end-to-end MVP milestones and exit criteria.
+- 00_Control/PRE_CODEX_READINESS.md: pre-implementation gate and local checks.
+- 00_Control/LOCAL_SYNC_GUIDE.md: safe Windows workspace/GitHub synchronization.
+- 00_Control/DECISIONS/: architecture decision records.
 - AGENTS.md: repository-level AI development and academic integrity rules.
 
 ## Existing Processing Scripts
