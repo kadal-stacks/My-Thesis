@@ -73,13 +73,22 @@ def safe_manifest_output(raw: str, extraction_dir: Path) -> Path:
     if not raw:
         raise ValueError("empty output_file")
     win, posix = PureWindowsPath(raw), PurePosixPath(raw.replace("\\", "/"))
-    if not (win.is_absolute() or posix.is_absolute()) and any(x == ".." for x in posix.parts):
-        raise ValueError("relative output path contains traversal")
-    name = win.name if win.is_absolute() else posix.name
     base = extraction_dir.resolve()
-    result = (base / name).resolve()
-    if not name or result.parent != base:
-        raise ValueError("resolved output escapes extraction directory")
+    if win.is_absolute():
+        candidate = base / win.name
+    elif posix.is_absolute():
+        candidate = base / posix.name
+    else:
+        if any(part in ("..", "") for part in posix.parts):
+            raise ValueError("relative output path contains traversal")
+        candidate = base.joinpath(*posix.parts)
+    result = candidate.resolve()
+    try:
+        result.relative_to(base)
+    except ValueError as exc:
+        raise ValueError("resolved output escapes extraction directory") from exc
+    if result == base:
+        raise ValueError("resolved output is not a file path")
     return result
 
 

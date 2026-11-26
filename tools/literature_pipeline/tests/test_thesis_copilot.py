@@ -116,6 +116,12 @@ class AuditTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             tc.safe_manifest_output("../../outside.jsonl", self.outdir)
 
+    def test_relative_nested_output_path_is_preserved(self):
+        nested = self.outdir / "section"
+        nested.mkdir()
+        resolved = tc.safe_manifest_output("section/paper.jsonl", self.outdir)
+        self.assertEqual(nested.resolve() / "paper.jsonl", resolved)
+
 
 class WorkflowTests(unittest.TestCase):
     def setUp(self):
