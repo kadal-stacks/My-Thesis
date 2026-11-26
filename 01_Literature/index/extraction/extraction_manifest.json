@@ -1,0 +1,390 @@
+{
+  "generated_at_utc": "2026-11-25T20:52:13.112806+00:00",
+  "input_directory": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\source_PDFs",
+  "document_count": 38,
+  "success_count": 38,
+  "skipped_count": 0,
+  "error_count": 0,
+  "documents": [
+    {
+      "filename": "764712458-A-Review-on-Soft-Sensors-for-Monitoring-Control-and-Optimization-of-Industrial-Processes.pdf",
+      "relative_path": "764712458-A-Review-on-Soft-Sensors-for-Monitoring-Control-and-Optimization-of-Industrial-Processes.pdf",
+      "sha256": "3599845181101b211bcf1b34155a7f640ff4794fefc41b908c74ab4cd2c12e8e",
+      "status": "ok",
+      "page_count": 14,
+      "pages_extracted": 14,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\764712458-A-Review-on-Soft-Sensors-for-Monitoring-Control-and-Optimization-of-In__3599845181.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "A hybrid neural network-first principles approach for modeling of cell metabolism.pdf",
+      "relative_path": "A hybrid neural network-first principles approach for modeling of cell metabolism.pdf",
+      "sha256": "ddb2546a0acab6db4a8f55bbf7fe706add6dac1247592d1eea8c0bcafafb7f67",
+      "status": "ok",
+      "page_count": 8,
+      "pages_extracted": 8,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\A_hybrid_neural_network-first_principles_approach_for_modeling_of_cell_metabolis__ddb2546a0a.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "A Method for Fault Detection and Diagnostics in Ventilation Units Using Virtual Sensors.pdf",
+      "relative_path": "A Method for Fault Detection and Diagnostics in Ventilation Units Using Virtual Sensors.pdf",
+      "sha256": "744c3ec0e89c21c97219cf513e8e396fd3beb6a089662939aef489ce6e332757",
+      "status": "ok",
+      "page_count": 21,
+      "pages_extracted": 21,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\A_Method_for_Fault_Detection_and_Diagnostics_in_Ventilation_Units_Using_Virtual___744c3ec0e8.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "A physics-informed graph convolutional network for bearing fault diagnosis via dynamic constraint.pdf",
+      "relative_path": "A physics-informed graph convolutional network for bearing fault diagnosis via dynamic constraint.pdf",
+      "sha256": "19bebf6274a6960e80acee2efb1f2e3774e9e366cb86fc955a2ef6fac5a7cc08",
+      "status": "ok",
+      "page_count": 23,
+      "pages_extracted": 23,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\A_physics-informed_graph_convolutional_network_for_bearing_fault_diagnosis_via_d__19bebf6274.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "An Anomaly Detection Approach Based on Isolation Forest Algorithm for Streaming Data using Sliding Window.pdf",
+      "relative_path": "An Anomaly Detection Approach Based on Isolation Forest Algorithm for Streaming Data using Sliding Window.pdf",
+      "sha256": "f296451d5da9f648e2eaef5a85ac4ceb8d67b3a1cbbbf1e60dda50d51486910d",
+      "status": "ok",
+      "page_count": 6,
+      "pages_extracted": 6,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\An_Anomaly_Detection_Approach_Based_on_Isolation_Forest_Algorithm_for_Streaming___f296451d5d.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Bischof & Kraus (2025), Multi-Objective Loss Balancing for Physics-Informed Deep Learning.pdf",
+      "relative_path": "Bischof & Kraus (2025), Multi-Objective Loss Balancing for Physics-Informed Deep Learning.pdf",
+      "sha256": "036488f242ab708d6813b65795004744e18ae0e8cdc1f9c2c899bdb73d79a50f",
+      "status": "ok",
+      "page_count": 28,
+      "pages_extracted": 28,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Bischof_Kraus_2025_Multi-Objective_Loss_Balancing_for_Physics-Informed_Deep_Lear__036488f242.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Consistency-regularized-label-aware contrastive learning with uncertainty-aware periodic pseudo-labeling for machinery fault diagnosis under limited labeled data.pdf",
+      "relative_path": "Consistency-regularized-label-aware contrastive learning with uncertainty-aware periodic pseudo-labeling for machinery fault diagnosis under limited labeled data.pdf",
+      "sha256": "7d78936df03cd9084fe787768f32c3fc53c8af4633f4d820d6239b57c17faa91",
+      "status": "ok",
+      "page_count": 20,
+      "pages_extracted": 20,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Consistency-regularized-label-aware_contrastive_learning_with_uncertainty-aware___7d78936df0.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Darvishi et al. (2023), A Machine-Learning Architecture for Sensor Fault Detection, Isolation, and Accommodation in Digital Twins.pdf",
+      "relative_path": "Darvishi et al. (2023), A Machine-Learning Architecture for Sensor Fault Detection, Isolation, and Accommodation in Digital Twins.pdf",
+      "sha256": "7d26b58a852e69cce5577259b41dfe59cd60b45cf8364658906ac745eb73c7e1",
+      "status": "ok",
+      "page_count": 17,
+      "pages_extracted": 17,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Darvishi_et_al._2023_A_Machine-Learning_Architecture_for_Sensor_Fault_Detection___7d26b58a85.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Data-drivenSoftSensorsintheprocessindustry.pdf",
+      "relative_path": "Data-drivenSoftSensorsintheprocessindustry.pdf",
+      "sha256": "30dc211c36a3d9201f4d5047220a1766833c8c2a12a79851a583bca8489aea91",
+      "status": "ok",
+      "page_count": 20,
+      "pages_extracted": 20,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Data-drivenSoftSensorsintheprocessindustry__30dc211c36.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Developing machine learning models for relative humidity prediction in air-based energy systems and environmental management applications.pdf",
+      "relative_path": "Developing machine learning models for relative humidity prediction in air-based energy systems and environmental management applications.pdf",
+      "sha256": "1cae5ef193eab3052aa8836d17b0d6f2ef1e18ffbd925caeb5a203774341e5de",
+      "status": "ok",
+      "page_count": 10,
+      "pages_extracted": 10,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Developing_machine_learning_models_for_relative_humidity_prediction_in_air-based__1cae5ef193.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Estimate of The Dynamical Change of Air TemperAture, Relative Humidity and Dew Point TemperaTure for Some Selected Station in Iraq.pdf",
+      "relative_path": "Estimate of The Dynamical Change of Air TemperAture, Relative Humidity and Dew Point TemperaTure for Some Selected Station in Iraq.pdf",
+      "sha256": "c5acfa8ded81e41a9b3b36c6372211a48da50126b80e9ed008286c8be038bbeb",
+      "status": "ok",
+      "page_count": 10,
+      "pages_extracted": 10,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Estimate_of_The_Dynamical_Change_of_Air_TemperAture_Relative_Humidity_and_Dew_Po__c5acfa8ded.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "ESTIMATING DIURNAL PATTERNS OF LAND SURFACE TEMPERATURE USING.pdf",
+      "relative_path": "ESTIMATING DIURNAL PATTERNS OF LAND SURFACE TEMPERATURE USING.pdf",
+      "sha256": "e87070111cdc0e9341ac1fdd916cc24a51c16b776c2d097b4c9c0151c6721bb3",
+      "status": "ok",
+      "page_count": 46,
+      "pages_extracted": 46,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\ESTIMATING_DIURNAL_PATTERNS_OF_LAND_SURFACE_TEMPERATURE_USING__e87070111c.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Exact variable-length anomaly detection algorithm for univariate and multivariate time series.pdf",
+      "relative_path": "Exact variable-length anomaly detection algorithm for univariate and multivariate time series.pdf",
+      "sha256": "e9b014b454e156745516cfdbfd71672e0cbdc01ac9485da335a60288a3acebe6",
+      "status": "ok",
+      "page_count": 39,
+      "pages_extracted": 39,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Exact_variable-length_anomaly_detection_algorithm_for_univariate_and_multivariat__e9b014b454.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Fast, Parameter-free Time Series Anomaly Detection.pdf",
+      "relative_path": "Fast, Parameter-free Time Series Anomaly Detection.pdf",
+      "sha256": "2f97827caa5da2cd853efd9f44d14545f1366d2acadc70d30e875ba698f556b0",
+      "status": "ok",
+      "page_count": 22,
+      "pages_extracted": 22,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Fast_Parameter-free_Time_Series_Anomaly_Detection__2f97827caa.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Gray-box Soft Sensors in Process Industry_Current Practice, and Future Prospects in Era of Big Data.pdf",
+      "relative_path": "Gray-box Soft Sensors in Process Industry_Current Practice, and Future Prospects in Era of Big Data.pdf",
+      "sha256": "8341d6f1481ce435fb98f2c76d619a49c07508f1fd606ac4a0c153c5a6085e00",
+      "status": "ok",
+      "page_count": 20,
+      "pages_extracted": 20,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Gray-box_Soft_Sensors_in_Process_Industry_Current_Practice_and_Future_Prospects___8341d6f148.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Jiang et al. (2021), A Review on Soft Sensors for Monitoring, Control, and Optimization of Industrial Processes.pdf",
+      "relative_path": "Jiang et al. (2021), A Review on Soft Sensors for Monitoring, Control, and Optimization of Industrial Processes.pdf",
+      "sha256": "d8b2ada673f19bb71a9dceb134e84c79d1638a2a1c307e12a2930dcc40f093ba",
+      "status": "ok",
+      "page_count": 1,
+      "pages_extracted": 1,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Jiang_et_al._2021_A_Review_on_Soft_Sensors_for_Monitoring_Control_and_Optimizati__d8b2ada673.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Karniadakis et al. (2021), Physics-Informed Machine Learning.pdf",
+      "relative_path": "Karniadakis et al. (2021), Physics-Informed Machine Learning.pdf",
+      "sha256": "6408f159bfc26e1b93c3ccd14831b67df4d08cde4dfb98dd70ad1bd0b1388075",
+      "status": "ok",
+      "page_count": 19,
+      "pages_extracted": 19,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Karniadakis_et_al._2021_Physics-Informed_Machine_Learning__6408f159bf.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Koutsoyiannis (2012), Clausius-Clapeyron Equation and Saturation Vapour Pressure_Simple Theory Reconciled with Practice.pdf",
+      "relative_path": "Koutsoyiannis (2012), Clausius-Clapeyron Equation and Saturation Vapour Pressure_Simple Theory Reconciled with Practice.pdf",
+      "sha256": "266d85cb3dbb04ec8f571d9802616f4f2d65de4fa822d2fc82adc0f2d02c93cf",
+      "status": "ok",
+      "page_count": 10,
+      "pages_extracted": 10,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Koutsoyiannis_2012_Clausius-Clapeyron_Equation_and_Saturation_Vapour_Pressure_Si__266d85cb3d.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Kriging-based approach to predict missing air temperature data.pdf",
+      "relative_path": "Kriging-based approach to predict missing air temperature data.pdf",
+      "sha256": "475ed08fc3f906fc39d3e04517aa274044c2355add619499a90ea9ab5e639700",
+      "status": "ok",
+      "page_count": 10,
+      "pages_extracted": 10,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Kriging-based_approach_to_predict_missing_air_temperature_data__475ed08fc3.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "New Equations for Computing Vapor Pressure and Enhancement Factor.pdf",
+      "relative_path": "New Equations for Computing Vapor Pressure and Enhancement Factor.pdf",
+      "sha256": "867e16f6a3e4cfd2514e95cb196439851afd312ef9faa0b9c06b1e96d44762a1",
+      "status": "ok",
+      "page_count": 6,
+      "pages_extracted": 6,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\New_Equations_for_Computing_Vapor_Pressure_and_Enhancement_Factor__867e16f6a3.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Numerical calculation of psychrometric properties on a calculator.pdf",
+      "relative_path": "Numerical calculation of psychrometric properties on a calculator.pdf",
+      "sha256": "44820bc4558006245c703cbb90412ecc774f45c662bccc59fd497d0fb61a05d1",
+      "status": "ok",
+      "page_count": 5,
+      "pages_extracted": 5,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Numerical_calculation_of_psychrometric_properties_on_a_calculator__44820bc455.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Physics-Constrained Deep Learning Postprocessing of Temperature and Humidity.pdf",
+      "relative_path": "Physics-Constrained Deep Learning Postprocessing of Temperature and Humidity.pdf",
+      "sha256": "dc03ad040b694e13137865643bfcff1ff7953e54d09cde13b5f4aa005fec34fa",
+      "status": "ok",
+      "page_count": 10,
+      "pages_extracted": 10,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Physics-Constrained_Deep_Learning_Postprocessing_of_Temperature_and_Humidity__dc03ad040b.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Physics-guided data quality control and imputation for temperature-coupled bridge crack-width time series via a constrained temporal convolutional network.pdf",
+      "relative_path": "Physics-guided data quality control and imputation for temperature-coupled bridge crack-width time series via a constrained temporal convolutional network.pdf",
+      "sha256": "db8b1e3637ec9ba1de1305c2ac3f9d86bc4d13b21c50cd138192cd4bcdfc8c2c",
+      "status": "ok",
+      "page_count": 20,
+      "pages_extracted": 20,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Physics-guided_data_quality_control_and_imputation_for_temperature-coupled_bridg__db8b1e3637.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Physics-guided machine learning approach for reconstructing air temperature in warm permafrost on the Qinghai‒Xizang Plateau.pdf",
+      "relative_path": "Physics-guided machine learning approach for reconstructing air temperature in warm permafrost on the Qinghai‒Xizang Plateau.pdf",
+      "sha256": "2827af8d3e8c4028055c5c6696b46a7b70617ab29433567132dfd3b9ad5badae",
+      "status": "ok",
+      "page_count": 15,
+      "pages_extracted": 15,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Physics-guided_machine_learning_approach_for_reconstructing_air_temperature_in_w__2827af8d3e.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Physics-Informed deep Autoencoder for fault detection in New-Design systems.pdf",
+      "relative_path": "Physics-Informed deep Autoencoder for fault detection in New-Design systems.pdf",
+      "sha256": "2ff8d0b1c8e07343be342cef36eae66b39ae5627acb9767ed5ecf1de1fc08eb0",
+      "status": "ok",
+      "page_count": 20,
+      "pages_extracted": 20,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Physics-Informed_deep_Autoencoder_for_fault_detection_in_New-Design_systems__2ff8d0b1c8.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Physics-informed gated recurrent graph attention unit network for anomaly detection in industrial cyber-physical systems.pdf",
+      "relative_path": "Physics-informed gated recurrent graph attention unit network for anomaly detection in industrial cyber-physical systems.pdf",
+      "sha256": "4fac98ef156f0e821fac0dd6b50111472adbb88b2f40f2d16ff82a282b77abdd",
+      "status": "ok",
+      "page_count": 16,
+      "pages_extracted": 16,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Physics-informed_gated_recurrent_graph_attention_unit_network_for_anomaly_detect__4fac98ef15.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Physics-informed neural networks and variants in weather and hydrological modeling a systematic review.pdf",
+      "relative_path": "Physics-informed neural networks and variants in weather and hydrological modeling a systematic review.pdf",
+      "sha256": "26a2ef4fecdbe1c59ca24f9f5459c91f298d69d49d9b48ee466b1c8cf78ba2d6",
+      "status": "ok",
+      "page_count": 37,
+      "pages_extracted": 37,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Physics-informed_neural_networks_and_variants_in_weather_and_hydrological_modeli__26a2ef4fec.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Physics-informed neural networks for high-resolution weather reconstruction from sparse weather stations.pdf",
+      "relative_path": "Physics-informed neural networks for high-resolution weather reconstruction from sparse weather stations.pdf",
+      "sha256": "2c88b4868c3a5aca9699951ed29b6e30831d032a519037dbdd797321d0889353",
+      "status": "ok",
+      "page_count": 22,
+      "pages_extracted": 22,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Physics-informed_neural_networks_for_high-resolution_weather_reconstruction_from__2c88b4868c.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Physics-informed neural networks_A deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations.pdf",
+      "relative_path": "Physics-informed neural networks_A deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations.pdf",
+      "sha256": "71e7f25ef6969c65542ec3f888201a9af4c3b097ffa8892bf0e554262991bdf9",
+      "status": "ok",
+      "page_count": 22,
+      "pages_extracted": 22,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Physics-informed_neural_networks_A_deep_learning_framework_for_solving_forward_a__71e7f25ef6.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Proposal for using daily thermal amplitude to estimate reference evapotranspiration without relative humidity.pdf",
+      "relative_path": "Proposal for using daily thermal amplitude to estimate reference evapotranspiration without relative humidity.pdf",
+      "sha256": "d539c76d3bb51687b88b363c094d6f7ebb44f5f3eb83a38b2c46040eda465160",
+      "status": "ok",
+      "page_count": 14,
+      "pages_extracted": 14,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Proposal_for_using_daily_thermal_amplitude_to_estimate_reference_evapotranspirat__d539c76d3b.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Research_and_Application_on_Anomaly_Detection_of_Dynamic_Baseline_Performance_Time_Series_Data_Based_on_Machine_Learning.pdf",
+      "relative_path": "Research_and_Application_on_Anomaly_Detection_of_Dynamic_Baseline_Performance_Time_Series_Data_Based_on_Machine_Learning.pdf",
+      "sha256": "e1c623528e23672adf05dfbc9487b4ba5551bafa2dd63d7b825947a6b1d38c16",
+      "status": "ok",
+      "page_count": 4,
+      "pages_extracted": 4,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Research_and_Application_on_Anomaly_Detection_of_Dynamic_Baseline_Performance_Ti__e1c623528e.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Sensor Fault Diagnosis, Isolation, and Accommodation for Heating, Ventilating, and Air Conditioning Systems Based on Soft Sensor.pdf",
+      "relative_path": "Sensor Fault Diagnosis, Isolation, and Accommodation for Heating, Ventilating, and Air Conditioning Systems Based on Soft Sensor.pdf",
+      "sha256": "5fae66d504b2269e4e6197ca87d56a5ce992bbbee3cc345ed3266b566cc2eb80",
+      "status": "ok",
+      "page_count": 19,
+      "pages_extracted": 19,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Sensor_Fault_Diagnosis_Isolation_and_Accommodation_for_Heating_Ventilating_and_A__5fae66d504.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Simões-Moreira (1999), A Thermodynamic Formulation of the Psychrometer Constant.pdf",
+      "relative_path": "Simões-Moreira (1999), A Thermodynamic Formulation of the Psychrometer Constant.pdf",
+      "sha256": "fe630ea60c6121e9f81f0f8a31a0c5238b5b8d59af4f3f43dfe2047c49998dac",
+      "status": "ok",
+      "page_count": 11,
+      "pages_extracted": 11,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Sim_es-Moreira_1999_A_Thermodynamic_Formulation_of_the_Psychrometer_Constant__fe630ea60c.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Skripsi - Khalisha Haura Zahra.pdf",
+      "relative_path": "Skripsi - Khalisha Haura Zahra.pdf",
+      "sha256": "e80cc0584ff83336ad4ff29e304dd4fecee529845f680e87ed49bbb2d49db245",
+      "status": "ok",
+      "page_count": 99,
+      "pages_extracted": 99,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Skripsi_-_Khalisha_Haura_Zahra__e80cc0584f.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Sliding_Window_Online_Anomaly_Detection_for_Dynamic_Systems_with_Unsupervised_Algorithms.pdf",
+      "relative_path": "Sliding_Window_Online_Anomaly_Detection_for_Dynamic_Systems_with_Unsupervised_Algorithms.pdf",
+      "sha256": "ae7baab05159358318344ee6252f4dbb15cb6b089107df43540faff194ba5361",
+      "status": "ok",
+      "page_count": 5,
+      "pages_extracted": 5,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Sliding_Window_Online_Anomaly_Detection_for_Dynamic_Systems_with_Unsupervised_Al__ae7baab051.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "SMOTE_Synthetic Minority Over-sampling Technique.pdf",
+      "relative_path": "SMOTE_Synthetic Minority Over-sampling Technique.pdf",
+      "sha256": "8eece9837dbc7719b42d1c89be2030a5c0d328723612b05cd170d2c83854899f",
+      "status": "ok",
+      "page_count": 37,
+      "pages_extracted": 37,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\SMOTE_Synthetic_Minority_Over-sampling_Technique__8eece9837d.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Temporal–contextual self-supervised time-series learning for automated fault detection and diagnosis of air handling units in buildings.pdf",
+      "relative_path": "Temporal–contextual self-supervised time-series learning for automated fault detection and diagnosis of air handling units in buildings.pdf",
+      "sha256": "bf7f690f73a3384b847d0d33741a497baedfe9265614f71ca2f43f8cb259595f",
+      "status": "ok",
+      "page_count": 24,
+      "pages_extracted": 24,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Temporal_contextual_self-supervised_time-series_learning_for_automated_fault_det__bf7f690f73.jsonl",
+      "error": ""
+    },
+    {
+      "filename": "Understanding and mitigating gradient pathologies in physics-informed neural networks.pdf",
+      "relative_path": "Understanding and mitigating gradient pathologies in physics-informed neural networks.pdf",
+      "sha256": "937e4f3610d52f283e124492ec836740dba6cdb0390ff3919a583d25be2b3881",
+      "status": "ok",
+      "page_count": 28,
+      "pages_extracted": 28,
+      "output_file": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\extracted\\text\\Understanding_and_mitigating_gradient_pathologies_in_physics-informed_neural_net__937e4f3610.jsonl",
+      "error": ""
+    }
+  ]
+}

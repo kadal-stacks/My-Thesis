@@ -1,0 +1,10 @@
+[project]
+name = "literature-pipeline"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "httpx>=0.28.1",
+    "pymupdf>=2.1",
+    "pypdf>=7.1.1",
+    "rapidfuzz>=3.14.6",
+]
