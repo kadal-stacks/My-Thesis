@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
 from xml.etree import ElementTree as ET
+from xml.sax.saxutils import escape as xml_escape
 
 APP_VERSION = "0.1.0"
 SCHEMA_VERSION = 1
@@ -154,8 +155,11 @@ def audit_document(item: dict[str, Any], outdir: Path) -> dict[str, Any]:
             res["structural_issues"].append("record " + str(i) + ": invalid_page_number")
             continue
         nums.append(page)
-        if row.get("sha256"):
-            hashes.add(str(row["sha256"]).lower())
+        page_hash = row.get("sha256")
+        if not isinstance(page_hash, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", page_hash):
+            res["structural_issues"].append("page " + str(page) + ": missing_or_invalid_source_hash")
+        else:
+            hashes.add(page_hash.lower())
         text = row.get("text")
         if not isinstance(text, str):
             res["structural_issues"].append("page " + str(page) + ": text_not_string")
@@ -792,14 +796,14 @@ def draft_check(db: Path,did: str) -> dict[str,Any]:
     finally: c.close()
 
 
-def word_p(text: str,style: str="Normal",pagebreak: bool=False) -> ET.Element:
-    p=ET.Element("{"+W+"}p"); ppr=ET.SubElement(p,"{"+W+"}pPr")
-    st=ET.SubElement(ppr,"{"+W+"}pStyle"); st.set("{"+W+"}val",style)
-    if pagebreak:
-        r=ET.SubElement(p,"{"+W+"}r"); br=ET.SubElement(r,"{"+W+"}br"); br.set("{"+W+"}type","page")
-    r=ET.SubElement(p,"{"+W+"}r"); t=ET.SubElement(r,"{"+W+"}t")
-    t.set("{"+XML+"}space","preserve"); t.text=text
-    return p
+def word_p(text: str,style: str="Normal",pagebreak: bool=False) -> str:
+    """Build one Word paragraph fragment without reserializing the template XML."""
+    safe_text = xml_escape(text)
+    safe_style = xml_escape(style, {'"': '&quot;'})
+    ppr = '<w:pPr><w:pStyle w:val="' + safe_style + '"/></w:pPr>'
+    page_break = '<w:r><w:br w:type="page"/></w:r>' if pagebreak else ''
+    run = '<w:r><w:t xml:space="preserve">' + safe_text + '</w:t></w:r>'
+    return '<w:p>' + ppr + page_break + run + '</w:p>'
 
 
 def export_docx(db: Path,did: str,template: Path,output: Path) -> dict[str,Any]:
@@ -837,33 +841,37 @@ def export_docx(db: Path,did: str,template: Path,output: Path) -> dict[str,Any]:
             return "[CITATION TO FORMAT: "+str(author)+" | "+str(year)+" | PDF p. "+str(e["page_number"])+"]"
         return re.sub(r"\[EVIDENCE:([0-9a-fA-F-]{36})\]",repl,text)
 
+    additions=[word_p(d["title"],"Title",True)]
+    if d["chapter"]: additions.append(word_p(d["chapter"],"Subtitle"))
+    for s in sections:
+        additions.append(word_p(s["heading"],"Heading1"))
+        for para in re.split(r"\n\s*\n",s["body"].strip()):
+            if para.strip(): additions.append(word_p(cite(para.strip())))
+        for eid in json.loads(s["evidence_ids"]):
+            e=evidence.get(eid)
+            if e and e["metadata_verification_status"]!="verified":
+                additions.append(word_p("[Bibliographic verification required] "+e["filename"]+
+                                        " | physical PDF page "+str(e["page_number"])))
+    additions.append(word_p("Source and Evidence Review","Heading1"))
+    for eid,e in evidence.items():
+        title=e["verified_meta"].get("title") or e["filename"]
+        additions.append(word_p(title+" | "+e["filename"]+" | PDF p. "+str(e["page_number"])+" | "+e["verification_status"]))
+
     output.parent.mkdir(parents=True,exist_ok=True)
     with zipfile.ZipFile(template,"r") as src:
         names=src.namelist()
         if "word/document.xml" not in names: raise ValueError("Invalid DOCX template")
-        xml=ET.fromstring(src.read("word/document.xml"))
-        body=xml.find(".//{"+W+"}body")
-        if body is None: raise ValueError("DOCX body not found")
-        sect=body.find("{"+W+"}sectPr"); at=list(body).index(sect) if sect is not None else len(body)
-        adds=[word_p(d["title"],"Title",True)]
-        if d["chapter"]: adds.append(word_p(d["chapter"],"Subtitle"))
-        for s in sections:
-            adds.append(word_p(s["heading"],"Heading1"))
-            for para in re.split(r"\n\s*\n",s["body"].strip()):
-                if para.strip(): adds.append(word_p(cite(para.strip())))
-            for eid in json.loads(s["evidence_ids"]):
-                e=evidence.get(eid)
-                if e and e["metadata_verification_status"]!="verified":
-                    adds.append(word_p("[Bibliographic verification required] "+e["filename"]+
-                                       " | physical PDF page "+str(e["page_number"])))
-        adds.append(word_p("Source and Evidence Review","Heading1"))
-        for eid,e in evidence.items():
-            title=e["verified_meta"].get("title") or e["filename"]
-            adds.append(word_p(title+" | "+e["filename"]+" | PDF p. "+str(e["page_number"])+" | "+e["verification_status"]))
-        for i,el in enumerate(adds): body.insert(at+i,el)
-        data=ET.tostring(xml,encoding="utf-8",xml_declaration=True)
+        document_xml=src.read("word/document.xml").decode("utf-8")
+        body_close=re.search(r"</w:body\s*>",document_xml)
+        if body_close is None:
+            raise ValueError("DOCX document body closing tag not found")
+        section_tags=list(re.finditer(r"<w:sectPr(?:\s|>)",document_xml[:body_close.start()]))
+        insertion=section_tags[-1].start() if section_tags else body_close.start()
+        document_xml=document_xml[:insertion]+"".join(additions)+document_xml[insertion:]
+        data=document_xml.encode("utf-8")
         with zipfile.ZipFile(output,"w",zipfile.ZIP_DEFLATED) as dst:
-            for name in names: dst.writestr(name,data if name=="word/document.xml" else src.read(name))
+            for name in names:
+                dst.writestr(name,data if name=="word/document.xml" else src.read(name))
     return {"output":str(output),"template_preserved":True,"evidence_count":len(evidence),
             "citation_style":"not assumed; needs university-style confirmation",
             "visual_formatting_check":"required in Word/LibreOffice"}

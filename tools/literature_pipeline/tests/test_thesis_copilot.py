@@ -80,6 +80,12 @@ class AuditTests(unittest.TestCase):
         self.assertEqual("fail", result["status"])
         self.assertIn("manifest_page_hash_mismatch", result["structural_issues"])
 
+    def test_missing_page_hash_is_structural_failure(self):
+        self.write_jsonl("nohash.jsonl", [{"page_number": 1, "text": "text"}])
+        result = tc.audit_document(self.item("nohash.jsonl", 1), self.outdir)
+        self.assertEqual("fail", result["status"])
+        self.assertTrue(any("missing_or_invalid_source_hash" in x for x in result["structural_issues"]))
+
     def test_profile_and_extraction_manifest_hash_mismatch_fails(self):
         self.write_jsonl("profile-hash.jsonl", [{"page_number": 1, "sha256": "a" * 64, "text": "text"}])
         item = self.item("profile-hash.jsonl", 1)
@@ -216,6 +222,27 @@ class WorkflowTests(unittest.TestCase):
             text = "".join(x.text or "" for x in xml.findall(".//{%s}t" % tc.W))
             self.assertIn("Draft title", text)
             self.assertIn("Background", text)
+
+
+    def test_docx_preserves_template_namespace_prefixes(self):
+        did = tc.draft_create(self.db, "Namespace preservation", None, None)
+        template = self.root / "namespace-template.docx"
+        output = self.root / "namespace-output.docx"
+        source_xml = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<w:document xmlns:w="' + tc.W + '" '
+            'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" '
+            'xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" '
+            'mc:Ignorable="w14"><w:body><w:sectPr/></w:body></w:document>'
+        )
+        with zipfile.ZipFile(template, "w") as z:
+            z.writestr("word/document.xml", source_xml)
+        tc.export_docx(self.db, did, template, output)
+        with zipfile.ZipFile(output) as z:
+            output_xml = z.read("word/document.xml").decode("utf-8")
+        self.assertIn('mc:Ignorable="w14"', output_xml)
+        self.assertIn('xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml"', output_xml)
+        self.assertIn("<w:sectPr", output_xml)
 
     def test_docx_cannot_overwrite_template(self):
         did = tc.draft_create(self.db, "Title", None, None)
