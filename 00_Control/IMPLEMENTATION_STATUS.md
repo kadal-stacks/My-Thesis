@@ -1,96 +1,49 @@
 # Implementation Status
 
-**Baseline date:** 2026-11-26  
-**Repository ref audited:** main, before architecture branch  
-**Status vocabulary:** implemented, partial, not implemented, not verified, blocked.
+**Updated:** 2026-11-26  
+**Repository ref:** architecture/mvp-baseline  
+**Status rule:** Code present is not the same as locally validated.
 
-This file records what was observed in the repository. PRD requirements are not evidence of implementation.
+## Implemented in the current branch
 
-## 1. Verified Repository Inventory
-
-| Area | Observed state | Status |
+| Milestone | Implementation present | Runtime / real-data status |
 |---|---|---|
-| Product requirements | PRD v1.1, 32,667 bytes | Documentation present |
-| Project instructions | Root AGENTS.md with academic/evidence rules | Present |
-| RTK instructions | Root RTK.md | Present |
-| Token Discipline skill | codex-token-discipline/SKILL.md | Present |
-| Token Report skill | codex-token-report/SKILL.md | Present |
-| PDF profiling | profile_pdfs.py | Implemented |
-| Page text extraction | extract_text.py | Implemented |
-| Metadata candidates | enrich_metadata.py | Implemented |
-| Shared PDF helpers | common.py | Implemented |
-| SQLite store | No implementation found in audited tree | Not implemented |
-| FTS5 retrieval | No implementation found in audited tree | Not implemented |
-| Evidence store | No implementation found in audited tree | Not implemented |
-| Literature matrix | No implementation found in audited tree | Not implemented |
-| Integrated CLI entry point | No package entry point found in audited pyproject | Not implemented |
-| Quality audit | No dedicated extraction quality auditor found | Not implemented |
-| OCR | Pipeline README says OCR is not included | Not implemented |
-| DOCX generation | Official UI DOCX template is tracked; generator not found | Not implemented |
-| GUI/dashboard | No implementation found in audited tree | Not implemented |
+| M0 — Architecture and contracts | Architecture, ADRs, contracts, governance and plans | Awaiting consolidated review |
+| M1 — Extraction audit | Read-only JSONL/manifest auditor, JSON/CSV report, synthetic tests | Unit tests and 38-document local audit not yet run |
+| M2 — Normalization | Legacy source/page normalization during SQLite import; portable SHA-based IDs; legacy provenance remains unknown | Local import not yet run |
+| M3 — SQLite store | Version 1 schema for sources, pages, metadata candidates/verification, evidence, matrix, drafts and processing records | Local integrity/foreign-key checks pending |
+| M4 — Retrieval | FTS5 page-level lexical index, exact-term search, source/page/excerpt result contract | FTS5 runtime check and corpus smoke tests pending |
+| M5 — Evidence | Add/update/list/delete; page/excerpt validation; bounded selected-evidence context pack | Synthetic tests pending; no real evidence curated |
+| M6 — Research synthesis and drafting | Literature matrix CRUD/export; chapter draft/section workflow; evidence-link validation | No matrix or real chapter draft has been populated; requires researcher review |
+| M7 — DOCX production | New DOCX export by appending draft to a copy of the UI template; verified-metadata-only author/year citations; unverified markers | Synthetic package test pending; actual template visual check and citation-style confirmation required |
 
-## 2. Corpus and Artifact Counts Observed on GitHub
+## Existing source pipeline
 
-- Source PDFs under 01_Literature/source_PDFs: 38.
-- Page-level JSONL files under 01_Literature/extracted/text: 38.
-- Profiling manifest records: 38.
-- Extraction manifest records: 38.
-- Profiling manifest: 38 ok, 0 errors, 0 password-protected; all classified text_based; 0 duplicate groups reported.
-- Extraction manifest: 38 successes, 0 skipped, 0 errors.
-- Metadata candidate records: 38.
-- The 01_Literature tree contains approximately 161 MB of tracked content, including PDFs and derived text/index artifacts.
+The earlier PDF scripts remain the only source of raw profiling/extraction:
+- profile_pdfs.py
+- extract_text.py
+- enrich_metadata.py
 
-These counts demonstrate process completion, not extraction quality or academic suitability.
+They are unchanged. Do not rerun them during the MVP validation pass.
 
-## 3. Confirmed Quality Concerns
+## Known source-quality candidates
 
-Two page-level JSONL files were opened and inspected:
+Earlier GitHub inspection confirmed:
+- Jiang et al. (2021) extracted output contains an early-access notice/front matter instead of the substantive review.
+- New Equations for Computing Vapor Pressure and Enhancement Factor contains repeated download-watermark text across its six extracted pages.
 
-1. Jiang et al. (2021), A Review on Soft Sensors for Monitoring, Control, and Optimization of Industrial Processes.pdf
-   - One physical page extracted.
-   - Text is an early-access notice and bibliographic front matter pointing to IEEE Xplore.
-   - It does not contain the review article's substantive content.
+The new real-corpus audit may find additional issues. Its results are not yet available.
 
-2. New Equations for Computing Vapor Pressure and Enhancement Factor.pdf
-   - Six physical pages extracted.
-   - All six contain only the repeated download watermark: "Unauthenticated | Downloaded 11/22/26 07:13 AM UTC".
-   - The extraction script completed, but usable scientific text was not obtained.
+## Operational design
 
-These are confirmed review candidates. Do not infer from the text_based profiling label that extracted text is substantively useful.
+- Source PDFs and legacy extracted JSONL remain immutable.
+- SQLite and quality reports are local derived artifacts.
+- Initial import excludes review_required pages by default; failed sources remain in inventory without pages indexed.
+- Metadata candidates remain unverified until a researcher uses metadata-verify with a verification source.
+- Exact lexical retrieval is the baseline. No embeddings, vector DB, local LLM, external API or GUI.
+- Evidence and draft workflows are software capabilities; the system must not create academic content to populate empty tables.
+- DOCX export does not overwrite the official template and does not claim final formatting compliance.
 
-Additional observation:
-- Current extraction manifests contain absolute paths such as C:\Users\Kadal\Documents\Skripsi\..., reducing portability.
-- Existing output JSONL has page number and source hash but no explicit schema version, extractor version, or extraction timestamp.
+## Verification boundary
 
-## 4. Current Pipeline Behavior
-
-Observed scripts:
-- common.py: source paths, SHA-256, filename-safe stems, text classification, DOI matching, PDF opening.
-- profile_pdfs.py: hashes, page count, text-character counts, low-text pages, image-page count, PDF metadata, DOI candidates, and duplicate groups.
-- extract_text.py: extracts every page to JSONL; skips existing same-hash output by default; --overwrite forces re-extraction; writes CSV/JSON manifests.
-- enrich_metadata.py: embedded PDF metadata, DOI candidates, year candidates with context, and first-page preview; creates a blank manual override template.
-
-Observed dependency declarations:
-- Python requirement: >=3.13.
-- pymupdf>=2.1, pypdf>=7.1.1, httpx>=0.28.1, rapidfuzz>=3.14.6.
-- requirements.txt pins pymupdf==2.2.
-- Do not remove or upgrade dependencies without checking actual imports, lockfile, and local environment.
-
-## 5. Next Implementation Sequence
-
-| Order | Work item | Reason |
-|---:|---|---|
-| 1 | Read-only extraction quality audit | Trustworthy corpus baseline without rewriting data |
-| 2 | Resolve manual review candidates | Avoid indexing unusable pages as healthy literature |
-| 3 | Portable source/page normalization | Stable data contracts without re-extracting PDFs |
-| 4 | SQLite schema and import | Queryable operational store |
-| 5 | FTS5 capability check and lexical retrieval | Traceable local search |
-| 6 | Evidence records and bounded context export | Connect retrieval to academic reasoning |
-| 7 | Literature matrix and synthesis workflow | Cross-paper analysis |
-| 8 | Claim/source validation and DOCX generation | Proposal drafts safely |
-
-## 6. Verification Boundary
-
-This baseline is derived from GitHub tree contents, manifests, scripts, and the two JSONL files explicitly inspected. It does not verify the user's current local working tree, installed runtime, dependency cache, actual SQLite FTS5 support, or current backup state.
-
-No claim is made that scripts were executed during this repository audit. No corpus files were modified on main.
+The implementation is committed on the architecture branch. No claim is made that the script has run on the user's Windows laptop, the existing 38 JSONL files have been audited, FTS5 works in the user's Python/SQLite build, the database has been imported, or the actual UI template has been visually validated. The local receipt is required before these items can be marked complete.

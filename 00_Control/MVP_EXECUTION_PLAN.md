@@ -1,152 +1,60 @@
 # MVP Execution Plan
 
-**Version:** 0.1  
-**Status:** Proposed execution baseline  
-**Updated:** 2026-11-26
+**Version:** 0.2  
+**Updated:** 2026-11-26  
+**Status:** Integrated implementation committed; local validation pending.
 
-## 1. Outcome That Matters
+## Outcome
 
-The MVP is complete when the researcher can:
-1. Maintain a reliable local register of the curated PDF sources.
-2. Search the corpus locally and retrieve relevant page-level passages with source identity and physical page references.
-3. Curate evidence while keeping source text, findings, and interpretation separate.
-4. Prepare a bounded, traceable evidence pack for research reasoning.
-5. Produce and revise a proposal draft in DOCX using the required university template and citation rules.
+A local-first Python CLI that turns the existing 38-paper corpus into searchable page-level evidence, supports curated literature comparison and evidence-linked drafting, and exports a new DOCX copy based on the university template.
 
-A full GUI, local LLM, autonomous agent team, cloud service, and vector database are not required for this outcome.
+## Integrated milestone implementation
 
-## 2. Milestones
+| Milestone | Capability in branch | Required local/user validation |
+|---|---|---|
+| M0 | Architecture, ADRs, contracts, governance | Consolidated review and merge approval |
+| M1 | Read-only extraction audit and synthetic fixtures | Run tests and audit all existing JSONL; review anomalies |
+| M2 | Portable normalization during SQLite import | Compare counts, hashes, physical page coverage |
+| M3 | SQLite schema/import and integrity check | Initialize and verify on Windows |
+| M4 | FTS5 lexical search and page retrieval | Confirm runtime FTS5 and hand-check exact-term hits |
+| M5 | Evidence CRUD and bounded context export | Curate real excerpts and verify against PDFs |
+| M6 | Literature matrix, synthesis context and draft workflow | Researcher populates facts and evidence; no generated facts |
+| M7 | Template-preserving DOCX exporter | Confirm citation style and inspect actual rendering |
 
-### M0 — Pre-Implementation Baseline
-Deliverables:
-- PRD reviewed against actual repository and target environment.
-- Architecture and data contracts documented.
-- Actual implementation state recorded.
-- Quality gates and project governance documented.
-- First Codex task bounded and testable.
+## Dependency order
 
-Exit criteria:
-- Architecture branch reviewed by the user.
-- User approves merging the design baseline.
-- Local/remote corpus handling decision is understood.
-- No unsupported claim that local runtime or PDF quality has been verified.
+The code is present for all milestones, but operational execution follows:
+1. Local workspace preflight and branch synchronization.
+2. Unit tests and M1 extraction audit.
+3. Inspect structural failures; do not index failed documents.
+4. M2 normalization and M3 database initialization/import.
+5. M4 FTS5 smoke tests and page traceability.
+6. M5 evidence curation and context pack.
+7. M6 literature matrix and chapter drafting.
+8. M7 DOCX smoke export and visual template validation.
 
-Current state: documentation baseline drafted on architecture/mvp-baseline. User review and local environment checks remain.
+The default import includes only quality-pass pages. Review-required documents remain in inventory and are opt-in for retrieval only after review. Failed documents are never indexed.
 
-### M1 — Extraction Quality Audit
-Owner: Codex, with ChatGPT review.
+## Human work that cannot be automated safely
 
-Deliverables:
-- Read-only audit script.
-- Synthetic unit tests.
-- Local JSON/CSV quality report.
-- Human review queue with filename and physical page references.
+- Confirm bibliographic metadata against the paper or trusted publisher record.
+- Check quotations and selected passages against the original PDF.
+- Decide whether a review-required document is usable, needs corrected extraction, or should be excluded.
+- Curate literature matrix fields and distinguish reported findings from interpretation.
+- Approve the argumentation and claims in each thesis section.
+- Confirm the university citation style and DOCX rendering.
 
-Exit criteria:
-- All 38 existing JSONL files are structurally inspected.
-- Structural failures are separated from heuristic review warnings.
-- Known Jiang early-access notice and New Equations watermark-only cases are detected without filename-specific hardcoding.
-- No PDF, existing JSONL, or manifest is modified.
-- User reviews material anomalies.
+## Non-goals in this delivery
 
-### M2 — Corpus Disposition and Portable Normalization
-Deliverables:
-- Human decisions for unusable, partial, and acceptable sources.
-- Portable normalized source and page records derived from existing manifests/JSONL.
-- Explicit legacy-to-canonical mapping.
-- No unnecessary PDF re-extraction.
+No local LLM, hosted model API, embedding pipeline, vector database, autonomous agents, OCR sweep, GUI or multi-user service. Semantic retrieval may be evaluated later only if measured lexical search failures justify it.
 
-Exit criteria:
-- Each source has stable content identity and a preserved path.
-- Page records retain physical page provenance.
-- Unknown legacy provenance stays unknown.
-- Import can be repeated safely.
+## Exit criteria for consolidated review
 
-### M3 — Local Database
-Deliverables:
-- Versioned SQLite schema and migrations.
-- Importer for existing JSONL and metadata candidates.
-- Processing run/status records.
-- Database integrity and rollback tests.
-
-Exit criteria:
-- 38 sources can be represented without loss of identity.
-- Page records can be retrieved by source and page.
-- Re-import does not create duplicates.
-- Failed import does not corrupt the last valid database.
-
-### M4 — Lexical Search and Retrieval
-Deliverables:
-- Runtime capability check for SQLite FTS5.
-- Local page-level full-text index.
-- Search and page-inspection commands.
-- Query relevance smoke-test set.
-
-Exit criteria:
-- Exact-term search returns expected known sources.
-- Every result includes filename, source identity, physical page, excerpt, and resolvable local source.
-- Offline operation is verified after dependencies are installed.
-
-### M5 — Evidence Management and Reasoning Handoff
-Deliverables:
-- Evidence CRUD or equivalent controlled curation workflow.
-- Verification status and evidence type.
-- Evidence-to-source/page links.
-- Bounded context-pack exporter.
-
-Exit criteria:
-- A selected evidence item can be reopened at its source page.
-- Interpretation is not represented as source text.
-- Context pack carries source/page provenance and verification status.
-- No whole-corpus upload or default external API call.
-
-### M6 — Research Synthesis and Thesis Drafting
-Deliverables:
-- Literature matrix.
-- Cross-paper comparison workflow.
-- Chapter/subsection drafting workflow.
-- Claim-to-evidence review.
-
-Exit criteria:
-- Synthesis identifies support, disagreement, limitations, and evidence gaps.
-- Draft claims can be mapped to selected evidence.
-- The user can review and revise each section.
-
-### M7 — DOCX Production
-Deliverables:
-- Template inspection and confirmed formatting specification.
-- Versioned DOCX output.
-- Citation and bibliography validation.
-- Document structure checks.
-
-Exit criteria:
-- Original official template is never overwritten.
-- Generated document follows confirmed university requirements.
-- Citations resolve to verified or explicitly flagged metadata.
-- Unsupported claims are surfaced for review.
-
-## 3. Codex Task Sizing
-
-Each milestone must be split into independently reviewable tasks. Codex receives:
-- One task objective.
-- Relevant files only.
-- Explicit inputs and outputs.
-- Non-goals.
-- Acceptance criteria.
-- Test commands.
-- Data-safety constraints.
-
-Do not ask Codex to implement several milestones in one session. Stop after each task and review the result before continuing.
-
-## 4. Work Split
-
-- ChatGPT: requirements and architecture, research methodology, evidence interpretation, synthesis planning, writing critique, and implementation review.
-- Codex: code inspection, implementation, local tests, local corpus audit, debugging, and document automation.
-- GitHub: versioned source, documentation, test fixtures, and review workflow.
-- User's Windows machine: source PDFs, extracted full text, local database, indexes, and working thesis drafts.
-
-## 5. Critical Path
-
-M0 -> M1 -> M2 -> M3 -> M4 -> M5 -> M6 -> M7
-
-M1 is the first code task. Do not build a database or search index before the existing extraction outputs have been audited and their review-required status is understood.
+- Synthetic tests pass.
+- Real 38-document extraction audit is reviewed.
+- SQLite import has no unresolved structural/hash errors.
+- Database integrity and foreign-key checks pass.
+- FTS5 exact-term smoke queries return traceable source/page results.
+- Evidence, matrix and draft workflows pass synthetic round-trip tests.
+- DOCX package export passes tests and actual template rendering has been inspected.
+- All unverified or unpopulated research content is clearly labelled rather than guessed.

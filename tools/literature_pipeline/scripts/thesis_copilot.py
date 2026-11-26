@@ -458,7 +458,9 @@ def do_search(db: Path, query: str, limit: int, include_review: bool, sid: str |
         c.execute("SELECT 1 FROM pages_fts LIMIT 1")
         where=["pages_fts MATCH ?"]
         params: list[Any]=[query]
-        if not include_review:
+        if include_review:
+            where.append("s.quality_status IN ('pass','review_required')")
+        else:
             where.append("s.quality_status='pass'")
         if sid:
             where.append("p.source_id=?")
@@ -521,6 +523,10 @@ def context_pack(db: Path, ids: list[str], cap: int) -> str:
         mp={r["evidence_id"]:r for r in rows}
         missing=[x for x in ids if x not in mp]
         if missing: raise ValueError("Unknown evidence IDs: "+", ".join(missing))
+        if any(mp[x]["verification_status"] == "rejected" for x in ids):
+            raise ValueError("Rejected evidence cannot be exported in a context pack")
+        if cap < 500:
+            raise ValueError("max_chars must be at least 500")
         blocks=["# Thesis Copilot Evidence Context Pack","","Generated: "+stamp(),
         "Only selected evidence is included. Verification states are preserved.",""]
         used=sum(map(len,blocks))
@@ -554,6 +560,60 @@ def context_pack(db: Path, ids: list[str], cap: int) -> str:
     finally: c.close()
 
 
+
+def metadata_verify(db: Path, sid: str, title: str, authors: str, year: str,
+                    verification_source: str, venue: str | None, doi: str | None) -> None:
+    if not title.strip() or not authors.strip() or not re.fullmatch(r"(?:19|20)\d{2}", year.strip()):
+        raise ValueError("Verified title, authors, and four-digit publication year are required")
+    if not verification_source.strip():
+        raise ValueError("verification_source is required")
+    c=connect(db)
+    try:
+        if c.execute("SELECT 1 FROM sources WHERE source_id=?",(sid,)).fetchone() is None:
+            raise ValueError("Unknown source")
+        values={"title":title.strip(),"authors":authors.strip(),"publication_year":year.strip(),
+                "venue":(venue or "").strip(),"doi":(doi or "").strip()}
+        for field,value in values.items():
+            if not value:
+                continue
+            c.execute(
+                """INSERT INTO bibliographic_metadata(
+                metadata_id,source_id,field_name,field_value,verification_status,
+                verification_source,verified_at,created_at)
+                VALUES(?,?,?,?,?,?,?,?)
+                ON CONFLICT(source_id,field_name,verification_status) DO UPDATE SET
+                field_value=excluded.field_value,verification_source=excluded.verification_source,
+                verified_at=excluded.verified_at""",
+                (str(uuid.uuid4()),sid,field,value,"verified",verification_source.strip(),stamp(),stamp())
+            )
+        c.execute("UPDATE sources SET metadata_verification_status='verified' WHERE source_id=?",(sid,))
+        c.commit()
+    finally:
+        c.close()
+
+
+def db_check(db: Path) -> dict[str, Any]:
+    if not db.is_file():
+        raise FileNotFoundError("Database not initialized: " + str(db))
+    c=connect(db)
+    try:
+        integrity=c.execute("PRAGMA integrity_check").fetchone()[0]
+        fk=[dict(x) for x in c.execute("PRAGMA foreign_key_check")]
+        counts={}
+        for table in ("sources","pages","bibliographic_metadata","evidence","literature_matrix","drafts","draft_sections"):
+            counts[table]=c.execute("SELECT COUNT(*) FROM "+table).fetchone()[0]
+        try:
+            c.execute("SELECT COUNT(*) FROM pages_fts").fetchone()
+            fts=True
+        except sqlite3.OperationalError:
+            fts=False
+        return {"integrity_check":integrity,"foreign_key_violations":fk,
+                "fts5_index_available":fts,"counts":counts,
+                "status":"pass" if integrity=="ok" and not fk else "fail"}
+    finally:
+        c.close()
+
+
 def matrix_add(db: Path, sid: str, values: dict[str,str|None], ids: list[str], status: str) -> str:
     if status not in {"not_assessed","candidate","partially_verified","verified"}:
         raise ValueError("Invalid matrix status")
@@ -562,9 +622,13 @@ def matrix_add(db: Path, sid: str, values: dict[str,str|None], ids: list[str], s
         if c.execute("SELECT 1 FROM sources WHERE source_id=?",(sid,)).fetchone() is None:
             raise ValueError("Unknown source")
         for eid in ids:
-            row=c.execute("SELECT source_id FROM evidence WHERE evidence_id=?",(eid,)).fetchone()
+            row=c.execute("SELECT source_id,verification_status FROM evidence WHERE evidence_id=?",(eid,)).fetchone()
             if row is None or row["source_id"]!=sid:
                 raise ValueError("Supporting evidence must belong to this source")
+            if status == "verified" and row["verification_status"] != "researcher_verified":
+                raise ValueError("A verified matrix row requires researcher_verified supporting evidence")
+        if status == "verified" and not ids:
+            raise ValueError("A verified matrix row must link supporting evidence")
         old=c.execute("SELECT matrix_entry_id FROM literature_matrix WHERE source_id=?",(sid,)).fetchone()
         mid=old["matrix_entry_id"] if old else str(uuid.uuid4())
         cols=",".join(MATRIX_FIELDS)
@@ -690,10 +754,14 @@ def export_docx(db: Path,did: str,template: Path,output: Path) -> dict[str,Any]:
         evidence={}
         for s in sections:
             for eid in json.loads(s["evidence_ids"]):
-                row=c.execute("""SELECT e.*,s.filename,s.metadata_verification_status,s.metadata_candidate_json
+                row=c.execute("""SELECT e.*,s.filename,s.source_id,s.metadata_verification_status
                 FROM evidence e JOIN sources s ON s.source_id=e.source_id WHERE e.evidence_id=?""",(eid,)).fetchone()
                 if row:
-                    x=dict(row); x["meta"]=json.loads(x.pop("metadata_candidate_json") or "{}"); evidence[eid]=x
+                    x=dict(row)
+                    x["verified_meta"]={r["field_name"]:r["field_value"] for r in c.execute(
+                        "SELECT field_name,field_value FROM bibliographic_metadata WHERE source_id=? AND verification_status='verified'",
+                        (x["source_id"],))}
+                    evidence[eid]=x
     finally: c.close()
 
     def cite(text: str) -> str:
@@ -702,9 +770,8 @@ def export_docx(db: Path,did: str,template: Path,output: Path) -> dict[str,Any]:
             if not e: return "[UNKNOWN EVIDENCE: "+eid+"]"
             if e["metadata_verification_status"]!="verified":
                 return "[VERIFY CITATION: "+e["filename"]+", PDF p. "+str(e["page_number"])+"]"
-            meta=e["meta"]; author=meta.get("pdf_metadata_author") or "Author not verified"
-            years=meta.get("year_candidates_with_context") or []
-            year=years[0].get("year") if years else "n.d."
+            meta=e["verified_meta"]; author=meta.get("authors") or "Author not verified"
+            year=meta.get("publication_year") or "n.d."
             return "("+str(author)+", "+str(year)+", PDF p. "+str(e["page_number"])+")"
         return re.sub(r"\[EVIDENCE:([0-9a-fA-F-]{36})\]",repl,text)
 
@@ -729,7 +796,7 @@ def export_docx(db: Path,did: str,template: Path,output: Path) -> dict[str,Any]:
                                        " | physical PDF page "+str(e["page_number"])))
         adds.append(word_p("Source and Evidence Review","Heading1"))
         for eid,e in evidence.items():
-            title=e["meta"].get("pdf_metadata_title") or e["filename"]
+            title=e["verified_meta"].get("title") or e["filename"]
             adds.append(word_p(title+" | "+e["filename"]+" | PDF p. "+str(e["page_number"])+" | "+e["verification_status"]))
         for i,el in enumerate(adds): body.insert(at+i,el)
         data=ET.tostring(xml,encoding="utf-8",xml_declaration=True)
@@ -749,6 +816,10 @@ def parser() -> argparse.ArgumentParser:
     x=sub.add_parser("audit-extraction"); x.add_argument("--root"); x.add_argument("--report-json",default=str(AUDIT_JSON)); x.add_argument("--report-csv",default=str(QUALITY/"extraction_quality.csv"))
     x=sub.add_parser("db-init"); common(x)
     x=sub.add_parser("db-import"); common(x); x.add_argument("--include-review-required",action="store_true")
+    x=sub.add_parser("db-check"); common(x)
+    x=sub.add_parser("metadata-verify"); common(x); x.add_argument("source_id")
+    x.add_argument("--title",required=True); x.add_argument("--authors",required=True); x.add_argument("--year",required=True)
+    x.add_argument("--verification-source",required=True); x.add_argument("--venue"); x.add_argument("--doi")
     x=sub.add_parser("search"); common(x); x.add_argument("query"); x.add_argument("--limit",type=int,default=10); x.add_argument("--include-review-required",action="store_true"); x.add_argument("--source-id")
     x=sub.add_parser("page"); common(x); x.add_argument("source_id"); x.add_argument("page_number",type=int)
     x=sub.add_parser("evidence-add"); common(x); x.add_argument("source_id"); x.add_argument("page_number",type=int)
@@ -778,7 +849,15 @@ def main(argv: list[str]|None=None) -> int:
         root=root_path(a.root) if hasattr(a,"root") else ROOT.resolve()
         db=root/a.db if hasattr(a,"db") else root/DB_DEFAULT
         if a.cmd=="doctor":
-            fts=db_init(root/DB_DEFAULT)
+            probe=sqlite3.connect(":memory:")
+            try:
+                try:
+                    probe.execute("CREATE VIRTUAL TABLE fts_probe USING fts5(text)")
+                    fts=True
+                except sqlite3.OperationalError:
+                    fts=False
+            finally:
+                probe.close()
             checks={"project_root":str(root),"python":sys.version.split()[0],"sqlite":sqlite3.sqlite_version,
                     "fts5":fts,"profiling_manifest":(root/PROFILE).is_file(),
                     "extraction_manifest":(root/EXTRACTION).is_file(),
@@ -793,6 +872,11 @@ def main(argv: list[str]|None=None) -> int:
         if a.cmd=="db-import":
             result=do_import(root,db,a.include_review_required); writej(root/QUALITY/"normalization_report.json",result)
             print(json.dumps(result,indent=2)); return 1 if result["errors"] else 0
+        if a.cmd=="db-check":
+            result=db_check(db); print(json.dumps(result,indent=2)); return 1 if result["status"]=="fail" else 0
+        if a.cmd=="metadata-verify":
+            metadata_verify(db,a.source_id,a.title,a.authors,a.year,a.verification_source,a.venue,a.doi)
+            print("Verified bibliographic metadata recorded for",a.source_id); return 0
         if a.cmd=="search":
             rows=do_search(db,a.query,a.limit,a.include_review_required,a.source_id)
             for i,r in enumerate(rows,1):
