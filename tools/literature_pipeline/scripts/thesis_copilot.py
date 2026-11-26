@@ -213,6 +213,10 @@ def audit_document(item: dict[str, Any], outdir: Path) -> dict[str, Any]:
         r"unauthenticated|downloaded\s+\d", x, re.I
     ))
     total, sub = res["total_chars"], res["substantive_chars"]
+    if res["empty_pages"]:
+        res["content_warnings"].append("empty_pages_present")
+    if res["low_text_pages"]:
+        res["content_warnings"].append("low_text_pages_present")
     if total < 1200 and notices:
         res["content_warnings"].append("notice_dominated_short_document")
     if total and water >= 100 and water / total >= 0.35:
@@ -441,15 +445,26 @@ def do_import(root: Path, db: Path, include_review: bool) -> dict[str, Any]:
                         (str(uuid.uuid4()),sid,field,str(value),"candidate",stamp())
                     )
             eligible = qstatus == "pass" or (qstatus == "review_required" and include_review)
+            has_evidence = conn.execute(
+                "SELECT 1 FROM evidence WHERE source_id=? LIMIT 1", (sid,)
+            ).fetchone() is not None
             if not eligible:
-                # Remove any stale page/index rows from an earlier import so a
-                # newly disqualified or unassessed source cannot remain searchable.
+                if has_evidence:
+                    raise ValueError(
+                        "Source quality changed for " + filename +
+                        " after evidence was curated; refusing destructive re-import"
+                    )
                 if summary["fts5"]:
                     conn.execute("DELETE FROM pages_fts WHERE source_id=?", (sid,))
                 conn.execute("DELETE FROM pages WHERE source_id=?", (sid,))
                 summary["pages_skipped"] += 1
                 continue
             if e.get("status") not in ("ok","skipped_existing"):
+                if has_evidence:
+                    raise ValueError(
+                        "Extraction status is no longer usable for " + filename +
+                        " after evidence was curated; refusing destructive re-import"
+                    )
                 if summary["fts5"]:
                     conn.execute("DELETE FROM pages_fts WHERE source_id=?", (sid,))
                 conn.execute("DELETE FROM pages WHERE source_id=?", (sid,))
@@ -461,6 +476,11 @@ def do_import(root: Path, db: Path, include_review: bool) -> dict[str, Any]:
                 summary["errors"].append({"filename":filename,"error":"unsafe output path: "+str(ex)})
                 continue
             if not path.is_file():
+                if has_evidence:
+                    raise ValueError(
+                        "JSONL output is missing for " + filename +
+                        " after evidence was curated; refusing destructive re-import"
+                    )
                 if summary["fts5"]:
                     conn.execute("DELETE FROM pages_fts WHERE source_id=?", (sid,))
                 conn.execute("DELETE FROM pages WHERE source_id=?", (sid,))
@@ -483,13 +503,43 @@ def do_import(root: Path, db: Path, include_review: bool) -> dict[str, Any]:
             if expected and seen!=set(range(1,expected+1)):
                 errors.append("page coverage mismatch")
             if errors:
+                if has_evidence:
+                    raise ValueError(
+                        "Imported page data changed or failed validation for " + filename +
+                        " after evidence was curated; refusing destructive re-import: " +
+                        "; ".join(errors[:5])
+                    )
                 if summary["fts5"]:
                     conn.execute("DELETE FROM pages_fts WHERE source_id=?", (sid,))
                 conn.execute("DELETE FROM pages WHERE source_id=?", (sid,))
                 summary["errors"].append({"filename":filename,"error":"; ".join(errors[:5])})
                 continue
-            conn.execute("DELETE FROM pages WHERE source_id=?",(sid,))
-            conn.executemany("INSERT INTO pages VALUES(?,?,?,?,?,?,?,?,?)",page_rows)
+            existing = conn.execute(
+                "SELECT page_id,page_number,text FROM pages WHERE source_id=? ORDER BY page_number",
+                (sid,)
+            ).fetchall()
+            unchanged = (
+                len(existing) == len(page_rows) and
+                all(
+                    old["page_id"] == new[0] and
+                    old["page_number"] == new[2] and
+                    old["text"] == new[3]
+                    for old, new in zip(existing, page_rows)
+                )
+            )
+            if has_evidence and not unchanged:
+                raise ValueError(
+                    "Extracted page content changed for " + filename +
+                    " after evidence was curated; refusing to replace cited page content"
+                )
+            if not unchanged:
+                conn.execute("DELETE FROM pages WHERE source_id=?",(sid,))
+                conn.executemany("INSERT INTO pages VALUES(?,?,?,?,?,?,?,?,?)",page_rows)
+            else:
+                conn.execute(
+                    "UPDATE pages SET quality_status=? WHERE source_id=?",
+                    (qstatus,sid)
+                )
             if summary["fts5"]:
                 conn.execute("DELETE FROM pages_fts WHERE source_id=?",(sid,))
                 conn.executemany(
@@ -532,7 +582,8 @@ def do_search(db: Path, query: str, limit: int, include_review: bool, sid: str |
 
 
 def add_evidence(db: Path, sid: str, page: int, kind: str, excerpt: str,
-                 finding: str | None, interpretation: str | None, allow_nonliteral: bool) -> str:
+                 finding: str | None, interpretation: str | None, allow_nonliteral: bool,
+                 locator_note: str | None = None) -> str:
     c=connect(db)
     try:
         source=c.execute("SELECT 1 FROM sources WHERE source_id=?",(sid,)).fetchone()
@@ -542,10 +593,12 @@ def add_evidence(db: Path, sid: str, page: int, kind: str, excerpt: str,
         if norm(excerpt).casefold() not in norm(row["text"]).casefold() and not allow_nonliteral:
             raise ValueError("Excerpt not found in extracted page; verify source or use --allow-nonliteral")
         eid=str(uuid.uuid4()); t=stamp()
+        if allow_nonliteral and not (locator_note or "").strip():
+            raise ValueError("--allow-nonliteral requires --locator-note explaining the checked correction")
         c.execute("""INSERT INTO evidence(evidence_id,source_id,page_number,evidence_type,source_excerpt,
-        extracted_finding,researcher_interpretation,verification_status,created_at,updated_at)
-        VALUES(?,?,?,?,?,?,?,?,?,?)""",
-        (eid,sid,page,kind,excerpt,finding,interpretation,"unverified",t,t))
+        extracted_finding,researcher_interpretation,verification_status,locator_note,created_at,updated_at)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+        (eid,sid,page,kind,excerpt,finding,interpretation,"unverified",(locator_note or "").strip() or None,t,t))
         c.commit(); return eid
     finally:
         c.close()
@@ -818,7 +871,7 @@ def export_docx(db: Path,did: str,template: Path,output: Path) -> dict[str,Any]:
         evidence={}
         for s in sections:
             for eid in json.loads(s["evidence_ids"]):
-                row=c.execute("""SELECT e.*,s.filename,s.source_id,s.metadata_verification_status
+                row=c.execute("""SELECT e.*,s.filename,s.source_id,s.quality_status,s.metadata_verification_status
                 FROM evidence e JOIN sources s ON s.source_id=e.source_id WHERE e.evidence_id=?""",(eid,)).fetchone()
                 if row:
                     x=dict(row)
@@ -829,6 +882,13 @@ def export_docx(db: Path,did: str,template: Path,output: Path) -> dict[str,Any]:
                         (x["source_id"],))}
                     evidence[eid]=x
     finally: c.close()
+
+    requested_ids = {
+        eid for section in sections for eid in json.loads(section["evidence_ids"])
+    }
+    unknown_ids = sorted(requested_ids - set(evidence))
+    if unknown_ids:
+        raise ValueError("Cannot export draft with unknown evidence IDs: " + ", ".join(unknown_ids))
 
     def cite(text: str) -> str:
         def repl(m: re.Match[str]) -> str:
@@ -848,14 +908,23 @@ def export_docx(db: Path,did: str,template: Path,output: Path) -> dict[str,Any]:
         for para in re.split(r"\n\s*\n",s["body"].strip()):
             if para.strip(): additions.append(word_p(cite(para.strip())))
         for eid in json.loads(s["evidence_ids"]):
-            e=evidence.get(eid)
-            if e and e["metadata_verification_status"]!="verified":
-                additions.append(word_p("[Bibliographic verification required] "+e["filename"]+
-                                        " | physical PDF page "+str(e["page_number"])))
+            e=evidence[eid]
+            meta=e["verified_meta"]
+            if e["metadata_verification_status"] == "verified":
+                author=meta.get("authors") or "Author not verified"
+                year=meta.get("publication_year") or "n.d."
+                marker="[CITATION TO FORMAT: "+str(author)+" | "+str(year)+" | PDF p. "+str(e["page_number"])+"]"
+            else:
+                marker="[VERIFY CITATION: "+e["filename"]+", PDF p. "+str(e["page_number"])+"]"
+            additions.append(word_p(marker))
+            if e["quality_status"] != "pass":
+                additions.append(word_p("[SOURCE QUALITY REVIEW: "+e["filename"]+
+                                        " | "+e["quality_status"]+"]"))
     additions.append(word_p("Source and Evidence Review","Heading1"))
     for eid,e in evidence.items():
         title=e["verified_meta"].get("title") or e["filename"]
-        additions.append(word_p(title+" | "+e["filename"]+" | PDF p. "+str(e["page_number"])+" | "+e["verification_status"]))
+        additions.append(word_p(title+" | "+e["filename"]+" | PDF p. "+str(e["page_number"])+" | "+
+                                e["verification_status"]+" | source quality: "+e["quality_status"]))
 
     output.parent.mkdir(parents=True,exist_ok=True)
     with zipfile.ZipFile(template,"r") as src:
@@ -894,7 +963,7 @@ def parser() -> argparse.ArgumentParser:
     x=sub.add_parser("page"); common(x); x.add_argument("source_id"); x.add_argument("page_number",type=int)
     x=sub.add_parser("evidence-add"); common(x); x.add_argument("source_id"); x.add_argument("page_number",type=int)
     x.add_argument("evidence_type",choices=["direct_quote","numerical_finding","methodology","research_result","limitation","supporting_statement","contradictory_finding","research_gap_candidate"])
-    x.add_argument("--source-excerpt",required=True); x.add_argument("--finding"); x.add_argument("--interpretation"); x.add_argument("--allow-nonliteral",action="store_true")
+    x.add_argument("--source-excerpt",required=True); x.add_argument("--finding"); x.add_argument("--interpretation"); x.add_argument("--allow-nonliteral",action="store_true"); x.add_argument("--locator-note")
     x=sub.add_parser("evidence-update"); common(x); x.add_argument("evidence_id"); x.add_argument("--finding"); x.add_argument("--interpretation"); x.add_argument("--status",choices=["unverified","source_checked","researcher_verified","rejected"])
     x=sub.add_parser("evidence-list"); common(x)
     x=sub.add_parser("evidence-delete"); common(x); x.add_argument("evidence_id"); x.add_argument("--confirm",action="store_true")
@@ -962,7 +1031,7 @@ def main(argv: list[str]|None=None) -> int:
                 print(r["filename"]+" | PDF p. "+str(a.page_number)+" | "+r["quality_status"]); print(r["text"]); return 0
             finally: c.close()
         if a.cmd=="evidence-add":
-            print(add_evidence(db,a.source_id,a.page_number,a.evidence_type,a.source_excerpt,a.finding,a.interpretation,a.allow_nonliteral)); return 0
+            print(add_evidence(db,a.source_id,a.page_number,a.evidence_type,a.source_excerpt,a.finding,a.interpretation,a.allow_nonliteral,a.locator_note)); return 0
         if a.cmd=="evidence-update":
             evidence_update(db,a.evidence_id,a.finding,a.interpretation,a.status); print("Updated"); return 0
         if a.cmd=="evidence-list":
