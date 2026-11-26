@@ -9,7 +9,7 @@
 | Milestone | Implementation present | Runtime / real-data status |
 |---|---|---|
 | M0 — Architecture and contracts | Architecture, ADRs, contracts, governance and plans | Awaiting consolidated review |
-| M1 — Extraction audit | Read-only JSONL/manifest auditor, JSON/CSV report; empty and low-text pages explicitly require human review | CI and 38-document local audit status pending |
+| M1 — Extraction audit | Read-only JSONL/manifest auditor, JSON/CSV report; extraction/profile page-count and hash consistency; empty and low-text pages explicitly require human review | Latest CI result and 38-document local audit tracked separately |
 | M2 — Normalization | Legacy source/page normalization during SQLite import; portable SHA-based IDs; legacy provenance remains unknown; unchanged re-import preserves curated evidence and changed cited pages fail closed | Local import not yet run |
 | M3 — SQLite store | Version 1 schema for sources, pages, metadata candidates/verification, evidence, matrix, drafts and processing records | Local integrity/foreign-key checks pending |
 | M4 — Retrieval | FTS5 page-level lexical index, exact-term search, source/page/excerpt result contract | FTS5 runtime check and corpus smoke tests pending |
