@@ -403,7 +403,7 @@ def do_import(root: Path, db: Path, include_review: bool) -> dict[str, Any]:
     metas = {x.get("filename"): x for x in loadj(meta_path).get("documents", [])} if meta_path.is_file() else {}
     ext = {x.get("filename"): x for x in extraction.get("documents", [])}
     conn = connect(db)
-    summary = {"sources_imported": 0, "pages_imported": 0, "pages_skipped": 0, "errors": [], "fts5": False}
+    summary = {"sources_imported": 0, "pages_imported": 0, "sources_skipped": 0, "errors": [], "fts5": False}
     try:
         conn.executescript(SCHEMA)
         conn.execute(
@@ -480,7 +480,7 @@ def do_import(root: Path, db: Path, include_review: bool) -> dict[str, Any]:
                 if summary["fts5"]:
                     conn.execute("DELETE FROM pages_fts WHERE source_id=?", (sid,))
                 conn.execute("DELETE FROM pages WHERE source_id=?", (sid,))
-                summary["pages_skipped"] += 1
+                summary["sources_skipped"] += 1
                 continue
             if e.get("status") not in ("ok","skipped_existing"):
                 if has_evidence:
