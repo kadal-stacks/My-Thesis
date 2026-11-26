@@ -286,7 +286,8 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(2, second["pages_imported"])
         check = tc.db_check(self.db)
         self.assertEqual("ok", check["integrity_check"])
-        self.assertEqual(0, check["counts"]["foreign_key_violations"] if "foreign_key_violations" in check["counts"] else 0)
+        self.assertEqual([], check["foreign_key_violations"])
+        self.assertTrue(check["fts_page_count_matches"])
         self.assertEqual(2, check["counts"]["pages"])
 
         rows = tc.do_search(self.db, "calibration", 10, False, None)
