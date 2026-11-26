@@ -185,7 +185,9 @@ def audit_document(item: dict[str, Any], outdir: Path) -> dict[str, Any]:
             "profiling_extraction_page_count_mismatch: profile=" +
             str(profile_expected) + ", extraction=" + str(expected)
         )
-    if isinstance(expected, int) and not isinstance(expected, bool):
+    if not isinstance(expected, int) or isinstance(expected, bool) or expected < 1:
+        res["structural_issues"].append("missing_or_invalid_expected_page_count")
+    else:
         missing = sorted(set(range(1, expected + 1)) - set(nums))
         outside = sorted(x for x in set(nums) if x < 1 or x > expected)
         if missing:
@@ -194,9 +196,16 @@ def audit_document(item: dict[str, Any], outdir: Path) -> dict[str, Any]:
             res["structural_issues"].append("out_of_range_pages: " + ",".join(map(str, outside)))
         if len(rows) != expected:
             res["structural_issues"].append("record_count_mismatch")
+    extraction_hash = str(item.get("extraction_sha256", item.get("sha256")) or "").lower()
     expected_hash = str(item.get("sha256") or "").lower()
     profile_hash = str(item.get("profile_sha256") or "").lower()
-    if profile_hash and expected_hash and profile_hash != expected_hash:
+    if item.get("profile_record_missing"):
+        res["structural_issues"].append("missing_profiling_manifest_record")
+    if not re.fullmatch(r"[0-9a-f]{64}", extraction_hash):
+        res["structural_issues"].append("missing_or_invalid_extraction_manifest_sha256")
+    if not re.fullmatch(r"[0-9a-f]{64}", profile_hash):
+        res["structural_issues"].append("missing_or_invalid_profiling_manifest_sha256")
+    if profile_hash and extraction_hash and profile_hash != extraction_hash:
         res["structural_issues"].append("profiling_extraction_manifest_hash_mismatch")
     if expected_hash and hashes and hashes != {expected_hash}:
         res["structural_issues"].append("manifest_page_hash_mismatch")
@@ -253,6 +262,8 @@ def run_audit(root: Path, report_json: Path, report_csv: Path) -> dict[str, Any]
             merged["page_count"] = p.get("page_count")
         merged["profile_page_count"] = p.get("page_count")
         merged["profile_sha256"] = p.get("sha256")
+        merged["extraction_sha256"] = item.get("sha256")
+        merged["profile_record_missing"] = str(item.get("filename") or "") not in profiles
         merged["sha256"] = merged.get("sha256") or p.get("sha256")
         rows.append(audit_document(merged, root / EXTRACTED))
     present = {str(x.get("filename")) for x in extraction.get("documents", [])}
