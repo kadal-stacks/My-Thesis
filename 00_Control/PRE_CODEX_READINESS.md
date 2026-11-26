@@ -36,6 +36,7 @@ This checklist defines what must be ready before the first Codex implementation 
 | Source PDF local count and hashes | Not verified | Read-only local inventory |
 | Local JSONL count and hashes | Not verified | Read-only inventory |
 | Local vs GitHub corpus equivalence | Not verified | Compare file lists and SHA-256 |
+| Pre-Git backup | User-confirmed | User reports that the pre-Git version was backed up |
 | SQLite FTS5 availability | Not verified | Runtime probe |
 | Global Codex instructions loaded | Not verified | Small Codex instruction-compliance task |
 | Serena availability | Not verified | Verify executable and MCP startup before relying on it |
@@ -73,5 +74,7 @@ The project is ready to start Codex implementation when:
 3. Codex can read the project instructions and relevant documents.
 4. The local Python/uv environment is confirmed usable.
 5. The first task is executed exactly within CODEX_HANDOFF.md.
+
+The user has confirmed that the current repository contents were committed from the Skripsi folder and that the pre-Git version was backed up. This is user-reported backup status, not an independent hash verification. The exact current local Git working-tree state and corpus hash equivalence remain to be checked.
 
 The entire product is not expected to be ready at this gate. The gate only authorizes the first bounded implementation task.
