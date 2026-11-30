@@ -65,6 +65,20 @@ Do not draft all three chapters in one pass unless explicitly requested.
 - Explain why a cited finding matters to this research rather than merely listing studies.
 - Preserve technical precision without turning the proposal into a textbook.
 - Do not disguise uncertainty with confident language.
+- Consult `00_Control/THESIS_STYLE_PROFILE.md` when it exists. Treat it as a limited, advisory sample of observed thesis-genre and template conventions, not a universal Indonesian thesis standard or a profile of the researcher's personal voice.
+- Follow the university/department guide, official template, supervisor decisions, and explicit user decisions over the style profile.
+- Do not imitate passages or infer personal voice from third-party thesis examples. Personal voice calibration requires 1–3 pages explicitly identified by the user as their unassisted writing.
+- Keep taxonomy invisible in ordinary prose where natural. C4 governs analytical depth; it does not require using the word "menganalisis" or taxonomy sub-process labels in every sentence.
+
+## Academic Skill Routing
+
+- Use `academic-thesis-coach` for thesis planning, research-question/objective development, and thesis-structure coaching.
+- Use `c4-academic-writing` for Revised Bloom C1–C6 classification and C4/objective–method–evidence alignment.
+- Use `codex-research` for literature discovery and research evidence tasks.
+- Use `citation-verification` for source and citation verification.
+- Use `codex-token-discipline` for code, local extraction, and implementation tasks.
+- Use `unslop-academic-writing` only for final prose cleanup after the content is stable.
+- These are phase-specific routes, not a requirement to load every skill on every prompt. If a user-level skill is not discovered in the current Codex session, report that and continue with available project rules instead of pretending it ran.
 
 ## Physics and Quantitative Work
 

@@ -28,8 +28,9 @@ A local-first research assistant for turning a curated scientific PDF corpus int
 - 00_Control/EVIDENCE_PIPELINE_SCALING_PLAN.md: resource-aware bulk processing and multiprocessing benchmark plan.
 - 00_Control/BASE_CODEX_INTEGRATION_ASSESSMENT.md: optional BASE evaluation and Codex bridge status.
 - 00_Control/C4_AWG_INTEGRATION_STATUS.md: C4 Academic Writing Governance package/versioning status.
+- 00_Control/ACADEMIC_WRITING_STACK_STATUS.md: local academic skills, limited genre profile, and routing decisions.
 - 00_Control/PROJECT_CHECKPOINT_2026-11-30.md: current project handoff and next actions.
-- AGENTS.md: repository-level AI development and academic integrity rules.
+- AGENTS.md: repository-level AI development and academic integrity rules, including academic skill routing.
 
 ## Existing Processing Scripts
 
