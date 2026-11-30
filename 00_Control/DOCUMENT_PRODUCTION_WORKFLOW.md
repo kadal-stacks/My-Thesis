@@ -251,3 +251,40 @@ The engine is not intended to:
 - Microsoft Word `Range.InsertCrossReference`: https://learn.microsoft.com/en-us/office/vba/api/word.range.insertcrossreference
 - Microsoft Word `Document.Styles`: https://learn.microsoft.com/en-us/office/vba/api/word.document.styles
 - Microsoft Word `TableOfContents.Update`: https://learn.microsoft.com/en-us/office/vba/api/word.tableofcontents.update
+
+
+## 14. Operational safeguards from the 2026-11-30 proposal-revision session
+
+A transcript review of a real proposal-editing attempt exposed several failure modes that should be guarded against in future document-engine work. See `PROPOSAL_DOCX_REVISION_AUDIT_2026-11-30.md` for the session-specific record.
+
+### 14.1 Preserve paragraph-level content
+
+Do not use a paragraph-clear-and-reinsert helper as a default text-editing operation when template fidelity matters. Clearing a paragraph and adding one new run can remove inline run formatting, hyperlinks, fields, bookmarks, and other run-level structures. Prefer stable block IDs and targeted run-aware edits. If an entire paragraph is intentionally replaced, explicitly restore every required inline object and formatting feature, then validate the resulting OOXML.
+
+### 14.2 Do not use global vocabulary substitutions as academic editing
+
+Global replacement is unsafe for context-sensitive terminology. A replacement such as `objective` → `fungsi objektif` can damage prose when the term does not refer to an optimization objective. Use a contextual issue ledger with paragraph target, source phrase, intended meaning, proposed wording, and review status. Search results are a way to locate candidates, not evidence that every candidate should be changed.
+
+### 14.3 Treat numbering as structured state
+
+Do not mix Word list-numbering definitions with manually typed number prefixes. Inspect `w:numPr`, abstract numbering definitions, paragraph styles, and literal text before editing. Check list restart/continuation behavior at each section boundary and verify rendered numbering after fields are updated.
+
+### 14.4 Validate equations independently
+
+A count of equations or a report that Word's equation editor was used is not enough. Inspect the actual OMML objects, the sequence/number fields, the caption or bookmark targets, and the displayed references. Equation source, rendered appearance, numbering, and cross-reference target are separate acceptance checks.
+
+### 14.5 Make the final Word pass deliberate
+
+`Ctrl+Shift+Alt+S` is for opening the Styles pane, not cross-reference synchronization. A `Ctrl+A` + `F9` pass is a useful manual fallback, but it is not by itself an end-to-end validation. After all structural changes, refresh the appropriate document stories and TOC/figure/table lists, repaginate, save a new version, reopen it, and inspect the rendered output. If Word becomes unresponsive, stop GUI retries and recover from the last saved copy before continuing.
+
+### 14.6 Make document edits transactional
+
+Every edit pass should have:
+- A known input file and hash.
+- A separate versioned output path.
+- An explicit list of target blocks and expected changes.
+- Pre/post structural checks.
+- A rollback point.
+- A rendered visual check before acceptance.
+
+Never overwrite the user's original document as part of an experimental or partially validated pass.
