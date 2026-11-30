@@ -1,0 +1,39 @@
+﻿filename,status,expected_pages,actual_records,total_chars,substantive_chars,empty_pages,low_text_pages,structural_issue_count,content_warning_count,repeated_line_count
+764712458-A-Review-on-Soft-Sensors-for-Monitoring-Control-and-Optimization-of-Industrial-Processes.pdf,fail,0,14,102240,84038,[],[],2,0,1
+A hybrid neural network-first principles approach for modeling of cell metabolism.pdf,fail,0,8,43447,21909,[],[],2,0,0
+A Method for Fault Detection and Diagnostics in Ventilation Units Using Virtual Sensors.pdf,fail,0,21,74926,62612,[],[],2,0,0
+A physics-informed graph convolutional network for bearing fault diagnosis via dynamic constraint.pdf,fail,0,23,76457,63247,[],[],2,0,1
+An Anomaly Detection Approach Based on Isolation Forest Algorithm for Streaming Data using Sliding Window.pdf,fail,0,6,43335,30894,[],[],2,0,1
+"Bischof & Kraus (2025), Multi-Objective Loss Balancing for Physics-Informed Deep Learning.pdf",fail,0,28,131448,101254,[],[],2,0,1
+Consistency-regularized-label-aware contrastive learning with uncertainty-aware periodic pseudo-labeling for machinery fault diagnosis under limited labeled data.pdf,fail,0,20,128464,92503,[],[],2,0,1
+"Darvishi et al. (2023), A Machine-Learning Architecture for Sensor Fault Detection, Isolation, and Accommodation in Digital Twins.pdf",fail,0,17,120691,84360,[],[],2,0,0
+Data-drivenSoftSensorsintheprocessindustry.pdf,fail,0,20,178561,147550,[],[],2,0,0
+Developing machine learning models for relative humidity prediction in air-based energy systems and environmental management applications.pdf,fail,0,10,63240,44911,[],[],2,0,1
+"Estimate of The Dynamical Change of Air TemperAture, Relative Humidity and Dew Point TemperaTure for Some Selected Station in Iraq.pdf",fail,0,10,53264,26527,[],[],2,0,2
+ESTIMATING DIURNAL PATTERNS OF LAND SURFACE TEMPERATURE USING.pdf,fail,0,46,84927,77632,[],[],2,0,0
+Exact variable-length anomaly detection algorithm for univariate and multivariate time series.pdf,fail,0,39,100834,95468,[],[],2,0,0
+"Fast, Parameter-free Time Series Anomaly Detection.pdf",fail,0,22,67787,58621,[],[],2,0,0
+"Gray-box Soft Sensors in Process Industry_Current Practice, and Future Prospects in Era of Big Data.pdf",fail,0,20,76005,64460,[],[],2,0,0
+"Jiang et al. (2021), A Review on Soft Sensors for Monitoring, Control, and Optimization of Industrial Processes.pdf",fail,0,1,344,266,[],[],2,1,0
+"Karniadakis et al. (2021), Physics-Informed Machine Learning.pdf",fail,0,19,178777,127413,[],[],2,0,2
+"Koutsoyiannis (2012), Clausius-Clapeyron Equation and Saturation Vapour Pressure_Simple Theory Reconciled with Practice.pdf",fail,0,10,33304,25953,[],[],2,0,0
+Kriging-based approach to predict missing air temperature data.pdf,fail,0,10,84972,62429,[],[],2,0,1
+New Equations for Computing Vapor Pressure and Enhancement Factor.pdf,fail,0,6,300,0,[],[],2,2,1
+Numerical calculation of psychrometric properties on a calculator.pdf,fail,0,5,23139,13309,[],[],2,0,0
+Physics-Constrained Deep Learning Postprocessing of Temperature and Humidity.pdf,fail,0,10,66522,47000,[],[],2,0,1
+Physics-guided data quality control and imputation for temperature-coupled bridge crack-width time series via a constrained temporal convolutional network.pdf,fail,0,20,123496,95592,[],[],2,0,1
+Physics-guided machine learning approach for reconstructing air temperature in warm permafrost on the Qinghai‒Xizang Plateau.pdf,fail,0,15,76480,63056,[],[],2,0,0
+Physics-Informed deep Autoencoder for fault detection in New-Design systems.pdf,fail,0,20,77982,62537,[],[],2,0,1
+Physics-informed gated recurrent graph attention unit network for anomaly detection in industrial cyber-physical systems.pdf,fail,0,16,74009,64387,[],[],2,0,1
+Physics-informed neural networks and variants in weather and hydrological modeling a systematic review.pdf,fail,0,37,150663,114972,[],[],2,0,0
+Physics-informed neural networks for high-resolution weather reconstruction from sparse weather stations.pdf,fail,0,22,108969,80426,[],[],2,0,1
+Physics-informed neural networks_A deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations.pdf,fail,0,22,96575,82358,[],[],2,0,0
+Proposal for using daily thermal amplitude to estimate reference evapotranspiration without relative humidity.pdf,fail,0,14,67723,48915,[],[],2,0,1
+Research_and_Application_on_Anomaly_Detection_of_Dynamic_Baseline_Performance_Time_Series_Data_Based_on_Machine_Learning.pdf,fail,0,4,28701,21020,[],[],2,0,1
+"Sensor Fault Diagnosis, Isolation, and Accommodation for Heating, Ventilating, and Air Conditioning Systems Based on Soft Sensor.pdf",fail,0,19,65540,42178,[],[],2,0,0
+"Simões-Moreira (1999), A Thermodynamic Formulation of the Psychrometer Constant.pdf",fail,0,11,66300,44164,[],[],2,0,1
+Sliding_Window_Online_Anomaly_Detection_for_Dynamic_Systems_with_Unsupervised_Algorithms.pdf,fail,0,5,36083,25261,[],[],2,0,1
+SMOTE_Synthetic Minority Over-sampling Technique.pdf,fail,0,37,100874,69392,[],[],2,0,1
+Temporal–contextual self-supervised time-series learning for automated fault detection and diagnosis of air handling units in buildings.pdf,fail,0,24,173606,107861,[],[],2,0,1
+Understanding and mitigating gradient pathologies in physics-informed neural networks.pdf,fail,0,28,134570,86780,[],[],2,0,1
+Wicaksana_2022_AWS_ARIMA_MLP.pdf,pass,8,8,48427,31290,[],[],0,0,0

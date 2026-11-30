@@ -1,0 +1,615 @@
+{
+  "schema_version": "repository-release-1",
+  "generated_at_utc": "2026-11-30T06:24:20+00:00",
+  "source_note": "Bibliographic metadata candidates only; not independently verified.",
+  "source_pdfs_included": false,
+  "records": [
+    {
+      "filename": "764712458-A-Review-on-Soft-Sensors-for-Monitoring-Control-and-Optimization-of-Industrial-Processes.pdf",
+      "relative_path": "764712458-A-Review-on-Soft-Sensors-for-Monitoring-Control-and-Optimization-of-Industrial-Processes.pdf",
+      "title_candidate": "A Review on Soft Sensors for Monitoring, Control, and Optimization of Industrial Processes",
+      "author_candidate": "",
+      "doi_candidates": [
+        "10.1109/jsen.2020.3033153"
+      ],
+      "year_candidates": [
+        "2021",
+        "2020",
+        "2024",
+        "2000",
+        "2007",
+        "2005",
+        "2015"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "A hybrid neural network-first principles approach for modeling of cell metabolism.pdf",
+      "relative_path": "A hybrid neural network-first principles approach for modeling of cell metabolism.pdf",
+      "title_candidate": "PII: 0098-1354(95)00190-5",
+      "author_candidate": "",
+      "doi_candidates": [],
+      "year_candidates": [
+        "1996",
+        "2006",
+        "1995",
+        "1990",
+        "1992",
+        "1985",
+        "1989",
+        "1991",
+        "1988",
+        "1994",
+        "1983"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "A Method for Fault Detection and Diagnostics in Ventilation Units Using Virtual Sensors.pdf",
+      "relative_path": "A Method for Fault Detection and Diagnostics in Ventilation Units Using Virtual Sensors.pdf",
+      "title_candidate": "A Method for Fault Detection and Diagnostics in Ventilation Units Using Virtual Sensors ",
+      "author_candidate": "Claudio Giovanni Mattera, Joseba Quevedo, Teresa Escobet, Hamid Reza Shaker and Muhyiddine Jradi",
+      "doi_candidates": [
+        "10.3390/s18113931"
+      ],
+      "year_candidates": [
+        "2018",
+        "2010",
+        "2009",
+        "1980"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "A physics-informed graph convolutional network for bearing fault diagnosis via dynamic constraint.pdf",
+      "relative_path": "A physics-informed graph convolutional network for bearing fault diagnosis via dynamic constraint.pdf",
+      "title_candidate": "A physics-informed graph convolutional network for bearing fault diagnosis via dynamic constraint-guided feature learning",
+      "author_candidate": "Zhiyuan Ma",
+      "doi_candidates": [
+        "10.1088/2631-8695/ae5166"
+      ],
+      "year_candidates": [
+        "2026"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "An Anomaly Detection Approach Based on Isolation Forest Algorithm for Streaming Data using Sliding Window.pdf",
+      "relative_path": "An Anomaly Detection Approach Based on Isolation Forest Algorithm for Streaming Data using Sliding Window.pdf",
+      "title_candidate": "An Anomaly Detection Approach Based on Isolation Forest Algorithm for Streaming Data using Sliding Window",
+      "author_candidate": "Zhiguo Ding",
+      "doi_candidates": [
+        "10.3182/20130902-3-cn-3020.00044"
+      ],
+      "year_candidates": [
+        "2013",
+        "2008",
+        "2011",
+        "2009",
+        "2006",
+        "2000",
+        "2007",
+        "2003",
+        "2001"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "Bischof & Kraus (2025), Multi-Objective Loss Balancing for Physics-Informed Deep Learning.pdf",
+      "relative_path": "Bischof & Kraus (2025), Multi-Objective Loss Balancing for Physics-Informed Deep Learning.pdf",
+      "title_candidate": "Multi-Objective Loss Balancing for Physics-Informed Deep Learning",
+      "author_candidate": "Rafael Bischof",
+      "doi_candidates": [
+        "10.1016/j.cma.2025.117914"
+      ],
+      "year_candidates": [
+        "2025",
+        "2020",
+        "2024"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "Consistency-regularized-label-aware contrastive learning with uncertainty-aware periodic pseudo-labeling for machinery fault diagnosis under limited labeled data.pdf",
+      "relative_path": "Consistency-regularized-label-aware contrastive learning with uncertainty-aware periodic pseudo-labeling for machinery fault diagnosis under limited labeled data.pdf",
+      "title_candidate": "Consistency-regularized-label-aware contrastive learning with uncertainty-aware periodic pseudo-labeling for machinery fault diagnosis under limited labeled data",
+      "author_candidate": "Hassaan Ahmad",
+      "doi_candidates": [
+        "10.1016/j.aei.2025.103656"
+      ],
+      "year_candidates": [
+        "2025"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "Darvishi et al. (2023), A Machine-Learning Architecture for Sensor Fault Detection, Isolation, and Accommodation in Digital Twins.pdf",
+      "relative_path": "Darvishi et al. (2023), A Machine-Learning Architecture for Sensor Fault Detection, Isolation, and Accommodation in Digital Twins.pdf",
+      "title_candidate": "",
+      "author_candidate": "",
+      "doi_candidates": [],
+      "year_candidates": [
+        "2022",
+        "2021"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "Data-drivenSoftSensorsintheprocessindustry.pdf",
+      "relative_path": "Data-drivenSoftSensorsintheprocessindustry.pdf",
+      "title_candidate": "doi:10.1016/j.compchemeng.2008.12.012",
+      "author_candidate": "",
+      "doi_candidates": [
+        "10.1016/j.compchemeng.2008.12.012"
+      ],
+      "year_candidates": [
+        "2009",
+        "2008",
+        "2004",
+        "1997",
+        "2002",
+        "2000",
+        "2001",
+        "1990"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "Developing machine learning models for relative humidity prediction in air-based energy systems and environmental management applications.pdf",
+      "relative_path": "Developing machine learning models for relative humidity prediction in air-based energy systems and environmental management applications.pdf",
+      "title_candidate": "Developing machine learning models for relative humidity prediction in air-based energy systems and environmental management applications",
+      "author_candidate": "Kinza Qadeer",
+      "doi_candidates": [
+        "10.1016/j.jenvman.2021.112736"
+      ],
+      "year_candidates": [
+        "2021",
+        "2019",
+        "2020",
+        "2018",
+        "2017",
+        "2005"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "Estimate of The Dynamical Change of Air TemperAture, Relative Humidity and Dew Point TemperaTure for Some Selected Station in Iraq.pdf",
+      "relative_path": "Estimate of The Dynamical Change of Air TemperAture, Relative Humidity and Dew Point TemperaTure for Some Selected Station in Iraq.pdf",
+      "title_candidate": "",
+      "author_candidate": "Dell N5030",
+      "doi_candidates": [
+        "10.1088/1755-1315/910/1/012010"
+      ],
+      "year_candidates": [
+        "1980",
+        "2017",
+        "2021",
+        "2026",
+        "1988",
+        "2018",
+        "2014"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "ESTIMATING DIURNAL PATTERNS OF LAND SURFACE TEMPERATURE USING.pdf",
+      "relative_path": "ESTIMATING DIURNAL PATTERNS OF LAND SURFACE TEMPERATURE USING.pdf",
+      "title_candidate": "",
+      "author_candidate": "",
+      "doi_candidates": [],
+      "year_candidates": [
+        "2026"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "Exact variable-length anomaly detection algorithm for univariate and multivariate time series.pdf",
+      "relative_path": "Exact variable-length anomaly detection algorithm for univariate and multivariate time series.pdf",
+      "title_candidate": "Exact variable-length anomaly detection algorithm for univariate and multivariate time series",
+      "author_candidate": "Xing Wang ",
+      "doi_candidates": [
+        "10.1007/s10618-018-0569-7"
+      ],
+      "year_candidates": [
+        "2018",
+        "2017",
+        "1980",
+        "2015",
+        "2005",
+        "2010",
+        "2007",
+        "2006"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "Fast, Parameter-free Time Series Anomaly Detection.pdf",
+      "relative_path": "Fast, Parameter-free Time Series Anomaly Detection.pdf",
+      "title_candidate": "",
+      "author_candidate": "",
+      "doi_candidates": [
+        "10.18420/btw2025-21"
+      ],
+      "year_candidates": [
+        "2025",
+        "2021",
+        "1966"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "Gray-box Soft Sensors in Process Industry_Current Practice, and Future Prospects in Era of Big Data.pdf",
+      "relative_path": "Gray-box Soft Sensors in Process Industry_Current Practice, and Future Prospects in Era of Big Data.pdf",
+      "title_candidate": "",
+      "author_candidate": "",
+      "doi_candidates": [
+        "10.3390/pr8020243"
+      ],
+      "year_candidates": [
+        "2019",
+        "2020"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "Jiang et al. (2021), A Review on Soft Sensors for Monitoring, Control, and Optimization of Industrial Processes.pdf",
+      "relative_path": "Jiang et al. (2021), A Review on Soft Sensors for Monitoring, Control, and Optimization of Industrial Processes.pdf",
+      "title_candidate": "",
+      "author_candidate": "",
+      "doi_candidates": [
+        "10.1109/jsen.2020.3033153"
+      ],
+      "year_candidates": [
+        "2020"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "Karniadakis et al. (2021), Physics-Informed Machine Learning.pdf",
+      "relative_path": "Karniadakis et al. (2021), Physics-Informed Machine Learning.pdf",
+      "title_candidate": "Physics-informed machine learning",
+      "author_candidate": "George Em Karniadakis",
+      "doi_candidates": [],
+      "year_candidates": [],
+      "status": "ok"
+    },
+    {
+      "filename": "Koutsoyiannis (2012), Clausius-Clapeyron Equation and Saturation Vapour Pressure_Simple Theory Reconciled with Practice.pdf",
+      "relative_path": "Koutsoyiannis (2012), Clausius-Clapeyron Equation and Saturation Vapour Pressure_Simple Theory Reconciled with Practice.pdf",
+      "title_candidate": "Clausius-Clapeyron equation and saturation vapour pressure: simple theory reconciled with practice",
+      "author_candidate": "Demetris Koutsoyiannis",
+      "doi_candidates": [],
+      "year_candidates": [
+        "2012"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "Kriging-based approach to predict missing air temperature data.pdf",
+      "relative_path": "Kriging-based approach to predict missing air temperature data.pdf",
+      "title_candidate": "Kriging-based approach to predict missing air temperature data",
+      "author_candidate": "Anastasiya Shtiliyanova",
+      "doi_candidates": [
+        "10.1016/j.compag.2017.09.033"
+      ],
+      "year_candidates": [
+        "2017",
+        "2000",
+        "2001",
+        "2004",
+        "2006",
+        "2007",
+        "1990",
+        "2010",
+        "2011",
+        "2014",
+        "2015",
+        "1992",
+        "2009"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "New Equations for Computing Vapor Pressure and Enhancement Factor.pdf",
+      "relative_path": "New Equations for Computing Vapor Pressure and Enhancement Factor.pdf",
+      "title_candidate": "",
+      "author_candidate": "",
+      "doi_candidates": [],
+      "year_candidates": [],
+      "status": "ok"
+    },
+    {
+      "filename": "Numerical calculation of psychrometric properties on a calculator.pdf",
+      "relative_path": "Numerical calculation of psychrometric properties on a calculator.pdf",
+      "title_candidate": "PII: S0360-1323(01)00032-4",
+      "author_candidate": "",
+      "doi_candidates": [],
+      "year_candidates": [
+        "2002",
+        "2000",
+        "2001",
+        "1976",
+        "1965"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "Physics-Constrained Deep Learning Postprocessing of Temperature and Humidity.pdf",
+      "relative_path": "Physics-Constrained Deep Learning Postprocessing of Temperature and Humidity.pdf",
+      "title_candidate": "AIESD220089_proof.pdf",
+      "author_candidate": "",
+      "doi_candidates": [
+        "10.1175/aies-d-",
+        "10.1175/aies-d-22-0089.1"
+      ],
+      "year_candidates": [
+        "2023",
+        "2022",
+        "2014",
+        "2021",
+        "2020",
+        "2019",
+        "2018"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "Physics-guided data quality control and imputation for temperature-coupled bridge crack-width time series via a constrained temporal convolutional network.pdf",
+      "relative_path": "Physics-guided data quality control and imputation for temperature-coupled bridge crack-width time series via a constrained temporal convolutional network.pdf",
+      "title_candidate": "Physics-guided data quality control and imputation for temperature-coupled bridge crack-width time series via a constrained temporal convolutional network",
+      "author_candidate": "Congcong Fan",
+      "doi_candidates": [
+        "10.1016/j.engappai.2026.114784"
+      ],
+      "year_candidates": [
+        "2026",
+        "2025",
+        "2023",
+        "2024",
+        "1976"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "Physics-guided machine learning approach for reconstructing air temperature in warm permafrost on the Qinghai‒Xizang Plateau.pdf",
+      "relative_path": "Physics-guided machine learning approach for reconstructing air temperature in warm permafrost on the Qinghai‒Xizang Plateau.pdf",
+      "title_candidate": "Physics-guided machine learning approach for reconstructing air temperature in warm permafrost on the Qinghai‒Xizang Plateau",
+      "author_candidate": "Chen-Yang Peng",
+      "doi_candidates": [
+        "10.1016/j.accre.2026.04.013"
+      ],
+      "year_candidates": [
+        "2026",
+        "2025",
+        "2012",
+        "2022",
+        "2023",
+        "2020",
+        "2024",
+        "2021",
+        "2019",
+        "2017"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "Physics-Informed deep Autoencoder for fault detection in New-Design systems.pdf",
+      "relative_path": "Physics-Informed deep Autoencoder for fault detection in New-Design systems.pdf",
+      "title_candidate": "Physics-Informed deep Autoencoder for fault detection in New-Design systems",
+      "author_candidate": "Chenyang Lai",
+      "doi_candidates": [
+        "10.1016/j.ymssp.2024.111420"
+      ],
+      "year_candidates": [
+        "2024",
+        "2023"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "Physics-informed gated recurrent graph attention unit network for anomaly detection in industrial cyber-physical systems.pdf",
+      "relative_path": "Physics-informed gated recurrent graph attention unit network for anomaly detection in industrial cyber-physical systems.pdf",
+      "title_candidate": "Physics-informed gated recurrent graph attention unit network for anomaly detection in industrial cyber-physical systems",
+      "author_candidate": "Weiqiang Wu",
+      "doi_candidates": [
+        "10.1016/j.ins.2023.01.136"
+      ],
+      "year_candidates": [
+        "2023",
+        "2022"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "Physics-informed neural networks and variants in weather and hydrological modeling a systematic review.pdf",
+      "relative_path": "Physics-informed neural networks and variants in weather and hydrological modeling a systematic review.pdf",
+      "title_candidate": "Physics-informed neural networks and variants in weather and hydrological modeling: a systematic review",
+      "author_candidate": "Muhammad Waqas",
+      "doi_candidates": [
+        "10.1016/j.nhres.2026.07.003"
+      ],
+      "year_candidates": [
+        "2026",
+        "2024",
+        "2021",
+        "2023",
+        "2025",
+        "2022",
+        "2013",
+        "2001"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "Physics-informed neural networks for high-resolution weather reconstruction from sparse weather stations.pdf",
+      "relative_path": "Physics-informed neural networks for high-resolution weather reconstruction from sparse weather stations.pdf",
+      "title_candidate": "",
+      "author_candidate": "",
+      "doi_candidates": [
+        "10.12688/openreseurope.17388.1"
+      ],
+      "year_candidates": [
+        "2024",
+        "2021"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "Physics-informed neural networks_A deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations.pdf",
+      "relative_path": "Physics-informed neural networks_A deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations.pdf",
+      "title_candidate": "",
+      "author_candidate": "",
+      "doi_candidates": [
+        "10.1016/j.jcp.2018.10.045"
+      ],
+      "year_candidates": [
+        "2019",
+        "2018"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "Proposal for using daily thermal amplitude to estimate reference evapotranspiration without relative humidity.pdf",
+      "relative_path": "Proposal for using daily thermal amplitude to estimate reference evapotranspiration without relative humidity.pdf",
+      "title_candidate": "Proposal for using daily thermal amplitude to estimate reference evapotranspiration without relative humidity",
+      "author_candidate": "Iulo Pessotti Moro",
+      "doi_candidates": [
+        "10.1016/j.jhydrol.2026.136484"
+      ],
+      "year_candidates": [
+        "2026",
+        "2023",
+        "2020",
+        "2024",
+        "2025",
+        "2018",
+        "2019",
+        "1985",
+        "2015",
+        "1998",
+        "2016",
+        "2005"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "Research_and_Application_on_Anomaly_Detection_of_Dynamic_Baseline_Performance_Time_Series_Data_Based_on_Machine_Learning.pdf",
+      "relative_path": "Research_and_Application_on_Anomaly_Detection_of_Dynamic_Baseline_Performance_Time_Series_Data_Based_on_Machine_Learning.pdf",
+      "title_candidate": "Research and Application on Anomaly Detection of Dynamic Baseline Performance Time Series Data Based on Machine Learning",
+      "author_candidate": "",
+      "doi_candidates": [],
+      "year_candidates": [
+        "2023",
+        "2026"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "Sensor Fault Diagnosis, Isolation, and Accommodation for Heating, Ventilating, and Air Conditioning Systems Based on Soft Sensor.pdf",
+      "relative_path": "Sensor Fault Diagnosis, Isolation, and Accommodation for Heating, Ventilating, and Air Conditioning Systems Based on Soft Sensor.pdf",
+      "title_candidate": "Sensor Fault Diagnosis, Isolation, and Accommodation for Heating, Ventilating, and Air Conditioning Systems Based on Soft Sensor",
+      "author_candidate": "Lei Nie, Yizhu Ren, Rouhui Wu and Mengying Tan",
+      "doi_candidates": [
+        "10.3390/act12100389"
+      ],
+      "year_candidates": [
+        "2023"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "Simões-Moreira (1999), A Thermodynamic Formulation of the Psychrometer Constant.pdf",
+      "relative_path": "Simões-Moreira (1999), A Thermodynamic Formulation of the Psychrometer Constant.pdf",
+      "title_candidate": "",
+      "author_candidate": "",
+      "doi_candidates": [],
+      "year_candidates": [
+        "1999",
+        "2026",
+        "1998",
+        "1968",
+        "1979",
+        "1992",
+        "1987",
+        "1995",
+        "1981"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "Sliding_Window_Online_Anomaly_Detection_for_Dynamic_Systems_with_Unsupervised_Algorithms.pdf",
+      "relative_path": "Sliding_Window_Online_Anomaly_Detection_for_Dynamic_Systems_with_Unsupervised_Algorithms.pdf",
+      "title_candidate": "Sliding Window Online Anomaly Detection for Dynamic Systems with Unsupervised Algorithms",
+      "author_candidate": "",
+      "doi_candidates": [],
+      "year_candidates": [
+        "2024",
+        "2026"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "SMOTE_Synthetic Minority Over-sampling Technique.pdf",
+      "relative_path": "SMOTE_Synthetic Minority Over-sampling Technique.pdf",
+      "title_candidate": "chawla2002.dvi",
+      "author_candidate": "",
+      "doi_candidates": [],
+      "year_candidates": [
+        "2002",
+        "2001",
+        "1996",
+        "1994",
+        "1998",
+        "1999",
+        "1993",
+        "1988",
+        "1997",
+        "2000"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "Temporal–contextual self-supervised time-series learning for automated fault detection and diagnosis of air handling units in buildings.pdf",
+      "relative_path": "Temporal–contextual self-supervised time-series learning for automated fault detection and diagnosis of air handling units in buildings.pdf",
+      "title_candidate": "Temporal–contextual self-supervised time-series learning for automated fault detection and diagnosis of air handling units in buildings",
+      "author_candidate": "Seunghyeon Wang",
+      "doi_candidates": [
+        "10.1016/j.buildenv.2026.114300"
+      ],
+      "year_candidates": [
+        "2026",
+        "2025"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "Understanding and mitigating gradient pathologies in physics-informed neural networks.pdf",
+      "relative_path": "Understanding and mitigating gradient pathologies in physics-informed neural networks.pdf",
+      "title_candidate": "",
+      "author_candidate": "",
+      "doi_candidates": [],
+      "year_candidates": [
+        "2020",
+        "2001"
+      ],
+      "status": "ok"
+    },
+    {
+      "filename": "Wicaksana_2022_AWS_ARIMA_MLP.pdf",
+      "relative_path": "Wicaksana_2022_AWS_ARIMA_MLP.pdf",
+      "title_candidate": "Paper Title (use style: paper title)",
+      "author_candidate": "IEEE",
+      "doi_candidates": [],
+      "year_candidates": [
+        "2085",
+        "2022",
+        "2007",
+        "2016",
+        "2020",
+        "2013",
+        "2021"
+      ],
+      "status": "ok"
+    }
+  ]
+}

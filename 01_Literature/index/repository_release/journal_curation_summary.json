@@ -1,0 +1,316 @@
+{
+  "schema_version": "repository-release-1",
+  "generated_at": "2026-11-30T03:03:49",
+  "source_pdfs_included": false,
+  "total_scanned": 38,
+  "total_passed": 13,
+  "total_failed": 25,
+  "total_visuals_extracted_count_only": 422,
+  "screening_records": [
+    {
+      "filename": "764712458-A-Review-on-Soft-Sensors-for-Monitoring-Control-and-Optimization-of-Industrial-Processes.pdf",
+      "year": "2021",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q1",
+      "passed_screening": false,
+      "visuals_count": 0
+    },
+    {
+      "filename": "A hybrid neural network-first principles approach for modeling of cell metabolism.pdf",
+      "year": "1996",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q1",
+      "passed_screening": false,
+      "visuals_count": 0
+    },
+    {
+      "filename": "A Method for Fault Detection and Diagnostics in Ventilation Units Using Virtual Sensors.pdf",
+      "year": "2018",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q1",
+      "passed_screening": false,
+      "visuals_count": 0
+    },
+    {
+      "filename": "A physics-informed graph convolutional network for bearing fault diagnosis via dynamic constraint.pdf",
+      "year": "2026",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q2",
+      "passed_screening": true,
+      "visuals_count": 35
+    },
+    {
+      "filename": "An Anomaly Detection Approach Based on Isolation Forest Algorithm for Streaming Data using Sliding Window.pdf",
+      "year": "2013",
+      "journal_or_venue": "",
+      "scimago_quartile": "UNRANKED",
+      "passed_screening": false,
+      "visuals_count": 0
+    },
+    {
+      "filename": "Bischof & Kraus (2025), Multi-Objective Loss Balancing for Physics-Informed Deep Learning.pdf",
+      "year": "2025",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q1",
+      "passed_screening": true,
+      "visuals_count": 52
+    },
+    {
+      "filename": "Consistency-regularized-label-aware contrastive learning with uncertainty-aware periodic pseudo-labeling for machinery fault diagnosis under limited labeled data.pdf",
+      "year": "2025",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q1",
+      "passed_screening": true,
+      "visuals_count": 27
+    },
+    {
+      "filename": "Darvishi et al. (2023), A Machine-Learning Architecture for Sensor Fault Detection, Isolation, and Accommodation in Digital Twins.pdf",
+      "year": "2023",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q1",
+      "passed_screening": true,
+      "visuals_count": 27
+    },
+    {
+      "filename": "Data-drivenSoftSensorsintheprocessindustry.pdf",
+      "year": "2009",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q1",
+      "passed_screening": false,
+      "visuals_count": 0
+    },
+    {
+      "filename": "Developing machine learning models for relative humidity prediction in air-based energy systems and environmental management applications.pdf",
+      "year": "2021",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q1",
+      "passed_screening": false,
+      "visuals_count": 0
+    },
+    {
+      "filename": "Estimate of The Dynamical Change of Air TemperAture, Relative Humidity and Dew Point TemperaTure for Some Selected Station in Iraq.pdf",
+      "year": "2021",
+      "journal_or_venue": "",
+      "scimago_quartile": "UNRANKED",
+      "passed_screening": false,
+      "visuals_count": 0
+    },
+    {
+      "filename": "ESTIMATING DIURNAL PATTERNS OF LAND SURFACE TEMPERATURE USING.pdf",
+      "year": "2026",
+      "journal_or_venue": "",
+      "scimago_quartile": "UNRANKED",
+      "passed_screening": false,
+      "visuals_count": 0
+    },
+    {
+      "filename": "Exact variable-length anomaly detection algorithm for univariate and multivariate time series.pdf",
+      "year": "2018",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q1",
+      "passed_screening": false,
+      "visuals_count": 0
+    },
+    {
+      "filename": "Fast, Parameter-free Time Series Anomaly Detection.pdf",
+      "year": "2025",
+      "journal_or_venue": "",
+      "scimago_quartile": "UNRANKED",
+      "passed_screening": false,
+      "visuals_count": 0
+    },
+    {
+      "filename": "Gray-box Soft Sensors in Process Industry_Current Practice, and Future Prospects in Era of Big Data.pdf",
+      "year": "2020",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q2",
+      "passed_screening": false,
+      "visuals_count": 0
+    },
+    {
+      "filename": "Jiang et al. (2021), A Review on Soft Sensors for Monitoring, Control, and Optimization of Industrial Processes.pdf",
+      "year": "2021",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q1",
+      "passed_screening": false,
+      "visuals_count": 0
+    },
+    {
+      "filename": "Karniadakis et al. (2021), Physics-Informed Machine Learning.pdf",
+      "year": "2021",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q1",
+      "passed_screening": false,
+      "visuals_count": 0
+    },
+    {
+      "filename": "Koutsoyiannis (2012), Clausius-Clapeyron Equation and Saturation Vapour Pressure_Simple Theory Reconciled with Practice.pdf",
+      "year": "2012",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q2",
+      "passed_screening": false,
+      "visuals_count": 0
+    },
+    {
+      "filename": "Kriging-based approach to predict missing air temperature data.pdf",
+      "year": "2017",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q1",
+      "passed_screening": false,
+      "visuals_count": 0
+    },
+    {
+      "filename": "New Equations for Computing Vapor Pressure and Enhancement Factor.pdf",
+      "year": "1981",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q4",
+      "passed_screening": false,
+      "visuals_count": 0
+    },
+    {
+      "filename": "Numerical calculation of psychrometric properties on a calculator.pdf",
+      "year": "2001",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q1",
+      "passed_screening": false,
+      "visuals_count": 0
+    },
+    {
+      "filename": "Physics-Constrained Deep Learning Postprocessing of Temperature and Humidity.pdf",
+      "year": "2023",
+      "journal_or_venue": "",
+      "scimago_quartile": "UNRANKED",
+      "passed_screening": false,
+      "visuals_count": 0
+    },
+    {
+      "filename": "Physics-guided data quality control and imputation for temperature-coupled bridge crack-width time series via a constrained temporal convolutional network.pdf",
+      "year": "2026",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q1",
+      "passed_screening": true,
+      "visuals_count": 42
+    },
+    {
+      "filename": "Physics-guided machine learning approach for reconstructing air temperature in warm permafrost on the Qinghai‒Xizang Plateau.pdf",
+      "year": "2026",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q1",
+      "passed_screening": true,
+      "visuals_count": 21
+    },
+    {
+      "filename": "Physics-Informed deep Autoencoder for fault detection in New-Design systems.pdf",
+      "year": "2024",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q1",
+      "passed_screening": true,
+      "visuals_count": 44
+    },
+    {
+      "filename": "Physics-informed gated recurrent graph attention unit network for anomaly detection in industrial cyber-physical systems.pdf",
+      "year": "2023",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q1",
+      "passed_screening": true,
+      "visuals_count": 39
+    },
+    {
+      "filename": "Physics-informed neural networks and variants in weather and hydrological modeling a systematic review.pdf",
+      "year": "2026",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q1",
+      "passed_screening": true,
+      "visuals_count": 20
+    },
+    {
+      "filename": "Physics-informed neural networks for high-resolution weather reconstruction from sparse weather stations.pdf",
+      "year": "2024",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q2",
+      "passed_screening": true,
+      "visuals_count": 24
+    },
+    {
+      "filename": "Physics-informed neural networks_A deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations.pdf",
+      "year": "2019",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q1",
+      "passed_screening": false,
+      "visuals_count": 0
+    },
+    {
+      "filename": "Proposal for using daily thermal amplitude to estimate reference evapotranspiration without relative humidity.pdf",
+      "year": "2026",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q1",
+      "passed_screening": true,
+      "visuals_count": 23
+    },
+    {
+      "filename": "Research_and_Application_on_Anomaly_Detection_of_Dynamic_Baseline_Performance_Time_Series_Data_Based_on_Machine_Learning.pdf",
+      "year": "2023",
+      "journal_or_venue": "",
+      "scimago_quartile": "UNRANKED",
+      "passed_screening": false,
+      "visuals_count": 0
+    },
+    {
+      "filename": "Sensor Fault Diagnosis, Isolation, and Accommodation for Heating, Ventilating, and Air Conditioning Systems Based on Soft Sensor.pdf",
+      "year": "2023",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q2",
+      "passed_screening": true,
+      "visuals_count": 46
+    },
+    {
+      "filename": "Simões-Moreira (1999), A Thermodynamic Formulation of the Psychrometer Constant.pdf",
+      "year": "1999",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q2",
+      "passed_screening": false,
+      "visuals_count": 0
+    },
+    {
+      "filename": "Sliding_Window_Online_Anomaly_Detection_for_Dynamic_Systems_with_Unsupervised_Algorithms.pdf",
+      "year": "2024",
+      "journal_or_venue": "",
+      "scimago_quartile": "UNRANKED",
+      "passed_screening": false,
+      "visuals_count": 0
+    },
+    {
+      "filename": "SMOTE_Synthetic Minority Over-sampling Technique.pdf",
+      "year": "2002",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q1",
+      "passed_screening": false,
+      "visuals_count": 0
+    },
+    {
+      "filename": "Temporal–contextual self-supervised time-series learning for automated fault detection and diagnosis of air handling units in buildings.pdf",
+      "year": "2026",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q1",
+      "passed_screening": true,
+      "visuals_count": 22
+    },
+    {
+      "filename": "Understanding and mitigating gradient pathologies in physics-informed neural networks.pdf",
+      "year": "2021",
+      "journal_or_venue": "",
+      "scimago_quartile": "Q1",
+      "passed_screening": false,
+      "visuals_count": 0
+    },
+    {
+      "filename": "Wicaksana_2022_AWS_ARIMA_MLP.pdf",
+      "year": "2022",
+      "journal_or_venue": "",
+      "scimago_quartile": "UNRANKED",
+      "passed_screening": false,
+      "visuals_count": 0
+    }
+  ],
+  "redaction_note": "Third-party thesis records, extracted image files, visual filenames, figure paths, and PDF-derived captions were excluded."
+}
