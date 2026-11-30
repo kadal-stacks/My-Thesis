@@ -18,7 +18,7 @@ Use this priority:
 4. The user's curated literature corpus.
 5. External research, only when needed or requested.
 
-If sources conflict, identify the conflict. Do not silently reconcile it.
+If sources conflict, identify the conflict. Do not silently reconcile them.
 
 ## Literature Corpus
 
@@ -31,9 +31,7 @@ If sources conflict, identify the conflict. Do not silently reconcile it.
 
 ## Publication Recency
 
-The intended publication window is five years.
-For a rolling five-year cutoff calculated on 2026-11-26, prioritize publications dated 2021-11-26 onward. If the department uses calendar-year counting instead, follow its rule and use 2022-2026.
-Older foundational or seminal sources may be proposed as explicit exceptions, not silently mixed into the recent-literature set.
+The intended publication window is five years. The cutoff in the current working research context was 2026-11-26; confirm the intended rolling/calendar-year rule again before starting a new literature search. Older foundational or seminal sources may be proposed as explicit exceptions, not silently mixed into the recent-literature set.
 
 ## Evidence and Citation Integrity
 
@@ -83,6 +81,12 @@ Do not draft all three chapters in one pass unless explicitly requested.
 - Use heading styles and structured numbering rather than visual formatting alone.
 - Do not overwrite source PDFs or original documents.
 - Never claim that Word fields, references, tables of contents, or pagination were updated unless actually done.
+- Prefer deterministic file/OOXML/Word Object Model operations over repeated GUI search, selection, deletion, and retyping for routine edits.
+- Treat dynamic captions, numbering, bookmarks, and cross-references as structured Word objects/fields; do not hardcode visible numbers as a substitute.
+- Use `Ctrl+A` + `F9` only as a manual fallback. A complete automated refresh must account for Word story ranges and TOC/figure/table lists and must record what was actually updated.
+- `Ctrl+Shift+Alt+S` opens Word's Styles pane for inspection; automated formatting should apply styles defined by the approved template.
+- Recalibration passes must produce an issue ledger and targeted patches. Do not silently rewrite approved blocks or the whole document on every pass.
+- Until the document engine is implemented and verified, `docx-export` remains a basic append-only draft exporter, not a complete thesis authoring/formatting engine.
 
 ## Token-Efficient Research Workflow
 
@@ -93,4 +97,11 @@ Do not draft all three chapters in one pass unless explicitly requested.
 - Do not reread a source unless the current claim requires additional evidence.
 - Use one relevant skill at a time. Token Report is for explicit usage analysis, not routine writing.
 - For a long session, maintain a concise project checkpoint containing the current chapter, decisions, sources reviewed, gaps, and next action.
+- Local hooks and scripts may retrieve project context without a model call, but any text injected into Codex still consumes model context; cap it to the relevant decision/evidence slice.
+
+## Academic Integrity
+
+- The researcher remains the final authority for research direction, methodology, interpretation, and the final submitted document.
+- A skill, knowledge graph, or AI-generated review is advisory; it does not make a source verified or a claim academically valid.
+- Keep PDFs, full extracted text, local databases, indexes, evidence exports, and thesis drafts local unless the user explicitly authorizes external transfer.
 <!-- END MANAGED: THESIS-COPILOT-RULES -->
