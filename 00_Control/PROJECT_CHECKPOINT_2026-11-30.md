@@ -101,8 +101,41 @@ GitHub should store source code, tests, schemas, non-sensitive documentation, an
 5. **Evidence benchmark:** capture the sequential baseline, then test a bounded multiprocessing prototype on a representative subset.
 6. **BASE proof of concept:** only after local deterministic workflows are stable.
 
-## 7. Latest local academic-writing installation report (2026-11-30)\n\nThe user reports these additional local changes:\n- Installed user-level `academic-thesis-coach` at `C:/Users/Kadal/.agents/skills/academic-thesis-coach/SKILL.md`.\n- Installed project-level `c4-academic-writing` at `.agents/skills/c4-academic-writing/SKILL.md`.\n- Created `00_Control/THESIS_STYLE_PROFILE.md` from two local Indonesian thesis/proposal examples and the official UI template, explicitly labeling the sample as limited and separating genre conventions from personal voice.\n- Personal voice calibration still requires 1–3 pages the user identifies as unassisted writing.\n- Corrected the Newton et al. breakdown to 47 verb lists from 35 sources (31 universities, three textbooks, UK Higher Education Academy).\n- Reviewed two generic humanizer repositories but did not add another package because Indonesian suitability was not established; retain `unslop-academic-writing` for final prose cleanup.\n- Reported skill frontmatter, file presence, and selected package hash checks passed. Automatic skill discovery in a fresh Codex session and executable runtime tests remain unverified.\n\nThese are user-reported local results, not a fresh Windows filesystem verification. The actual style profile content was not copied into GitHub. See `ACADEMIC_WRITING_STACK_STATUS.md`.\n\n## 8. Local ownership and synchronization warning
+## 7. Latest local academic-writing installation report (2026-11-30)
+
+The user reports these additional local changes:
+- Installed user-level `academic-thesis-coach` at `C:/Users/Kadal/.agents/skills/academic-thesis-coach/SKILL.md`.
+- Installed project-level `c4-academic-writing` at `.agents/skills/c4-academic-writing/SKILL.md`.
+- Created `00_Control/THESIS_STYLE_PROFILE.md` from two local Indonesian thesis/proposal examples and the official UI template, explicitly labeling the sample as limited and separating genre conventions from personal voice.
+- Personal voice calibration still requires 1–3 pages the user identifies as unassisted writing.
+- Corrected the Newton et al. breakdown to 47 verb lists from 35 sources (31 universities, three textbooks, UK Higher Education Academy).
+- Reviewed two generic humanizer repositories but did not add another package because Indonesian suitability was not established; retain `unslop-academic-writing` for final prose cleanup.
+- Reported skill frontmatter, file presence, and selected package hash checks passed. Automatic skill discovery in a fresh Codex session and executable runtime tests remain unverified.
+
+These are user-reported local results, not a fresh Windows filesystem verification. The actual style profile content was not copied into GitHub. See `ACADEMIC_WRITING_STACK_STATUS.md`.
+
+## 8. Local ownership and synchronization warning
 
 This documentation update was made through the GitHub repository API on a separate branch. No file in the user's Windows workspace was read, edited, deleted, staged, or committed. No local Git command was run.
 
 The user's worktree may contain newer or uncommitted changes, including modified templates and installed local skills. Do not run `git pull`, merge, reset, clean, or overwrite operations until the local branch/status/diff and backup are reviewed. This branch is a remote documentation checkpoint, not proof that the local workspace is synchronized.
+
+
+## 9. Proposal DOCX revision session audit (2026-11-30)
+
+A review of the user-provided Codex session transcript found that the saved staged working copy was reported as a 32-page proposal containing Bab I–III, five study-focused Bab II subsections, two tables, ten manual bibliography entries, and five Word equation objects. These are session-reported facts, not a fresh inspection of the DOCX package.
+
+The original proposal was not replaced. A later accidental `25` appeared only in the open Word buffer and was reported as unsaved. The transcript records one earlier field-update pass, but no final field refresh and validation after subsequent edits.
+
+**Blocking issues before the working copy can be accepted:**
+- Bab I list numbering duplicated literal prefixes and Word numbering (for example, `1. 1.`); the repair was not completed.
+- The paragraph-editing helper cleared existing runs before inserting plain text, creating a risk of losing inline formatting, hyperlinks, fields, and other run-level objects.
+- Broad global word substitutions were used for terminology and can damage context.
+- Table style fidelity to the official template was not verified.
+- The list of figures was empty; final PDF render and page-by-page inspection were not completed.
+- Equation objects and numbering were reported, but their final field/target correctness was not independently verified.
+- The session states that no source PDFs were opened during this revision stretch; bibliographic and claim-level verification remains an open task.
+
+The detailed issue register and recovery sequence are in `PROPOSAL_DOCX_REVISION_AUDIT_2026-11-30.md`. Treat the staged DOCX as an intermediate working copy only. Do not replace the original or claim final-ready status until the saved artifact has passed structural, evidence, field, and visual checks.
+
+This is a transcript-based documentation update. The actual DOCX, source PDFs, and local Codex staging files were not uploaded to GitHub, and the user's Windows worktree was not modified.
