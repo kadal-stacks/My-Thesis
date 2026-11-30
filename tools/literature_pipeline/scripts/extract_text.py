@@ -28,7 +28,7 @@ def extract_one(path: Path, root: Path, output_dir: Path, overwrite: bool) -> di
         "status": "ok",
         "page_count": 0,
         "pages_extracted": 0,
-        "output_file": str(destination),
+        "output_file": destination.name,
         "error": "",
     }
     
@@ -157,7 +157,12 @@ def main() -> int:
         writer.writerows(records)
     payload = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "input_directory": str(root),
+        "input_directory": root.name,
+        "output_directory": output.name,
+        "path_convention": {
+            "relative_path": "relative to the configured --input directory",
+            "output_file": "relative to the configured --output directory",
+        },
         "document_count": len(records),
         "success_count": sum(r["status"] == "ok" for r in records),
         "skipped_count": sum(r["status"] == "skipped_existing" for r in records),

@@ -72,9 +72,11 @@ except ImportError:
 # Constants & Defaults
 # ---------------------------------------------------------------------------
 
-DEFAULT_INPUT_DIR = r"C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs"
-DEFAULT_REPORT_DIR = r"C:\Users\Kadal\Documents\Skripsi\01_Literature\index"
-DEFAULT_FIGURES_DIR = r"C:\Users\Kadal\Documents\Skripsi\01_Literature\figures"
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+LITERATURE_ROOT = PROJECT_ROOT / "01_Literature"
+DEFAULT_INPUT_DIR = LITERATURE_ROOT / "source_PDFs"
+DEFAULT_REPORT_DIR = LITERATURE_ROOT / "index"
+DEFAULT_FIGURES_DIR = LITERATURE_ROOT / "figures"
 
 SCIMAGO_PAGE_URL = "https://www.scimagojr.com/journalrank.php"
 SCIMAGO_CSV_URL = "https://www.scimagojr.com/journalrank.php?out=xls"
@@ -793,7 +795,7 @@ def screen_single_pdf(
     http_session: Optional[Any] = None,
 ) -> PaperRecord:
     """Extract metadata, cross-check ScimagoJR, and evaluate pass/fail for one PDF."""
-    record = PaperRecord(filename=pdf_path.name, file_path=str(pdf_path.resolve()))
+    record = PaperRecord(filename=pdf_path.name, file_path=pdf_path.name)
     hints = extract_pdf_local_hints(pdf_path)
 
     record.doi = hints["doi"]
@@ -1062,7 +1064,7 @@ def extract_visuals_from_pdf(
                             page_number=page_num,
                             extraction_type="native_image",
                             filename=out_name,
-                            saved_path=str(out_path.resolve()),
+                            saved_path=Path(os.path.relpath(out_path.resolve(), figures_root.resolve())).as_posix(),
                             width_px=w,
                             height_px=h,
                             caption=caption_text,
@@ -1122,7 +1124,7 @@ def extract_visuals_from_pdf(
                                 page_number=page_num,
                                 extraction_type="figure_capture",
                                 filename=out_name,
-                                saved_path=str(out_path.resolve()),
+                                saved_path=Path(os.path.relpath(out_path.resolve(), figures_root.resolve())).as_posix(),
                                 width_px=pix.width,
                                 height_px=pix.height,
                                 caption=best_caption_text,
@@ -1146,7 +1148,7 @@ def extract_visuals_from_pdf(
                             page_number=page_num,
                             extraction_type="page_capture",
                             filename=out_name,
-                            saved_path=str(out_path.resolve()),
+                            saved_path=Path(os.path.relpath(out_path.resolve(), figures_root.resolve())).as_posix(),
                             width_px=pix.width,
                             height_px=pix.height,
                             caption="; ".join(c[1][:80] for c in captions[:2]),
@@ -1641,10 +1643,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             logger.error("Error screening %s: %s", pdf_path.name, exc)
             rec = PaperRecord(
                 filename=pdf_path.name,
-                file_path=str(pdf_path.resolve()),
+                file_path=pdf_path.name,
                 fail_reasons=[f"Processing error: {exc}"],
             )
 
+        rec.file_path = Path(os.path.relpath(pdf_path.resolve(), args.input_dir.resolve())).as_posix()
         status_label = "PASS" if rec.curated_pass else "FAIL"
         logger.info(
             "   -> %s | Year=%s | Q=%s (%s) | Journal='%s'",
@@ -1669,7 +1672,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 )
                 rec.visuals = visuals
                 rec.visuals_count = len(visuals)
-                rec.figures_folder = str(out_folder.resolve()) if visuals else ""
+                rec.figures_folder = Path(os.path.relpath(out_folder.resolve(), args.figures_dir.resolve())).as_posix() if visuals else ""
                 logger.info("   -> Extracted %d visual(s) -> %s", rec.visuals_count, rec.figures_folder or "none")
             except Exception as exc:
                 logger.error("   -> Visual extraction failed for %s: %s", pdf_path.name, exc)
