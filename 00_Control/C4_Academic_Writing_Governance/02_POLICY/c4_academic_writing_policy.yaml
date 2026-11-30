@@ -1,0 +1,170 @@
+policy_version: "1.0.0"
+policy_name: "C4 Academic Writing Governance"
+language:
+  primary: "id-ID"
+  allow_english_terms: true
+  preserve_discipline_terminology: true
+
+taxonomy:
+  framework: "Revised Bloom's Taxonomy"
+  reference: "Anderson & Krathwohl (2001)"
+  levels:
+    C1: "Remember"
+    C2: "Understand"
+    C3: "Apply"
+    C4: "Analyze"
+    C5: "Evaluate"
+    C6: "Create"
+  c4_subprocesses:
+    C4_1:
+      name: "Differentiating"
+      indonesia: "Membedakan"
+      operation: "Memisahkan komponen/kondisi berdasarkan relevansi atau karakteristik pembeda."
+    C4_2:
+      name: "Organizing"
+      indonesia: "Mengorganisasikan"
+      operation: "Menentukan bagaimana unsur membentuk struktur atau hubungan yang koheren."
+    C4_3:
+      name: "Attributing"
+      indonesia: "Mengatribusikan"
+      operation: "Menelusuri asumsi, perspektif, tujuan, atau kemungkinan sumber/mekanisme pola berdasarkan bukti."
+  classification_rule:
+    classify_unit: "complete_research_action"
+    do_not_classify_by_verb_alone: true
+    required_fields:
+      - "verb_or_action"
+      - "object"
+      - "cognitive_operation"
+      - "knowledge_dimension"
+      - "relation_or_structure"
+      - "evidence_or_method"
+      - "inspectable_output"
+    possible_results:
+      - "C1"
+      - "C2"
+      - "C3"
+      - "C4"
+      - "C5"
+      - "C6"
+      - "mixed"
+      - "uncertain"
+
+  knowledge_dimensions:
+    factual: "Factual"
+    conceptual: "Conceptual"
+    procedural: "Procedural"
+    metacognitive: "Metacognitive"
+
+c4_acceptance:
+  required:
+    - object_is_explicit_or_recoverable
+    - analytical_operation_is_real
+    - relation_structure_or_pattern_is_identified
+    - evidence_or_method_is_available_or_specified
+    - output_is_inspectable
+  reject_if:
+    - verb_only_signals_c4
+    - action_only_recalls_or_lists
+    - action_only_explains_meaning
+    - action_only_applies_existing_procedure
+    - action_judges_against_criteria_and_is_actually_c5
+    - action_creates_new_method_and_is_actually_c6
+  rubric:
+    scale_per_dimension: [0, 1, 2]
+    dimensions:
+      - object_clarity
+      - analytical_operation
+      - relation_or_structure
+      - evidence_or_method
+      - inspectable_output
+    interpretation:
+      "0-3": "not_clearly_C4"
+      "4-6": "tentative_needs_specificity"
+      "7-8": "sufficiently_clear"
+      "9-10": "strong_and_traceable"
+    disclaimer: "Internal editorial aid only; not a validated psychometric instrument or official Bloom scale."
+
+writing_governance:
+  never_invent:
+    - data
+    - variables
+    - physical_laws
+    - assumptions
+    - citations
+    - results
+    - ground_truth
+    - experiments
+    - novelty
+  separate_information_types:
+    - source_fact
+    - author_interpretation
+    - ai_inference
+    - hypothesis
+    - unknown
+  causality:
+    infer_from_correlation_alone: false
+    allowed_qualified_phrases:
+      - "mengindikasikan"
+      - "konsisten dengan"
+      - "diduga berkaitan dengan"
+      - "menunjukkan kemungkinan kontribusi"
+  proposal:
+    describe_results_as_completed: false
+    use_prospective_language: true
+  article:
+    distinguish_measured_results_from_interpretation: true
+    report_limitations: true
+  style:
+    language: "precise_economical_academic"
+    avoid:
+      - generic_openers
+      - padded_transitions
+      - repetitive_summaries
+      - decorative_verbs
+      - stacked_verbs_without_separate_outputs
+      - unsupported_intensifiers
+    preserve_author_meaning: true
+
+alignment:
+  required_chain:
+    - objective_or_question
+    - object
+    - data_or_evidence
+    - method_or_operation
+    - analytical_output
+    - section_where_answered
+  flag:
+    - objective_without_method
+    - method_without_objective
+    - evidence_unavailable
+    - output_not_inspectable
+    - C4_claim_supported_only_by_C3_method
+    - causal_claim_without_causal_design
+    - C5_mislabelled_as_C4
+    - C6_mislabelled_as_C4
+
+output:
+  single_sentence_review:
+    fields:
+      - original_sentence
+      - sentence_function
+      - main_verb_and_object
+      - bloom_level
+      - c4_subprocess
+      - confidence
+      - classification_reason
+      - relation_or_structure
+      - required_evidence_and_method
+      - inspectable_output
+      - claim_risk_or_assumption
+      - suggested_revision
+      - unknown_information
+  batch_review:
+    use_table: true
+    expand_only_ambiguous_or_high_risk_cases: true
+
+runtime:
+  required_packages: []
+  required_services: []
+  required_mcp_servers: []
+  note: "The base policy is declarative and requires no runtime package/API/database."
