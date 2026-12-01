@@ -25,6 +25,7 @@ DEFAULT_DB = ROOT / "01_Literature" / "index" / "thesis_copilot.sqlite3"
 DEFAULT_PROFILE = Path(__file__).resolve().parents[1] / "config" / "evidence_profile_aws_soft_sensor_v1.json"
 DEFAULT_OUTPUT_DIR = ROOT / "01_Literature" / "evidence" / "candidates"
 SCHEMA_VERSION = "1.0"
+CHECKPOINT_SCHEMA_VERSION = "2.0"
 VALID_EVIDENCE_TYPES = {
     "direct_quote", "numerical_finding", "methodology", "research_result",
     "limitation", "supporting_statement", "contradictory_finding",
@@ -550,6 +551,61 @@ def process_one_source(
         conn.close()
 
 
+
+def _checkpoint_source_key(record: Dict[str, Any]) -> str:
+    return str(record.get("source_id") or (
+        str(record.get("file_path") or "") + "|" + str(record.get("filename") or "")
+    ))
+
+
+def _file_fingerprint_stat(path: Path) -> Optional[Dict[str, Any]]:
+    try:
+        stat = path.stat()
+    except FileNotFoundError:
+        return None
+    return {
+        "path": str(path.resolve()),
+        "size_bytes": stat.st_size,
+        "mtime_ns": stat.st_mtime_ns,
+    }
+
+
+def _checkpoint_fingerprint(
+    db_path: Path,
+    curator_sources: List[Dict[str, Any]],
+    profile: Dict[str, Any],
+    max_per_source_category: int,
+    max_passage_chars: int,
+    include_review_required: bool,
+) -> str:
+    """Bind resume data to the exact retrieval inputs and relevant DB snapshot."""
+    source_records = [
+        {"source_key": _checkpoint_source_key(record), "record": record}
+        for record in curator_sources
+    ]
+    source_records.sort(key=lambda item: (
+        item["source_key"],
+        json.dumps(item["record"], ensure_ascii=False, sort_keys=True, default=str),
+    ))
+    database_state = {
+        "main": _file_fingerprint_stat(db_path),
+        "wal": _file_fingerprint_stat(Path(str(db_path) + "-wal")),
+    }
+    payload = {
+        "checkpoint_schema_version": CHECKPOINT_SCHEMA_VERSION,
+        "database": database_state,
+        "curator_sources": source_records,
+        "profile": profile,
+        "max_per_source_category": max_per_source_category,
+        "max_passage_chars": max_passage_chars,
+        "include_review_required": include_review_required,
+    }
+    canonical = json.dumps(
+        payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"), default=str,
+    )
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
 def run_extraction(
     db_path: Path,
     curator_sources: List[Dict[str, Any]],
@@ -568,12 +624,23 @@ def run_extraction(
     if max_passage_chars < 300:
         raise ValueError("--max-passage-chars must be >= 300")
 
+    if resume_from_checkpoint and checkpoint_path is None:
+        checkpoint_path = resume_from_checkpoint
+    if checkpoint_path and resume_from_checkpoint and checkpoint_path.resolve() != resume_from_checkpoint.resolve():
+        raise ValueError("--checkpoint destination must be the same file as --resume-from-checkpoint")
+
+    expected_fingerprint = _checkpoint_fingerprint(
+        db_path, curator_sources, profile, max_per_source_category,
+        max_passage_chars, include_review_required,
+    )
     results: List[Dict[str, Any]] = []
     errors: List[Dict[str, str]] = []
     completed_keys: set[str] = set()
     if resume_from_checkpoint:
         if not resume_from_checkpoint.is_file():
             raise FileNotFoundError(f"Checkpoint not found: {resume_from_checkpoint}")
+        metadata_seen = False
+        data_seen = False
         with resume_from_checkpoint.open("r", encoding="utf-8") as handle:
             for line_number, line in enumerate(handle, 1):
                 if not line.strip():
@@ -584,6 +651,26 @@ def run_extraction(
                     raise ValueError(
                         f"Invalid checkpoint JSON on line {line_number}: {exc}"
                     ) from exc
+                if item.get("record_type") == "run_metadata":
+                    if metadata_seen or data_seen:
+                        raise ValueError("Checkpoint run metadata must appear exactly once as the first record")
+                    metadata_seen = True
+                    if (
+                        item.get("checkpoint_schema_version") != CHECKPOINT_SCHEMA_VERSION
+                        or item.get("input_fingerprint") != expected_fingerprint
+                    ):
+                        raise ValueError(
+                            "Checkpoint inputs do not match the current database, Curator sources, "
+                            "evidence profile, or extraction parameters. Start a fresh run without "
+                            "--resume-from-checkpoint; legacy checkpoints cannot be safely resumed."
+                        )
+                    continue
+                data_seen = True
+                if not metadata_seen:
+                    raise ValueError(
+                        "Checkpoint has no compatible run metadata and cannot be safely resumed. "
+                        "Start a fresh run without --resume-from-checkpoint."
+                    )
                 if item.get("record_type") == "source_complete":
                     completed_keys.add(str(item.get("source_key", "")))
                     if item.get("error"):
@@ -593,15 +680,15 @@ def run_extraction(
                         })
                 elif item.get("record_type") == "candidate" and isinstance(item.get("candidate"), dict):
                     results.append(item["candidate"])
-
-    def source_key(record: Dict[str, Any]) -> str:
-        return str(record.get("source_id") or (
-            str(record.get("file_path") or "") + "|" + str(record.get("filename") or "")
-        ))
+        if not metadata_seen:
+            raise ValueError(
+                "Checkpoint is empty or missing run metadata. Start a fresh run without "
+                "--resume-from-checkpoint."
+            )
 
     pending_sources = [
         record for record in curator_sources
-        if source_key(record) not in completed_keys
+        if _checkpoint_source_key(record) not in completed_keys
     ]
     if checkpoint_path:
         checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
@@ -616,6 +703,13 @@ def run_extraction(
     # to SQLite; the main thread alone appends candidate and source-complete
     # checkpoint records as each source finishes.
     checkpoint_handle = checkpoint_path.open("a", encoding="utf-8", newline="\n") if checkpoint_path else None
+    if checkpoint_handle and not resume_from_checkpoint:
+        checkpoint_handle.write(json.dumps({
+            "record_type": "run_metadata",
+            "checkpoint_schema_version": CHECKPOINT_SCHEMA_VERSION,
+            "input_fingerprint": expected_fingerprint,
+        }, sort_keys=True) + "\n")
+        checkpoint_handle.flush()
     try:
         with concurrent.futures.ThreadPoolExecutor(max_workers=workers, thread_name_prefix="evidence") as pool:
             futures = {
@@ -632,7 +726,7 @@ def run_extraction(
             }
             for future in concurrent.futures.as_completed(futures):
                 source_record = futures[future]
-                key = source_key(source_record)
+                key = _checkpoint_source_key(source_record)
                 try:
                     result = future.result()
                     source_candidates = result["candidates"]

@@ -181,6 +181,32 @@ class SourceQualificationTests(unittest.TestCase):
         self.assertEqual("source_quality_review_required_opt_in_needed", result["error"])
         self.assertEqual([], result["candidates"])
 
+    def test_checkpoint_resume_rejects_changed_profile(self):
+        checkpoint = self.root / "changed_profile_checkpoint.jsonl"
+        extractor.run_extraction(
+            self.db, [self.record()], self.profile(), workers=1,
+            checkpoint_path=checkpoint,
+        )
+        changed_profile = self.profile()
+        changed_profile["categories"][0]["phrases"].append("changed retrieval term")
+        with self.assertRaisesRegex(ValueError, "inputs do not match"):
+            extractor.run_extraction(
+                self.db, [self.record()], changed_profile, workers=1,
+                checkpoint_path=checkpoint, resume_from_checkpoint=checkpoint,
+            )
+
+    def test_legacy_checkpoint_without_metadata_is_rejected(self):
+        checkpoint = self.root / "legacy_checkpoint.jsonl"
+        checkpoint.write_text(
+            json.dumps({"record_type": "source_complete", "source_key": self.source_id}) + "\n",
+            encoding="utf-8",
+        )
+        with self.assertRaisesRegex(ValueError, "no compatible run metadata"):
+            extractor.run_extraction(
+                self.db, [self.record()], self.profile(), workers=1,
+                checkpoint_path=checkpoint, resume_from_checkpoint=checkpoint,
+            )
+
     def test_checkpoint_resume_does_not_duplicate_candidates(self):
         checkpoint = self.root / "candidates_checkpoint.jsonl"
         first, first_errors = extractor.run_extraction(
