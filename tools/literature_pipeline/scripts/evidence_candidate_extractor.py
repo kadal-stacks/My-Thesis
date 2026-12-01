@@ -336,6 +336,8 @@ def run_extraction(
     max_per_source_category: int = 4,
     max_passage_chars: int = 1600,
     include_review_required: bool = False,
+    checkpoint_path: Optional[Path] = None,
+    resume_from_checkpoint: Optional[Path] = None,
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, str]]]:
     if workers < 1 or workers > 8:
         raise ValueError("--workers must be between 1 and 8")
@@ -346,9 +348,54 @@ def run_extraction(
 
     results: List[Dict[str, Any]] = []
     errors: List[Dict[str, str]] = []
+    completed_keys: set[str] = set()
+    if resume_from_checkpoint:
+        if not resume_from_checkpoint.is_file():
+            raise FileNotFoundError(f"Checkpoint not found: {resume_from_checkpoint}")
+        with resume_from_checkpoint.open("r", encoding="utf-8") as handle:
+            for line_number, line in enumerate(handle, 1):
+                if not line.strip():
+                    continue
+                try:
+                    item = json.loads(line)
+                except json.JSONDecodeError as exc:
+                    raise ValueError(
+                        f"Invalid checkpoint JSON on line {line_number}: {exc}"
+                    ) from exc
+                if item.get("record_type") == "source_complete":
+                    completed_keys.add(str(item.get("source_key", "")))
+                    if item.get("error"):
+                        errors.append({
+                            "filename": str(item.get("filename", "")),
+                            "error": str(item["error"]),
+                        })
+                elif item.get("record_type") == "candidate" and isinstance(item.get("candidate"), dict):
+                    results.append(item["candidate"])
+
+    def source_key(record: Dict[str, Any]) -> str:
+        return str(record.get("source_id") or (
+            str(record.get("file_path") or "") + "|" + str(record.get("filename") or "")
+        ))
+
+    pending_sources = [
+        record for record in curator_sources
+        if source_key(record) not in completed_keys
+    ]
+    if checkpoint_path:
+        checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
+        if resume_from_checkpoint and checkpoint_path.resolve() != resume_from_checkpoint.resolve():
+            raise ValueError("--checkpoint destination must be the same file as --resume-from-checkpoint")
+        if not resume_from_checkpoint and checkpoint_path.exists():
+            raise FileExistsError(
+                f"Checkpoint already exists: {checkpoint_path}. Use --resume-from-checkpoint to continue it."
+            )
+
     # Each worker creates its own read-only SQLite connection. No worker writes
-    # to SQLite; the main thread alone writes the staging outputs.
-    with concurrent.futures.ThreadPoolExecutor(max_workers=workers, thread_name_prefix="evidence") as pool:
+    # to SQLite; the main thread alone appends candidate and source-complete
+    # checkpoint records as each source finishes.
+    checkpoint_handle = checkpoint_path.open("a", encoding="utf-8", newline="\n") if checkpoint_path else None
+    try:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=workers, thread_name_prefix="evidence") as pool:
         futures = {
             pool.submit(
                 process_one_source,
@@ -359,23 +406,42 @@ def run_extraction(
                 max_passage_chars,
                 include_review_required,
             ): record
-            for record in curator_sources
-        }
-        for future in concurrent.futures.as_completed(futures):
-            try:
-                result = future.result()
-            except Exception as exc:
-                errors.append({
-                    "filename": futures[future].get("filename", ""),
-                    "error": f"{type(exc).__name__}: {exc}",
-                })
-                continue
-            if result["error"]:
-                errors.append({
-                    "filename": result["source"].get("filename", ""),
-                    "error": result["error"],
-                })
-            results.extend(result["candidates"])
+            for record in pending_sources
+            }
+            for future in concurrent.futures.as_completed(futures):
+                source_record = futures[future]
+                key = source_key(source_record)
+                try:
+                    result = future.result()
+                    source_candidates = result["candidates"]
+                    source_error = result["error"]
+                except Exception as exc:
+                    source_candidates = []
+                    source_error = f"{type(exc).__name__}: {exc}"
+                if source_error:
+                    errors.append({
+                        "filename": source_record.get("filename", ""),
+                        "error": source_error,
+                    })
+                results.extend(source_candidates)
+
+                if checkpoint_handle:
+                    for candidate in source_candidates:
+                        checkpoint_handle.write(json.dumps({
+                            "record_type": "candidate",
+                            "candidate": candidate,
+                        }, ensure_ascii=False, sort_keys=True) + "\\n")
+                    checkpoint_handle.write(json.dumps({
+                        "record_type": "source_complete",
+                        "source_key": key,
+                        "filename": source_record.get("filename", ""),
+                        "candidate_count": len(source_candidates),
+                        "error": source_error,
+                    }, ensure_ascii=False, sort_keys=True) + "\\n")
+                    checkpoint_handle.flush()
+    finally:
+        if checkpoint_handle:
+            checkpoint_handle.close()
 
     # Stable output order and deterministic candidate de-duplication.
     unique = {row["candidate_id"]: row for row in results}
@@ -396,6 +462,7 @@ def write_outputs(
     prefix: str,
     workers: int,
     profile: Dict[str, Any],
+    checkpoint_path: Optional[Path] = None,
 ) -> Dict[str, Path]:
     output_dir.mkdir(parents=True, exist_ok=True)
     jsonl_path = output_dir / f"{prefix}.jsonl"
@@ -437,7 +504,11 @@ def write_outputs(
         "staging_only": True,
         "sqlite_modified": False,
         "verification_status": "unverified",
-        "outputs": {"jsonl": str(jsonl_path), "csv": str(csv_path)},
+        "outputs": {
+            "jsonl": str(jsonl_path),
+            "csv": str(csv_path),
+            "checkpoint": str(checkpoint_path) if checkpoint_path else "",
+        },
     }
     for row in candidates:
         category = row["evidence_profile_category"]
@@ -462,6 +533,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-per-source-category", type=int, default=4)
     parser.add_argument("--max-passage-chars", type=int, default=1600)
     parser.add_argument("--max-sources", type=int, default=None, help="Optional small-batch smoke test")
+    parser.add_argument("--resume-from-checkpoint", type=Path, default=None, help="Resume from a prior JSONL checkpoint")
     parser.add_argument("--include-non-journal", action="store_true", help="Also include curator-PASS non-journal sources")
     parser.add_argument("--include-review-required", action="store_true", help="Explicitly include review_required page text")
     return parser
@@ -481,6 +553,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 raise ValueError("--max-sources must be >= 1")
             sources = sources[:args.max_sources]
         prefix = args.prefix or f"evidence_candidates_{dt.datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        checkpoint = args.resume_from_checkpoint or (args.output_dir / f"{prefix}_checkpoint.jsonl")
         candidates, errors = run_extraction(
             args.db,
             sources,
@@ -489,8 +562,13 @@ def main(argv: Optional[List[str]] = None) -> int:
             max_per_source_category=args.max_per_source_category,
             max_passage_chars=args.max_passage_chars,
             include_review_required=args.include_review_required,
+            checkpoint_path=checkpoint,
+            resume_from_checkpoint=args.resume_from_checkpoint,
         )
-        outputs = write_outputs(candidates, errors, args.output_dir, prefix, args.workers, profile)
+        outputs = write_outputs(
+            candidates, errors, args.output_dir, prefix, args.workers, profile,
+            checkpoint_path=checkpoint,
+        )
         print(json.dumps({
             "curator_eligible_sources": len(sources),
             "candidate_count": len(candidates),
@@ -498,6 +576,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             "workers": args.workers,
             "errors": len(errors),
             "outputs": {key: str(value) for key, value in outputs.items()},
+            "checkpoint_resumed": bool(args.resume_from_checkpoint),
             "staging_only": True,
             "sqlite_modified": False,
             "pdfs_reextracted": False,
