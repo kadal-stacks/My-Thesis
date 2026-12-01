@@ -152,6 +152,7 @@ class ExtractedVisual:
 class PaperRecord:
     filename: str
     file_path: str
+    source_sha256: str = ""
     title: str = ""
     authors: str = ""
     year: Optional[int] = None
@@ -228,6 +229,14 @@ def normalize_text(text: str) -> str:
 
 def normalize_issn(issn: str) -> str:
     return re.sub(r"[^0-9X]", "", (issn or "").upper())
+
+
+def sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(chunk_size), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def clean_doi(raw_doi: str) -> str:
@@ -480,6 +489,7 @@ def query_scopus_serial_api(
     api_key: str,
     session: Optional[Any] = None,
     diagnostics: Optional[Dict[str, Any]] = None,
+    publisher: str = "",
 ) -> Optional[Dict[str, Any]]:
     """
     Query the Elsevier Serial Title API for Scopus source identity and CiteScore
@@ -498,7 +508,7 @@ def query_scopus_serial_api(
     resolved = resolve_scopus_serial(
         issns=issns,
         journal_title=journal_title,
-        publisher="",
+        publisher=publisher,
         api_key=api_key,
         inst_token=os.environ.get("SCOPUS_INST_TOKEN", ""),
         session=session,
@@ -967,7 +977,7 @@ class ScimagoDatabase:
             scopus_diagnostics: Dict[str, Any] = {}
             scopus_hit = query_scopus_serial_api(
                 issns, journal_title, scopus_api_key,
-                session=http_session, diagnostics=scopus_diagnostics,
+                session=http_session, diagnostics=scopus_diagnostics, publisher=publisher,
             )
             result["scopus_api_status"] = scopus_diagnostics.get("api_status", "unknown")
             result["scopus_api_http_status"] = scopus_diagnostics.get("http_status") or ""
@@ -985,6 +995,9 @@ class ScimagoDatabase:
                     "scopus_subject_ranks": scopus_hit.get("subject_ranks", []),
                 })
 
+
+        elif not scopus_api_key:
+            result["scopus_api_status"] = "credentials_missing"
 
         # 5. Web Search (DuckDuckGo) + Live ScimagoJR Web Lookup Fallback
         if enable_live_fallback and (issns or journal_title or paper_title):
@@ -1440,6 +1453,7 @@ def screen_single_pdf(
     http_session: Optional[Any] = None,
 ) -> PaperRecord:
     record = PaperRecord(filename=pdf_path.name, file_path=pdf_path.name)
+    record.source_sha256 = sha256_file(pdf_path)
     hints = extract_pdf_local_hints(pdf_path, deep_scan=deep_mode)
 
     record.doi = hints["doi"]
@@ -2008,6 +2022,7 @@ def export_excel_report(
         "Scimago_URL",
         "Visuals_Extracted",
         "Figures_Folder",
+        "Source_SHA256",
         "Scopus_API_Status",
         "Scopus_API_HTTP_Status",
         "Scopus_API_Diagnostic",
@@ -2052,6 +2067,7 @@ def export_excel_report(
             rec.scimago_url,
             rec.visuals_count,
             rec.figures_folder,
+            rec.source_sha256,
             rec.scopus_api_status,
             rec.scopus_api_http_status,
             rec.scopus_api_diagnostic,
@@ -2089,7 +2105,7 @@ def export_excel_report(
     ws_res.freeze_panes = "C2"
     ws_res.auto_filter.ref = f"A1:{get_column_letter(len(headers))}{max(len(records) + 1, 2)}"
 
-    col_widths = [32, 10, 22, 32, 42, 26, 8, 11, 28, 22, 18, 24, 15, 13, 11, 10, 18, 28, 22, 26, 32, 16, 36, 18, 18, 44, 18, 28, 22, 14, 14, 18, 20, 44]
+    col_widths = [32, 10, 22, 32, 42, 26, 8, 11, 28, 22, 18, 24, 15, 13, 11, 10, 18, 28, 22, 26, 32, 16, 36, 64, 18, 18, 44, 18, 28, 22, 14, 14, 18, 20, 44]
     for idx, width in enumerate(col_widths, start=1):
         ws_res.column_dimensions[get_column_letter(idx)].width = width
 
@@ -2175,6 +2191,7 @@ def export_xml_report(
         scalar_fields = {
             "Filename": rec.filename,
             "FilePath": rec.file_path,
+            "SourceSHA256": rec.source_sha256,
             "VenueCategory": rec.venue_category,
             "Title": rec.title,
             "Authors": rec.authors,
