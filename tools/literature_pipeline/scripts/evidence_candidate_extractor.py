@@ -351,6 +351,15 @@ def load_profile(profile_path: Path) -> Dict[str, Any]:
         if evidence_type not in VALID_EVIDENCE_TYPES:
             raise ValueError(f"Unsupported evidence_type in profile: {evidence_type}")
         category["evidence_type"] = evidence_type
+        try:
+            minimum_matches = int(category.get("min_match_count", 1))
+        except (TypeError, ValueError) as exc:
+            raise ValueError("min_match_count must be a positive integer") from exc
+        if minimum_matches < 1:
+            raise ValueError("min_match_count must be a positive integer")
+        required = category.get("required_any_phrases", [])
+        if not isinstance(required, list) or any(not isinstance(value, str) or not value.strip() for value in required):
+            raise ValueError("required_any_phrases must be a list of non-empty strings")
     return profile
 
 
@@ -421,10 +430,29 @@ def score_passage(passage: str, category: Dict[str, Any]) -> Dict[str, Any]:
         if needle and needle not in seen_normalized and f" {needle} " in normalized:
             matches.append(original)
             seen_normalized.add(needle)
-    unique = matches
+
+    required_phrases = [
+        norm_text(value) for value in category.get("required_any_phrases", [])
+        if norm_text(value)
+    ]
+    anchor_matches = [
+        phrase for phrase in required_phrases if f" {phrase} " in normalized
+    ]
+    minimum_matches = int(category.get("min_match_count", 1))
+    eligible = (
+        len(matches) >= minimum_matches
+        and (not required_phrases or bool(anchor_matches))
+    )
+    score = round(
+        sum(float(category.get("phrase_weights", {}).get(term, 1.0)) for term in matches),
+        3,
+    )
     return {
-        "matched_terms": unique,
-        "match_score": round(sum(float(category.get("phrase_weights", {}).get(term, 1.0)) for term in unique), 3),
+        "matched_terms": matches if eligible else [],
+        "detected_terms": matches,
+        "required_anchor_matches": anchor_matches,
+        "match_score": score if eligible else 0.0,
+        "eligible": eligible,
     }
 
 

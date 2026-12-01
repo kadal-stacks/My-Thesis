@@ -334,5 +334,63 @@ class SourceQualificationTests(unittest.TestCase):
         self.assertEqual(1, summary["sources_processed_without_candidates"])
 
 
+
+class ResearchProfilePrecisionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        profile_path = Path(__file__).resolve().parents[1] / "config" / "evidence_profile_aws_soft_sensor_v1.json"
+        cls.profile = extractor.load_profile(profile_path)
+        cls.categories = {item["category_id"]: item for item in cls.profile["categories"]}
+
+    def test_bearing_fault_diagnosis_is_not_sensor_fault_evidence(self):
+        passage = (
+            "The proposed method performs fault detection and fault diagnosis in rolling-element bearings. "
+            "Vibration signals are used to identify defects in the bearing components."
+        )
+        score = extractor.score_passage(passage, self.categories["sensor_fault_diagnosis"])
+        self.assertFalse(score["eligible"])
+        self.assertEqual([], score["matched_terms"])
+
+    def test_generic_component_temperature_is_not_meteorological_estimation(self):
+        passage = (
+            "Temperature estimation for bridge crack-width time series is performed using a constrained "
+            "temporal convolutional network and temperature-coupled monitoring data."
+        )
+        score = extractor.score_passage(
+            passage, self.categories["meteorological_temperature_estimation"]
+        )
+        self.assertFalse(score["eligible"])
+        self.assertEqual([], score["matched_terms"])
+
+    def test_meteorological_temperature_requires_domain_and_method_matches(self):
+        generic = "The study discusses air temperature in the monitoring environment."
+        generic_score = extractor.score_passage(
+            generic, self.categories["meteorological_temperature_estimation"]
+        )
+        self.assertFalse(generic_score["eligible"])
+
+        relevant = (
+            "Air temperature reconstruction was evaluated using observations from automatic weather stations "
+            "and a sparse weather station network."
+        )
+        relevant_score = extractor.score_passage(
+            relevant, self.categories["meteorological_temperature_estimation"]
+        )
+        self.assertTrue(relevant_score["eligible"])
+        self.assertIn("air temperature reconstruction", relevant_score["matched_terms"])
+        self.assertIn("automatic weather station", relevant_score["matched_terms"])
+
+    def test_numerical_result_requires_result_specific_wording(self):
+        generic = "The model was evaluated with RMSE as one of the reported metrics."
+        generic_score = extractor.score_passage(generic, self.categories["numerical_results"])
+        self.assertFalse(generic_score["eligible"])
+
+        result = "The model achieved an RMSE of 0.84 °C and the MAE was 0.52 °C."
+        result_score = extractor.score_passage(result, self.categories["numerical_results"])
+        self.assertTrue(result_score["eligible"])
+        self.assertIn("achieved an rmse", result_score["matched_terms"])
+        self.assertIn("mae was", result_score["matched_terms"])
+
+
 if __name__ == "__main__":
     unittest.main()

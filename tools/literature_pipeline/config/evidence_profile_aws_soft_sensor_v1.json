@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "profile_name": "AWS air-temperature soft sensor — evidence discovery v1",
-  "description": "Lexical candidate-discovery profile for the current AWS air-temperature estimation and sensor-monitoring research direction. Terms are retrieval hints, not claims that a paper addresses the same application.",
+  "profile_name": "AWS air-temperature soft sensor — evidence discovery v1.1",
+  "description": "Targeted lexical candidate-discovery profile. Sensor-fault and meteorological-temperature categories now require domain anchors and multiple distinct phrase matches to reduce cross-domain false positives. Terms remain retrieval hints, not verified findings.",
   "categories": [
     {
       "category_id": "soft_sensor_architecture",
@@ -11,15 +11,17 @@
         "soft sensor",
         "soft sensors",
         "soft sensing",
+        "soft sensor model",
+        "soft sensor architecture",
         "virtual sensor",
         "virtual sensors",
+        "virtual sensing",
         "inferential sensor",
         "inferential sensors",
+        "inferential model",
         "sensor fusion",
         "latent variable model",
-        "input variable selection",
-        "model development",
-        "model deployment"
+        "input variable selection"
       ]
     },
     {
@@ -29,16 +31,41 @@
       "phrases": [
         "sensor fault",
         "sensor faults",
-        "fault detection",
-        "fault diagnosis",
-        "fault isolation",
-        "fault accommodation",
+        "sensor fault detection",
+        "sensor fault diagnosis",
+        "sensor fault isolation",
+        "sensor fault accommodation",
+        "fault detection in sensors",
+        "fault diagnosis in sensors",
+        "fault isolation in sensors",
+        "fault accommodation in sensors",
         "sensor drift",
         "sensor bias",
         "sensor validation",
-        "anomaly detection",
-        "residual analysis",
-        "fault detection isolation"
+        "faulty sensor",
+        "sensor failure",
+        "sensor malfunction",
+        "sensor anomaly detection",
+        "sensor residual",
+        "sensor health monitoring",
+        "temperature sensor failure",
+        "humidity sensor failure"
+      ],
+      "min_match_count": 2,
+      "required_any_phrases": [
+        "sensor fault",
+        "fault detection in sensors",
+        "fault diagnosis in sensors",
+        "fault isolation in sensors",
+        "fault accommodation in sensors",
+        "sensor drift",
+        "sensor bias",
+        "sensor validation",
+        "faulty sensor",
+        "sensor failure",
+        "sensor malfunction",
+        "sensor anomaly detection",
+        "sensor health monitoring"
       ]
     },
     {
@@ -48,16 +75,39 @@
       "phrases": [
         "air temperature",
         "air temperature estimation",
-        "temperature reconstruction",
-        "temperature estimation",
-        "missing temperature",
+        "air temperature reconstruction",
+        "air temperature prediction",
+        "missing air temperature",
+        "near-surface air temperature",
+        "ambient air temperature",
+        "2 m air temperature",
+        "2 meter air temperature",
+        "temperature at 2 m",
+        "air temperature observations",
         "weather station",
         "weather stations",
+        "weather station temperature",
         "meteorological station",
         "meteorological stations",
         "automatic weather station",
         "automatic weather stations",
-        "sparse weather station"
+        "sparse weather station",
+        "station air temperature"
+      ],
+      "min_match_count": 2,
+      "required_any_phrases": [
+        "air temperature estimation",
+        "air temperature reconstruction",
+        "missing air temperature",
+        "near-surface air temperature",
+        "ambient air temperature",
+        "2 m air temperature",
+        "2 meter air temperature",
+        "weather station",
+        "meteorological station",
+        "automatic weather station",
+        "sparse weather station",
+        "station air temperature"
       ]
     },
     {
@@ -129,16 +179,27 @@
       "evidence_type": "numerical_finding",
       "phrases": [
         "achieved an rmse",
-        "root mean square error",
-        "mean absolute error",
-        "prediction accuracy",
+        "achieved a rmse",
+        "achieved an mae",
+        "achieved a mae",
+        "rmse of",
+        "rmse was",
+        "mae of",
+        "mae was",
+        "mape of",
+        "mape was",
+        "root mean square error of",
+        "root mean square error was",
+        "mean absolute error of",
+        "mean absolute error was",
+        "mean absolute percentage error of",
         "coefficient of determination",
         "r squared",
         "r2 score",
-        "correlation coefficient",
-        "reduced the error",
-        "improved the accuracy",
-        "performance was evaluated"
+        "correlation coefficient of",
+        "reduced the error by",
+        "improved the accuracy to",
+        "prediction accuracy of"
       ]
     },
     {
