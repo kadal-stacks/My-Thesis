@@ -231,11 +231,14 @@ def split_page_passages(page_text: str, max_chars: int = 1600) -> List[str]:
 def score_passage(passage: str, category: Dict[str, Any]) -> Dict[str, Any]:
     normalized = " " + norm_text(passage) + " "
     matches = []
+    seen_normalized: set[str] = set()
     for phrase in category.get("phrases", []):
-        needle = norm_text(str(phrase))
-        if needle and f" {needle} " in normalized:
-            matches.append(str(phrase))
-    unique = list(dict.fromkeys(matches))
+        original = str(phrase)
+        needle = norm_text(original)
+        if needle and needle not in seen_normalized and f" {needle} " in normalized:
+            matches.append(original)
+            seen_normalized.add(needle)
+    unique = matches
     return {
         "matched_terms": unique,
         "match_score": round(sum(float(category.get("phrase_weights", {}).get(term, 1.0)) for term in unique), 3),
@@ -463,6 +466,7 @@ def write_outputs(
     workers: int,
     profile: Dict[str, Any],
     checkpoint_path: Optional[Path] = None,
+    eligible_source_count: Optional[int] = None,
 ) -> Dict[str, Path]:
     output_dir.mkdir(parents=True, exist_ok=True)
     jsonl_path = output_dir / f"{prefix}.jsonl"
@@ -495,6 +499,7 @@ def write_outputs(
         "profile_name": profile.get("profile_name", ""),
         "worker_type": "ThreadPoolExecutor",
         "workers": workers,
+        "eligible_source_count": eligible_source_count,
         "sources_with_candidates": len({row["filename"] for row in candidates}),
         "candidate_count": len(candidates),
         "candidate_counts_by_category": {},
@@ -568,6 +573,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         outputs = write_outputs(
             candidates, errors, args.output_dir, prefix, args.workers, profile,
             checkpoint_path=checkpoint,
+            eligible_source_count=len(sources),
         )
         print(json.dumps({
             "curator_eligible_sources": len(sources),
