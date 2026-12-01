@@ -91,8 +91,12 @@ class SerialTitleParserTests(unittest.TestCase):
         self.assertEqual("UNRANKED", parsed["citescore_quartile"])
 
     def test_title_search_does_not_accept_first_unrelated_candidate(self):
-        unrelated = sample_entry(title="Journal of Cell Biology", issn="1111-1111")
-        target = sample_entry(title="Journal of Environmental Systems", issn="1234-5678")
+        unrelated = scopus.parse_serial_title_entry(
+            sample_entry(title="Journal of Cell Biology", issn="1111-1111")
+        )
+        target = scopus.parse_serial_title_entry(
+            sample_entry(title="Journal of Environmental Systems", issn="1234-5678")
+        )
         result = scopus.choose_serial_candidate(
             [unrelated, target], ["1234-5678"], "Journal of Environmental Systems",
             "Example Academic Press",
