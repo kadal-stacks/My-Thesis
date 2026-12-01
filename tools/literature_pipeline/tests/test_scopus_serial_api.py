@@ -101,7 +101,7 @@ class SerialTitleParserTests(unittest.TestCase):
         self.assertEqual("ISSN_EXACT", result["match_method"])
 
     def test_near_tied_candidates_are_not_silently_selected(self):
-        one = sample_entry(title="Journal of Environmental System", issn="1234-5678")
+        one = sample_entry(title="Journal of Environmental Systems", issn="1234-5678")
         two = sample_entry(title="Journal of Environmental Systems", issn="9999-9999")
         result = scopus.choose_serial_candidate(
             [one, two], [], "Journal of Environmental Systems", "Example Academic Press",
