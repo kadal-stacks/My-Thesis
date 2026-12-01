@@ -54,6 +54,10 @@
       "min_match_count": 2,
       "required_any_phrases": [
         "sensor fault",
+        "sensor fault detection",
+        "sensor fault diagnosis",
+        "sensor fault isolation",
+        "sensor fault accommodation",
         "fault detection in sensors",
         "fault diagnosis in sensors",
         "fault isolation in sensors",

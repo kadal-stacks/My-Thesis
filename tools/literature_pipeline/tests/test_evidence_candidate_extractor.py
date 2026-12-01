@@ -351,6 +351,16 @@ class ResearchProfilePrecisionTests(unittest.TestCase):
         self.assertFalse(score["eligible"])
         self.assertEqual([], score["matched_terms"])
 
+    def test_sensor_fault_with_explicit_sensor_anchor_is_eligible(self):
+        passage = (
+            "The sensor fault detection method uses residual analysis to identify sensor drift "
+            "and isolate a faulty temperature sensor during operation."
+        )
+        score = extractor.score_passage(passage, self.categories["sensor_fault_diagnosis"])
+        self.assertTrue(score["eligible"])
+        self.assertIn("sensor fault detection", score["matched_terms"])
+        self.assertIn("sensor drift", score["matched_terms"])
+
     def test_generic_component_temperature_is_not_meteorological_estimation(self):
         passage = (
             "Temperature estimation for bridge crack-width time series is performed using a constrained "
