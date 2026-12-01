@@ -396,17 +396,17 @@ def run_extraction(
     checkpoint_handle = checkpoint_path.open("a", encoding="utf-8", newline="\n") if checkpoint_path else None
     try:
         with concurrent.futures.ThreadPoolExecutor(max_workers=workers, thread_name_prefix="evidence") as pool:
-        futures = {
-            pool.submit(
-                process_one_source,
-                db_path,
-                record,
-                profile,
-                max_per_source_category,
-                max_passage_chars,
-                include_review_required,
-            ): record
-            for record in pending_sources
+            futures = {
+                pool.submit(
+                    process_one_source,
+                    db_path,
+                    record,
+                    profile,
+                    max_per_source_category,
+                    max_passage_chars,
+                    include_review_required,
+                ): record
+                for record in pending_sources
             }
             for future in concurrent.futures.as_completed(futures):
                 source_record = futures[future]
@@ -430,7 +430,7 @@ def run_extraction(
                         checkpoint_handle.write(json.dumps({
                             "record_type": "candidate",
                             "candidate": candidate,
-                        }, ensure_ascii=False, sort_keys=True) + "\\n")
+                        }, ensure_ascii=False, sort_keys=True) + "\n")
                     checkpoint_handle.write(json.dumps({
                         "record_type": "source_complete",
                         "source_key": key,
