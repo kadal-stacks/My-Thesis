@@ -437,7 +437,7 @@ def run_extraction(
                         "filename": source_record.get("filename", ""),
                         "candidate_count": len(source_candidates),
                         "error": source_error,
-                    }, ensure_ascii=False, sort_keys=True) + "\\n")
+                    }, ensure_ascii=False, sort_keys=True) + "\n")
                     checkpoint_handle.flush()
     finally:
         if checkpoint_handle:
