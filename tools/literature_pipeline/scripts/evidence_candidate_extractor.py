@@ -195,7 +195,7 @@ def split_page_passages(page_text: str, max_chars: int = 1600) -> List[str]:
             if len(pending) >= 180:
                 blocks.append(pending)
                 pending = ""
-        elif len(cleaned) < 100:
+        elif len(cleaned) < 60:
             pending = cleaned
         else:
             blocks.append(cleaned)
@@ -274,7 +274,6 @@ def process_one_source(
             metadata = {}
 
         candidates: List[Dict[str, Any]] = []
-        counts: Dict[str, int] = {}
         for page in pages:
             page_number = int(page["page_number"])
             for passage in split_page_passages(str(page["text"] or ""), max_chars=max_passage_chars):
@@ -282,8 +281,6 @@ def process_one_source(
                     category_id = category["category_id"]
                     score = score_passage(passage, category)
                     if not score["matched_terms"]:
-                        continue
-                    if counts.get(category_id, 0) >= max_per_source_category:
                         continue
                     candidate_id = _candidate_id(source["source_id"], page_number, category_id, passage)
                     candidates.append({
@@ -315,9 +312,18 @@ def process_one_source(
                         "researcher_interpretation": None,
                         "verification_status": "unverified",
                     })
-                    counts[category_id] = counts.get(category_id, 0) + 1
 
-        return {"source": curator_record, "identity_match_method": identity_method, "candidates": candidates, "error": ""}
+        # Keep the strongest matches per source/topic rather than the first
+        # occurrences in PDF reading order.
+        by_category: Dict[str, List[Dict[str, Any]]] = {}
+        for candidate in candidates:
+            by_category.setdefault(candidate["evidence_profile_category"], []).append(candidate)
+        bounded: List[Dict[str, Any]] = []
+        for category_id, rows in by_category.items():
+            rows.sort(key=lambda row: (-row["match_score"], row["page_number"], row["candidate_id"]))
+            bounded.extend(rows[:max_per_source_category])
+
+        return {"source": curator_record, "identity_match_method": identity_method, "candidates": bounded, "error": ""}
     finally:
         conn.close()
 
@@ -343,7 +349,7 @@ def run_extraction(
     # Each worker creates its own read-only SQLite connection. No worker writes
     # to SQLite; the main thread alone writes the staging outputs.
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers, thread_name_prefix="evidence") as pool:
-        futures = [
+        futures = {
             pool.submit(
                 process_one_source,
                 db_path,
@@ -352,14 +358,17 @@ def run_extraction(
                 max_per_source_category,
                 max_passage_chars,
                 include_review_required,
-            )
+            ): record
             for record in curator_sources
-        ]
+        }
         for future in concurrent.futures.as_completed(futures):
             try:
                 result = future.result()
             except Exception as exc:
-                errors.append({"filename": "<worker>", "error": f"{type(exc).__name__}: {exc}"})
+                errors.append({
+                    "filename": futures[future].get("filename", ""),
+                    "error": f"{type(exc).__name__}: {exc}",
+                })
                 continue
             if result["error"]:
                 errors.append({
@@ -419,7 +428,7 @@ def write_outputs(
         "profile_name": profile.get("profile_name", ""),
         "worker_type": "ThreadPoolExecutor",
         "workers": workers,
-        "source_count_in_report": len({row["filename"] for row in candidates}),
+        "sources_with_candidates": len({row["filename"] for row in candidates}),
         "candidate_count": len(candidates),
         "candidate_counts_by_category": {},
         "candidate_counts_by_source": {},
