@@ -132,9 +132,14 @@ class SourceQualificationTests(unittest.TestCase):
         record = self.record()
         record["source_sha256"] = "b" * 64
         record["source_id"] = "sha256:" + "b" * 64
-        source, reason = extractor.resolve_source(
-            sqlite3.connect(self.db), record, include_review_required=False
-        )
+        conn = sqlite3.connect(self.db)
+        conn.row_factory = sqlite3.Row
+        try:
+            source, reason = extractor.resolve_source(
+                conn, record, include_review_required=False
+            )
+        finally:
+            conn.close()
         self.assertIsNone(source)
         self.assertEqual("source_hash_not_in_database", reason)
 
