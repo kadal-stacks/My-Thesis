@@ -17,7 +17,17 @@ The parser handles the nested `citeScoreYearInfoList -> citeScoreYearInfo -> cit
 
 Scopus title search does not accept the first returned result. Candidate selection uses exact ISSN first, then exact title with publisher agreement, and only then a high-confidence fuzzy-title/publisher match. Close candidate ties remain unresolved.
 
-## 2. Credentials
+## 2. Runtime dependencies
+
+Install the Curator-specific dependencies in the Python environment that will execute the Curator and resolver scripts:
+
+```powershell
+python -m pip install -r "02_Code/Journal Curator/requirements.txt"
+```
+
+The requirements include PyMuPDF, openpyxl and requests. The Scopus API client and live Scimago lookup require `requests`; if it is absent, the client reports `requests_unavailable` rather than silently pretending the API was queried.
+
+## 3. Credentials
 
 Use environment variables. Do not hard-code keys or institution tokens in the script.
 
@@ -41,7 +51,7 @@ Official references:
 - [Serial Title API](https://dev.elsevier.com/documentation/SerialTitleAPI.wadl)
 - [API key entitlement, quota and throttle guidance](https://dev.elsevier.com/api_key_settings.html)
 
-## 3. Normal full Curator run
+## 4. Normal full Curator run
 
 Run the intended v1.3 script after reviewing the configuration and ensuring the Scimago CSV/cache is appropriate:
 
@@ -58,7 +68,7 @@ The existing cascade remains conservative:
 
 The local Scimago CSV is still the first Scimago source. Scopus metadata can help identify the serial but its CiteScore quartile does not satisfy the Scimago quartile requirement.
 
-## 4. Resolve existing YearPass + UNRANKED report rows only
+## 5. Resolve existing YearPass + UNRANKED report rows only
 
 Use the report-only resolver when a Curator report already exists and you want to investigate journals without running the full PDF screening pipeline again.
 
@@ -85,6 +95,6 @@ Output is written under `01_Literature/index/scimago_resolution/`:
 
 A `candidate_found_review_required` result is not an automatic approval. Open the supplied Scimago profile, verify that it is the correct journal and inspect the year/category context before entering a human-confirmed manual override. An unresolved result remains UNRANKED.
 
-## 5. Legacy retry warning
+## 6. Legacy retry warning
 
 The old `--retry-unranked` option remains for compatibility, but it is not a report-only Scimago resolver. It calls `screen_single_pdf()` again for every eligible non-PASS record, which can reopen PDFs, rerun metadata calls and repeat visual extraction when a record becomes PASS. Use `resolve_unranked.py` when the task is only to resolve the existing report's YearPass + UNRANKED journal records.
