@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 
-SCRIPT = Path(__file__).resolve().parents[2] / "02_Code" / "Journal Curator" / "resolve_unranked.py"
+SCRIPT = Path(__file__).resolve().parents[3] / "02_Code" / "Journal Curator" / "resolve_unranked.py"
 spec = importlib.util.spec_from_file_location("resolve_unranked", SCRIPT)
 resolver = importlib.util.module_from_spec(spec)
 assert spec.loader is not None
