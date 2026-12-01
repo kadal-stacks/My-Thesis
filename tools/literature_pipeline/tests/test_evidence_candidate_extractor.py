@@ -156,6 +156,22 @@ class SourceQualificationTests(unittest.TestCase):
         self.assertEqual("source_quality_review_required_opt_in_needed", result["error"])
         self.assertEqual([], result["candidates"])
 
+    def test_checkpoint_resume_does_not_duplicate_candidates(self):
+        checkpoint = self.root / "candidates_checkpoint.jsonl"
+        first, first_errors = extractor.run_extraction(
+            self.db, [self.record()], self.profile(), workers=2,
+            checkpoint_path=checkpoint,
+        )
+        resumed, resumed_errors = extractor.run_extraction(
+            self.db, [self.record()], self.profile(), workers=2,
+            checkpoint_path=checkpoint, resume_from_checkpoint=checkpoint,
+        )
+        self.assertEqual([], first_errors)
+        self.assertEqual([], resumed_errors)
+        self.assertEqual([x["candidate_id"] for x in first],
+                         [x["candidate_id"] for x in resumed])
+        self.assertEqual(1, len(resumed))
+
     def test_curator_xml_selection_requires_pass_and_yearpass(self):
         xml = """<JournalCurationReport><Papers>
           <Paper status="PASS">
