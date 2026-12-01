@@ -321,10 +321,17 @@ def resolve_scopus_serial(
 
     last_status = "no_match"
     errors: List[str] = []
+    last_request_at: Optional[float] = None
+    minimum_request_interval = 1.0 / 6.0  # Published default Serial Title throttle: 6 requests/second.
     for url, params in endpoints:
         response_payload = None
         for attempt in range(max(0, retries) + 1):
             try:
+                if last_request_at is not None:
+                    elapsed = time.monotonic() - last_request_at
+                    if elapsed < minimum_request_interval:
+                        sleeper(minimum_request_interval - elapsed)
+                last_request_at = time.monotonic()
                 response = http.get(url, params=params, headers=headers, timeout=timeout)
                 result["request_count"] += 1
                 result["http_status"] = response.status_code
