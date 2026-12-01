@@ -32,6 +32,7 @@ import difflib
 import hashlib
 import html
 import io
+import json
 import logging
 import os
 import re
@@ -51,6 +52,11 @@ try:
     import requests
 except ImportError:
     requests = None  # type: ignore
+
+try:
+    from scopus_serial_api import resolve_scopus_serial
+except ImportError:
+    resolve_scopus_serial = None  # type: ignore
 
 try:
     import pymupdf as fitz  # PyMuPDF >= 1.24
@@ -172,6 +178,20 @@ class PaperRecord:
     scimago_url: str = ""
     publisher_in_scimago: bool = False
     publisher_quartile_summary: str = ""
+
+    # Scopus API diagnostics and CiteScore metrics (never treated as SJR quartile)
+    scopus_api_status: str = "not_attempted"
+    scopus_api_http_status: str = ""
+    scopus_api_diagnostic: str = ""
+    scopus_source_id: str = ""
+    scopus_journal: str = ""
+    scopus_publisher: str = ""
+    scopus_issns: List[str] = field(default_factory=list)
+    scopus_citescore: str = ""
+    scopus_citescore_year: str = ""
+    scopus_citescore_percentile: str = ""
+    scopus_citescore_quartile: str = "UNRANKED"
+    scopus_subject_ranks_json: str = "[]"
 
     # Screening decision
     year_pass: bool = False
@@ -459,78 +479,52 @@ def query_scopus_serial_api(
     journal_title: str,
     api_key: str,
     session: Optional[Any] = None,
+    diagnostics: Optional[Dict[str, Any]] = None,
 ) -> Optional[Dict[str, Any]]:
     """
-    Query Elsevier Scopus Serial Title API (api.elsevier.com/content/serial/title)
-    to verify Scopus indexing, CiteScore percentile -> Quartile, and SJR.
-    Requires a free Elsevier Developer API key (--scopus-api-key or SCOPUS_API_KEY).
+    Query the Elsevier Serial Title API for Scopus source identity and CiteScore
+    metrics. CiteScore percentile/quartile is supplemental metadata; it is NOT
+    an SJR/Scimago quartile and must never satisfy the Scimago screening gate.
     """
-    if not api_key or requests is None:
+    if resolve_scopus_serial is None:
+        if diagnostics is not None:
+            diagnostics.update({
+                "api_status": "client_unavailable",
+                "diagnostic": "scopus_serial_api.py could not be imported",
+                "http_status": "",
+            })
         return None
 
-    http = session or requests
-    headers = {
-        "X-ELS-APIKey": api_key,
-        "Accept": "application/json",
+    resolved = resolve_scopus_serial(
+        issns=issns,
+        journal_title=journal_title,
+        publisher="",
+        api_key=api_key,
+        inst_token=os.environ.get("SCOPUS_INST_TOKEN", ""),
+        session=session,
+    )
+    if diagnostics is not None:
+        diagnostics.update(resolved)
+
+    source = resolved.get("source")
+    if not isinstance(source, dict):
+        return None
+
+    return {
+        "sourceid": source.get("source_id", ""),
+        "journal": source.get("title", ""),
+        "publisher": source.get("publisher", ""),
+        "issns": source.get("issns", []),
+        "citescore": source.get("citescore", ""),
+        "citescore_year": source.get("citescore_year"),
+        "percentile": source.get("citescore_percentile"),
+        "citescore_quartile": source.get("citescore_quartile", "UNRANKED"),
+        "subject_ranks": source.get("citescore_subject_ranks", []),
+        "sjr": source.get("sjr_score", ""),
+        "sjr_year": source.get("sjr_year"),
+        "url": source.get("scopus_url", ""),
+        "api_status": resolved.get("api_status", ""),
     }
-
-    endpoints: List[Tuple[str, Dict[str, str]]] = []
-    for raw_issn in issns:
-        norm_i = normalize_issn(raw_issn)
-        if len(norm_i) == 8:
-            endpoints.append((f"{SCOPUS_SERIAL_URL}/issn/{norm_i}", {"view": "CITESCORE"}))
-    if journal_title:
-        endpoints.append((SCOPUS_SERIAL_URL, {"title": journal_title, "view": "CITESCORE"}))
-
-    for url, params in endpoints:
-        try:
-            resp = http.get(url, params=params, headers=headers, timeout=15)
-            if resp.status_code != 200:
-                continue
-            entries = (resp.json().get("serial-metadata-response") or {}).get("entry") or []
-            if not entries:
-                continue
-            entry = entries[0]
-            scopus_title = clean_html_text(str(entry.get("dc:title") or ""))
-            scopus_pub = clean_html_text(str(entry.get("dc:publisher") or ""))
-            source_id = str(entry.get("source-id") or "")
-
-            # Extract SJR if present
-            sjr_val = ""
-            sjr_list = (entry.get("SJRList") or {}).get("SJR") or []
-            if sjr_list and isinstance(sjr_list, list):
-                sjr_val = str(sjr_list[-1].get("$") or "")
-
-            # Extract highest CiteScore percentile -> Quartile
-            best_percentile = -1.0
-            cs_info = (entry.get("citeScoreYearInfoList") or {}).get("citeScoreYearInfo") or []
-            for yr_info in reversed(cs_info):
-                sub_list = (yr_info.get("citeScoreSubjectRank") or [])
-                for sub in sub_list:
-                    try:
-                        pct = float(sub.get("percentile") or -1)
-                        if pct > best_percentile:
-                            best_percentile = pct
-                    except (TypeError, ValueError):
-                        continue
-                if best_percentile >= 0:
-                    break
-
-            quartile = percentile_to_quartile(best_percentile) if best_percentile >= 0 else "UNRANKED"
-            scopus_url = f"https://www.scopus.com/sourceid/{source_id}" if source_id else ""
-            return {
-                "sourceid": source_id,
-                "journal": scopus_title or journal_title,
-                "publisher": scopus_pub,
-                "quartile": quartile,
-                "sjr": sjr_val,
-                "percentile": best_percentile if best_percentile >= 0 else None,
-                "url": scopus_url,
-            }
-        except Exception as exc:
-            logger.debug("Scopus Serial API failed (%s): %s", url, exc)
-
-    return None
 
 
 def query_web_search_scimago(
@@ -893,6 +887,18 @@ class ScimagoDatabase:
             "url": "",
             "publisher_in_scimago": pub_found,
             "publisher_quartile_summary": pub_summary,
+            "scopus_api_status": "not_attempted",
+            "scopus_api_http_status": "",
+            "scopus_api_diagnostic": "",
+            "scopus_source_id": "",
+            "scopus_journal": "",
+            "scopus_publisher": "",
+            "scopus_issns": [],
+            "scopus_citescore": "",
+            "scopus_citescore_year": "",
+            "scopus_citescore_percentile": "",
+            "scopus_citescore_quartile": "UNRANKED",
+            "scopus_subject_ranks": [],
         }
 
         def _populate(entry: Dict[str, str], method: str, score: float) -> Dict[str, Any]:
@@ -955,24 +961,30 @@ class ScimagoDatabase:
             if best_entry and best_score >= fuzzy_threshold:
                 return _populate(best_entry, "JOURNAL_FUZZY", best_score)
 
-        # 4. Scopus Serial Title API (if API key provided)
+        # 4. Scopus Serial Title API is an independent source check only.
+        # Its CiteScore percentile/quartile must not be copied into ScimagoQuartile.
         if scopus_api_key and (issns or journal_title):
-            scopus_hit = query_scopus_serial_api(issns, journal_title, scopus_api_key, session=http_session)
-            if scopus_hit and scopus_hit.get("quartile") in QUARTILE_RANK:
-                result.update(
-                    {
-                        "matched": True,
-                        "method": "SCOPUS_SERIAL_API",
-                        "score": 0.98,
-                        "sourceid": scopus_hit["sourceid"],
-                        "journal": scopus_hit["journal"],
-                        "publisher": scopus_hit["publisher"] or publisher,
-                        "quartile": scopus_hit["quartile"],
-                        "sjr": scopus_hit["sjr"],
-                        "url": scopus_hit["url"],
-                    }
-                )
-                return result
+            scopus_diagnostics: Dict[str, Any] = {}
+            scopus_hit = query_scopus_serial_api(
+                issns, journal_title, scopus_api_key,
+                session=http_session, diagnostics=scopus_diagnostics,
+            )
+            result["scopus_api_status"] = scopus_diagnostics.get("api_status", "unknown")
+            result["scopus_api_http_status"] = scopus_diagnostics.get("http_status") or ""
+            result["scopus_api_diagnostic"] = scopus_diagnostics.get("diagnostic", "")
+            if scopus_hit:
+                result.update({
+                    "scopus_source_id": scopus_hit.get("sourceid", ""),
+                    "scopus_journal": scopus_hit.get("journal", ""),
+                    "scopus_publisher": scopus_hit.get("publisher", ""),
+                    "scopus_issns": scopus_hit.get("issns", []),
+                    "scopus_citescore": scopus_hit.get("citescore", ""),
+                    "scopus_citescore_year": scopus_hit.get("citescore_year") or "",
+                    "scopus_citescore_percentile": scopus_hit.get("percentile"),
+                    "scopus_citescore_quartile": scopus_hit.get("citescore_quartile", "UNRANKED"),
+                    "scopus_subject_ranks": scopus_hit.get("subject_ranks", []),
+                })
+
 
         # 5. Web Search (DuckDuckGo) + Live ScimagoJR Web Lookup Fallback
         if enable_live_fallback and (issns or journal_title or paper_title):
@@ -1595,6 +1607,21 @@ def screen_single_pdf(
     record.scimago_url = sjr["url"]
     record.publisher_in_scimago = sjr["publisher_in_scimago"]
     record.publisher_quartile_summary = sjr["publisher_quartile_summary"]
+    record.scopus_api_status = sjr.get("scopus_api_status", "not_attempted")
+    record.scopus_api_http_status = str(sjr.get("scopus_api_http_status") or "")
+    record.scopus_api_diagnostic = str(sjr.get("scopus_api_diagnostic") or "")
+    record.scopus_source_id = str(sjr.get("scopus_source_id") or "")
+    record.scopus_journal = str(sjr.get("scopus_journal") or "")
+    record.scopus_publisher = str(sjr.get("scopus_publisher") or "")
+    record.scopus_issns = list(sjr.get("scopus_issns") or [])
+    record.scopus_citescore = str(sjr.get("scopus_citescore") or "")
+    record.scopus_citescore_year = str(sjr.get("scopus_citescore_year") or "")
+    percentile_value = sjr.get("scopus_citescore_percentile")
+    record.scopus_citescore_percentile = "" if percentile_value is None else str(percentile_value)
+    record.scopus_citescore_quartile = str(sjr.get("scopus_citescore_quartile") or "UNRANKED")
+    record.scopus_subject_ranks_json = json.dumps(
+        sjr.get("scopus_subject_ranks") or [], ensure_ascii=False, sort_keys=True,
+    )
 
     if quartile_meets_threshold(record.scimago_quartile, min_quartile):
         record.quartile_pass = True
@@ -1981,6 +2008,17 @@ def export_excel_report(
         "Scimago_URL",
         "Visuals_Extracted",
         "Figures_Folder",
+        "Scopus_API_Status",
+        "Scopus_API_HTTP_Status",
+        "Scopus_API_Diagnostic",
+        "Scopus_Source_ID",
+        "Scopus_Journal",
+        "Scopus_Publisher",
+        "Scopus_CiteScore",
+        "Scopus_CiteScore_Year",
+        "Scopus_CiteScore_Percentile",
+        "Scopus_CiteScore_Quartile",
+        "Scopus_Subject_Ranks_JSON",
     ]
     ws_res.append(headers)
     for col_idx in range(1, len(headers) + 1):
@@ -2014,6 +2052,17 @@ def export_excel_report(
             rec.scimago_url,
             rec.visuals_count,
             rec.figures_folder,
+            rec.scopus_api_status,
+            rec.scopus_api_http_status,
+            rec.scopus_api_diagnostic,
+            rec.scopus_source_id,
+            rec.scopus_journal,
+            rec.scopus_publisher,
+            rec.scopus_citescore,
+            rec.scopus_citescore_year,
+            rec.scopus_citescore_percentile,
+            rec.scopus_citescore_quartile,
+            rec.scopus_subject_ranks_json,
         ]
         ws_res.append(row_values)
 
@@ -2040,7 +2089,7 @@ def export_excel_report(
     ws_res.freeze_panes = "C2"
     ws_res.auto_filter.ref = f"A1:{get_column_letter(len(headers))}{max(len(records) + 1, 2)}"
 
-    col_widths = [32, 10, 22, 32, 42, 26, 8, 11, 28, 22, 18, 24, 15, 13, 11, 10, 18, 28, 22, 26, 32, 16, 36]
+    col_widths = [32, 10, 22, 32, 42, 26, 8, 11, 28, 22, 18, 24, 15, 13, 11, 10, 18, 28, 22, 26, 32, 16, 36, 18, 18, 44, 18, 28, 22, 14, 14, 18, 20, 44]
     for idx, width in enumerate(col_widths, start=1):
         ws_res.column_dimensions[get_column_letter(idx)].width = width
 
@@ -2148,6 +2197,18 @@ def export_xml_report(
             "ScimagoURL": rec.scimago_url,
             "PublisherInScimago": str(rec.publisher_in_scimago).lower(),
             "PublisherQuartileSummary": rec.publisher_quartile_summary,
+            "ScopusAPIStatus": rec.scopus_api_status,
+            "ScopusAPIHTTPStatus": rec.scopus_api_http_status,
+            "ScopusAPIDiagnostic": rec.scopus_api_diagnostic,
+            "ScopusSourceID": rec.scopus_source_id,
+            "ScopusJournal": rec.scopus_journal,
+            "ScopusPublisher": rec.scopus_publisher,
+            "ScopusISSNs": ", ".join(rec.scopus_issns),
+            "ScopusCiteScore": rec.scopus_citescore,
+            "ScopusCiteScoreYear": rec.scopus_citescore_year,
+            "ScopusCiteScorePercentile": rec.scopus_citescore_percentile,
+            "ScopusCiteScoreQuartile": rec.scopus_citescore_quartile,
+            "ScopusSubjectRanksJSON": rec.scopus_subject_ranks_json,
             "FailReasons": "; ".join(rec.fail_reasons),
             "VisualsCount": str(rec.visuals_count),
             "FiguresFolder": rec.figures_folder,
