@@ -31,6 +31,7 @@ import datetime as dt
 import difflib
 import hashlib
 import html
+from html.parser import HTMLParser
 import io
 import json
 import logging
@@ -54,9 +55,15 @@ except ImportError:
     requests = None  # type: ignore
 
 try:
-    from scopus_serial_api import resolve_scopus_serial
+    from scopus_serial_api import (
+        format_issn as scopus_format_issn,
+        is_valid_issn as scopus_is_valid_issn,
+        resolve_scopus_serial,
+    )
 except ImportError:
     resolve_scopus_serial = None  # type: ignore
+    scopus_is_valid_issn = None  # type: ignore
+    scopus_format_issn = None  # type: ignore
 
 try:
     import pymupdf as fitz  # PyMuPDF >= 1.24
@@ -98,7 +105,15 @@ VALID_OVERRIDE_VALUES = {"Q1", "Q2", "Q3", "Q4", "NON_JOURNAL"}
 
 DOI_PATTERN = re.compile(r"\b(10\.\d{4,9}/[-._;()/:A-Za-z0-9]+)\b")
 YEAR_PATTERN = re.compile(r"(?<!\d)(19[89]\d|20[0-3]\d)(?!\d)")
-ISSN_PATTERN = re.compile(r"\b(\d{4}-\d{3}[\dXx])\b")
+ISSN_PATTERN = re.compile(r"(?<![0-9A-Za-z])(\d{4}[-\s]?\d{3}[\dXx])(?![0-9A-Za-z])")
+ORCID_PATTERN = re.compile(
+    r"(?<![0-9A-Za-z])(\d{4}-\d{4}-\d{4}-\d{3}[\dXx])(?![0-9A-Za-z-])",
+    re.IGNORECASE,
+)
+ISSN_LABEL_PATTERN = re.compile(
+    r"(?<![A-Za-z])(?:electronic[-\s]+issn|print[-\s]+issn|e[-\s]?issn|p[-\s]?issn|issn(?:-l)?)\b\s*(?:[:=]\s*)?",
+    re.IGNORECASE,
+)
 CAPTION_PATTERN = re.compile(
     r"^\s*(?:Fig(?:ure)?|FIG(?:URE)?|Gambar|Chart|Graph|Scheme|Diagram)\.?\s*"
     r"(\d+[A-Za-z]?(?:\.\d+)?)\s*[:.\-–—]?\s*(.*)",
@@ -155,14 +170,25 @@ class PaperRecord:
     source_sha256: str = ""
     title: str = ""
     authors: str = ""
+    author_orcids: List[str] = field(default_factory=list)
+    orcid_diagnostics: List[str] = field(default_factory=list)
     year: Optional[int] = None
     year_source: str = ""
     doi: str = ""
     journal_title: str = ""
     publisher: str = ""
     issns: List[str] = field(default_factory=list)
+    pdf_issn_candidates: List[str] = field(default_factory=list)
+    issn_candidate_sources: List[Dict[str, str]] = field(default_factory=list)
+    issn_diagnostics: List[str] = field(default_factory=list)
     metadata_source: str = ""
     venue_category: str = ""
+    publication_type_raw: str = ""
+    publication_type_source: str = ""
+    container_title: str = ""
+    conference_name: str = ""
+    venue_title: str = ""
+    venue_evidence: str = ""
     first_page_snippet: str = ""
 
     # ScimagoJR / Scopus cross-check fields
@@ -184,6 +210,11 @@ class PaperRecord:
     scopus_api_status: str = "not_attempted"
     scopus_api_http_status: str = ""
     scopus_api_diagnostic: str = ""
+    scopus_api_rate_limit_limit: str = ""
+    scopus_api_rate_limit_remaining: str = ""
+    scopus_api_rate_limit_reset: str = ""
+    scopus_api_request_diagnostics_json: str = "[]"
+    scimago_identity_diagnostics_json: str = "[]"
     scopus_source_id: str = ""
     scopus_journal: str = ""
     scopus_publisher: str = ""
@@ -231,6 +262,196 @@ def normalize_text(text: str) -> str:
 
 def normalize_issn(issn: str) -> str:
     return re.sub(r"[^0-9X]", "", (issn or "").upper())
+
+
+def is_valid_issn(issn: str) -> bool:
+    """Validate ISSN shape and modulo-11 check digit."""
+    if scopus_is_valid_issn is not None:
+        return scopus_is_valid_issn(issn)
+    if not re.fullmatch(r"\d{4}[-\s]?\d{3}[\dXx]", (issn or "").strip()):
+        return False
+    normalized = normalize_issn(issn)
+    if not re.fullmatch(r"\d{7}[\dX]", normalized):
+        return False
+    total = sum(int(digit) * (8 - index) for index, digit in enumerate(normalized[:7]))
+    check = (-total) % 11
+    return normalized[-1] == ("X" if check == 10 else str(check))
+
+
+def format_issn(issn: str) -> str:
+    normalized = normalize_issn(issn)
+    if not is_valid_issn(issn):
+        return ""
+    if scopus_format_issn is not None:
+        return scopus_format_issn(issn)
+    return f"{normalized[:4]}-{normalized[4:]}"
+
+
+def validate_issn_candidates(
+    candidates: Sequence[str], provenance: str = "metadata",
+) -> Tuple[List[str], List[str]]:
+    """Return normalized unique ISSNs and source-aware rejection diagnostics."""
+    valid: List[str] = []
+    rejected: List[str] = []
+    seen: Set[str] = set()
+    for raw in candidates:
+        value = str(raw or "").strip()
+        canonical = format_issn(value)
+        if not canonical:
+            if value:
+                rejected.append(f"{provenance}: rejected {value!r} (invalid ISSN format or checksum)")
+            continue
+        normalized = normalize_issn(canonical)
+        if normalized not in seen:
+            valid.append(canonical)
+            seen.add(normalized)
+    return valid, rejected
+
+
+def normalize_orcid(value: str) -> str:
+    raw = str(value or "").strip()
+    raw = re.sub(r"^https?://orcid\.org/", "", raw, flags=re.IGNORECASE)
+    if not re.fullmatch(r"\d{4}-\d{4}-\d{4}-\d{3}[\dXx]", raw):
+        return ""
+    return raw[:-1] + raw[-1].upper()
+
+
+def is_valid_orcid(value: str) -> bool:
+    """Validate canonical ORCID syntax and the ISO 7064 MOD 11-2 check digit."""
+    canonical = normalize_orcid(value)
+    if not canonical:
+        return False
+    digits = canonical.replace("-", "")
+    total = 0
+    for char in digits[:15]:
+        total = (total + int(char)) * 2
+    check = (12 - (total % 11)) % 11
+    expected = "X" if check == 10 else str(check)
+    return digits[-1] == expected
+
+
+def extract_orcid_candidates(text: str) -> List[str]:
+    return [match.group(1) for match in ORCID_PATTERN.finditer(text or "")]
+
+
+def validate_orcid_candidates(
+    candidates: Sequence[str], provenance: str = "metadata",
+) -> Tuple[List[str], List[str]]:
+    valid: List[str] = []
+    diagnostics: List[str] = []
+    seen: Set[str] = set()
+    for candidate in candidates:
+        raw = str(candidate or "").strip()
+        canonical = normalize_orcid(raw)
+        if not canonical or not is_valid_orcid(canonical):
+            if raw:
+                diagnostics.append(f"{provenance}: rejected ORCID candidate {raw!r} (invalid format or checksum)")
+            continue
+        compact = canonical.replace("-", "")
+        if compact not in seen:
+            valid.append(canonical)
+            seen.add(compact)
+    return valid, diagnostics
+
+
+def add_author_orcids(record: PaperRecord, candidates: Sequence[str], provenance: str) -> None:
+    valid, diagnostics = validate_orcid_candidates(candidates, provenance)
+    seen = {value.replace("-", "").upper() for value in record.author_orcids}
+    for value in valid:
+        compact = value.replace("-", "").upper()
+        if compact not in seen:
+            record.author_orcids.append(value)
+            seen.add(compact)
+    for message in diagnostics:
+        if message not in record.orcid_diagnostics:
+            record.orcid_diagnostics.append(message)
+
+
+def add_issn_candidates(record: PaperRecord, candidates: Sequence[str], provenance: str) -> None:
+    expanded: List[str] = []
+    for candidate in candidates:
+        raw = str(candidate or "").strip()
+        if not raw:
+            continue
+        if not any(item.get("candidate") == raw and item.get("provenance") == provenance
+                   for item in record.issn_candidate_sources):
+            record.issn_candidate_sources.append({"candidate": raw, "provenance": provenance})
+        if provenance.lower().startswith("pdf") and raw not in record.pdf_issn_candidates:
+            record.pdf_issn_candidates.append(raw)
+        masked = ORCID_PATTERN.sub(" ", raw)
+        if masked != raw and not masked.strip():
+            message = f"{provenance}: excluded ORCID identifier from ISSN candidates ({raw})"
+            if message not in record.issn_diagnostics:
+                record.issn_diagnostics.append(message)
+            continue
+        matches = ISSN_PATTERN.findall(masked)
+        expanded.extend(matches or [masked.strip()])
+    valid, rejected = validate_issn_candidates(expanded, provenance)
+    seen = {normalize_issn(value) for value in record.issns}
+    for value in valid:
+        normalized = normalize_issn(value)
+        if normalized not in seen:
+            record.issns.append(value)
+            seen.add(normalized)
+    for message in rejected:
+        if message not in record.issn_diagnostics:
+            record.issn_diagnostics.append(message)
+
+
+def extract_labeled_issn_details(text: str) -> Tuple[List[str], List[str], List[str]]:
+    """Return raw labeled ISSN candidates, checksum-valid ISSNs, and diagnostics."""
+    source = text or ""
+    diagnostics: List[str] = []
+    for match in ORCID_PATTERN.finditer(source):
+        diagnostics.append(f"pdf_text: excluded author ORCID from ISSN scan ({match.group(1)})")
+    masked_text = ORCID_PATTERN.sub(lambda match: " " * len(match.group(0)), source)
+    labels = list(ISSN_LABEL_PATTERN.finditer(masked_text))
+    raw_values: List[str] = []
+    if not labels:
+        for match in ISSN_PATTERN.finditer(masked_text):
+            diagnostics.append(
+                f"pdf_text: ignored unlabeled ISSN-shaped candidate {match.group(1)!r}"
+            )
+        return [], [], diagnostics
+    for index, label in enumerate(labels):
+        end = min(len(masked_text), label.end() + 120)
+        if index + 1 < len(labels):
+            end = min(end, labels[index + 1].start())
+        region = masked_text[label.end():end]
+        candidates = list(ISSN_PATTERN.finditer(region))
+        if not candidates:
+            context = re.sub(r"\s+", " ", region[:50]).strip()
+            diagnostics.append(
+                f"pdf_text: ISSN label without parseable value ({context or 'empty value'})"
+            )
+            continue
+
+        first = candidates[0]
+        absolute_start = label.end() + first.start()
+        line_end = masked_text.find("\n", absolute_start)
+        if line_end < 0 or line_end > end:
+            line_end = end
+        line_start = masked_text.rfind("\n", label.end(), absolute_start) + 1
+        line = masked_text[line_start:line_end]
+        for match in ISSN_PATTERN.finditer(line):
+            raw_values.append(match.group(1))
+
+    valid, rejected = validate_issn_candidates(raw_values, "pdf_text")
+    diagnostics.extend(rejected)
+    unique_candidates: List[str] = []
+    seen_candidates: Set[str] = set()
+    for candidate in raw_values:
+        normalized = normalize_issn(candidate)
+        if normalized not in seen_candidates:
+            unique_candidates.append(candidate)
+            seen_candidates.add(normalized)
+    return unique_candidates, valid, diagnostics
+
+
+def extract_labeled_issns(text: str) -> Tuple[List[str], List[str]]:
+    """Backward-compatible wrapper for labeled, checksum-valid PDF ISSNs."""
+    _, valid, diagnostics = extract_labeled_issn_details(text)
+    return valid, diagnostics
 
 
 def sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
@@ -282,21 +503,60 @@ def percentile_to_quartile(percentile: float) -> str:
     return "Q4"
 
 
-def classify_venue(filename: str, journal_title: str, source_type: str = "") -> str:
-    fn_low = filename.lower()
-    jt_low = (journal_title or "").lower()
-    st_low = (source_type or "").lower()
+def classify_venue(
+    filename: str = "",
+    journal_title: str = "",
+    source_type: str = "",
+    *,
+    publication_type: str = "",
+    container_title: str = "",
+    conference_name: str = "",
+    venue_title: str = "",
+    first_page_text: str = "",
+) -> str:
+    """Classify publication type from bibliographic and explicit imprint evidence.
 
-    if any(k in fn_low for k in ("skripsi", "thesis", "dissertation", "tugas akhir", "laporan")):
+    Filename, publication year, and ISSN-shaped strings are deliberately not
+    sufficient evidence for a publication type.
+    """
+    raw_type = normalize_text(f"{source_type} {publication_type}")
+    container = normalize_text(container_title)
+    venue = normalize_text(venue_title)
+    journal = normalize_text(journal_title)
+    metadata_names = " ".join(value for value in (container, venue, journal) if value)
+
+    if re.search(r"\b(?:thesis|dissertation|technical report|research report)\b", raw_type):
         return "THESIS_OR_REPORT"
-    if st_low == "conference" or any(
-        k in jt_low for k in ("conference", "proceedings", "symposium", "workshop", "congress")
-    ):
-        return "CONFERENCE_PROCEEDINGS"
-    if st_low == "repository" or any(k in jt_low for k in ("arxiv", "preprint", "ssrn", "biorxiv")):
+    if re.search(r"\b(?:preprint|posted content|repository|arxiv|ssrn|biorxiv)\b", raw_type):
         return "PREPRINT_OR_REPOSITORY"
+    if re.search(r"\b(?:proceedings(?: article| paper| series)?|conference paper|conference proceedings|conference|workshop paper|symposium paper|congress paper)\b", raw_type):
+        return "CONFERENCE_PROCEEDINGS"
+    if conference_name or re.search(r"\b(?:conference|proceedings|symposium|workshop|congress)\b", metadata_names):
+        return "CONFERENCE_PROCEEDINGS"
+    if re.search(r"\b(?:journal article|journal|periodical)\b", raw_type):
+        return "JOURNAL"
+
+    first_page = first_page_text or ""
+    local_conference_cue = bool(re.search(
+        r"\b(?:proceedings of|conference paper|conference proceedings|workshop paper|symposium paper)\b",
+        first_page, re.IGNORECASE,
+    ))
+    proceedings_imprint = bool(
+        re.search(r"\b(?:Hrsg\.?|edited by|eds?\.?)\b", first_page, re.IGNORECASE)
+        and re.search(r"\b(?:Lecture Notes in Informatics|\bLNI\b)", first_page, re.IGNORECASE)
+        and re.search(r"\b[A-Z]{2,10}\s+20\d{2}\b", first_page)
+    )
+    if local_conference_cue or proceedings_imprint:
+        return "CONFERENCE_PROCEEDINGS"
+
     if journal_title:
         return "JOURNAL"
+    if re.search(r"\b(?:journal|jurnal)\b", metadata_names):
+        return "JOURNAL"
+    if re.search(r"\b(?:thesis|dissertation|technical report|research report)\b", metadata_names):
+        return "THESIS_OR_REPORT"
+    if re.search(r"\b(?:preprint|arxiv|ssrn|biorxiv)\b", metadata_names):
+        return "PREPRINT_OR_REPOSITORY"
     return "UNKNOWN"
 
 
@@ -426,63 +686,196 @@ def save_manual_overrides(csv_path: Path, overrides: Dict[str, str]) -> None:
 # ---------------------------------------------------------------------------
 
 
-def parse_scimago_search_html(html_text: str, target_title: str = "") -> Optional[Tuple[str, str]]:
-    link_pattern = re.compile(
-        r'href=["\']journalsearch\.php\?q=(\d+)&(?:amp;)?tip=sid[^"\']*["\'][^>]*>(.*?)</a>',
-        re.IGNORECASE | re.DOTALL,
-    )
-    matches = link_pattern.findall(html_text)
-    if not matches:
+class _ScimagoLinkParser(HTMLParser):
+    """Collect individual Scimago source links and their visible anchor titles."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.links: List[Tuple[str, str]] = []
+        self._href = ""
+        self._parts: List[str] = []
+
+    def handle_starttag(self, tag: str, attrs: List[Tuple[str, Optional[str]]]) -> None:
+        if tag.lower() == "a":
+            self._href = dict(attrs).get("href") or ""
+            self._parts = []
+
+    def handle_data(self, data: str) -> None:
+        if self._href:
+            self._parts.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag.lower() == "a" and self._href:
+            self.links.append((self._href, " ".join(self._parts)))
+            self._href = ""
+            self._parts = []
+
+
+def _scimago_link_identity(href: str) -> Optional[Tuple[str, str]]:
+    raw = html.unescape(href.strip())
+    parsed = urllib.parse.urlparse(raw)
+    query = urllib.parse.parse_qs(parsed.query)
+    # Search providers sometimes wrap the destination in a redirect parameter.
+    for redirect_key in ("uddg", "url"):
+        if redirect_key in query:
+            nested = _scimago_link_identity(query[redirect_key][0])
+            if nested:
+                return nested
+    host = (parsed.hostname or "").lower()
+    if host and host not in {"scimagojr.com", "www.scimagojr.com"}:
         return None
+    if not parsed.path.lower().endswith("/journalsearch.php") and parsed.path.lower() != "/journalsearch.php":
+        return None
+    source_ids = query.get("q", [])
+    if not source_ids or not re.fullmatch(r"\d+", source_ids[0]):
+        return None
+    if query.get("tip", [""])[0].lower() != "sid":
+        return None
+    return source_ids[0], raw
 
-    norm_target = normalize_text(target_title)
-    best_sid = ""
-    best_title = ""
-    best_score = -1.0
 
-    for sid, raw_inner in matches[:8]:
-        clean_title = clean_html_text(re.sub(r"<[^>]+>", " ", raw_inner))
-        if not clean_title:
+def parse_scimago_search_entries(html_text: str) -> List[Dict[str, str]]:
+    """Parse result links individually; never infer identity from page-wide text."""
+    parser = _ScimagoLinkParser()
+    parser.feed(html_text or "")
+    entries: List[Dict[str, str]] = []
+    seen: Set[str] = set()
+    for href, raw_title in parser.links:
+        identity = _scimago_link_identity(href)
+        title = clean_html_text(raw_title)
+        if not identity or not title or identity[0] in seen:
             continue
-        if not norm_target:
-            return sid, clean_title
-        score = difflib.SequenceMatcher(None, norm_target, normalize_text(clean_title)).ratio()
-        if score > best_score:
-            best_score = score
-            best_sid = sid
-            best_title = clean_title
+        seen.add(identity[0])
+        entries.append({"sourceid": identity[0], "title": title, "url": identity[1]})
+    return entries
 
-    if best_sid and (not norm_target or best_score >= 0.72):
-        return best_sid, best_title
-    return None
+
+def _journal_title_score(requested_title: str, candidate_title: str) -> float:
+    requested = normalize_text(requested_title)
+    candidate = normalize_text(candidate_title)
+    if not requested or not candidate:
+        return 0.0
+    if requested == candidate:
+        return 1.0
+    if min(len(requested.split()), len(candidate.split())) < 2:
+        return 0.0
+    return difflib.SequenceMatcher(None, requested, candidate).ratio()
+
+
+def parse_scimago_search_html(html_text: str, target_title: str = "") -> Optional[Tuple[str, str]]:
+    """Return a result only when its own anchor title closely matches the journal."""
+    if not target_title:
+        return None
+    entries = parse_scimago_search_entries(html_text)
+    ranked = [
+        (_journal_title_score(target_title, item["title"]), item)
+        for item in entries
+    ]
+    ranked = [item for item in ranked if item[0] >= 0.94]
+    if not ranked:
+        return None
+    ranked.sort(key=lambda item: (-item[0], item[1]["sourceid"]))
+    best_score, best = ranked[0]
+    if len(ranked) > 1 and ranked[0][0] - ranked[1][0] < 0.01:
+        return None
+    return best["sourceid"], best["title"]
+
+
+class _ScimagoProfileParser(HTMLParser):
+    """Extract identity fields from headings, metadata, and labeled profile rows."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.title = ""
+        self.publisher = ""
+        self.issns: List[str] = []
+        self.quartiles: List[str] = []
+        self._mode = ""
+        self._buffer: List[str] = []
+        self._publisher_next_paragraph = False
+        self._row_active = False
+        self._row_cells: List[str] = []
+        self._cell: Optional[List[str]] = None
+
+    def handle_starttag(self, tag: str, attrs: List[Tuple[str, Optional[str]]]) -> None:
+        tag = tag.lower()
+        attr_map = {key.lower(): value or "" for key, value in attrs}
+        if tag == "meta":
+            field_name = (attr_map.get("name") or attr_map.get("property") or "").lower()
+            content = attr_map.get("content", "")
+            if field_name in {"citation_title", "og:title"} and content and not self.title:
+                self.title = clean_html_text(content)
+            if "issn" in field_name and content:
+                self.issns.extend(match.group(1) for match in ISSN_PATTERN.finditer(content))
+        elif tag == "tr":
+            self._row_active = True
+            self._row_cells = []
+            self._cell = None
+        elif tag in {"td", "th"} and self._row_active:
+            self._cell = []
+        elif tag in {"h1", "h2", "p"}:
+            self._mode = tag
+            self._buffer = []
+
+    def handle_data(self, data: str) -> None:
+        if self._mode:
+            self._buffer.append(data)
+        if self._cell is not None:
+            self._cell.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        tag = tag.lower()
+        if tag in {"td", "th"} and self._cell is not None:
+            self._row_cells.append(clean_html_text(" ".join(self._cell)))
+            self._cell = None
+        elif tag == "tr" and self._row_active:
+            self._finish_row()
+            self._row_active = False
+        elif tag in {"h1", "h2", "p"} and self._mode == tag:
+            value = clean_html_text(" ".join(self._buffer))
+            if tag == "h1" and value and not self.title:
+                self.title = value
+            elif tag == "h2" and normalize_text(value) == "publisher":
+                self._publisher_next_paragraph = True
+            elif tag == "p" and self._publisher_next_paragraph and value:
+                self.publisher = value
+                self._publisher_next_paragraph = False
+            self._mode = ""
+            self._buffer = []
+
+    def _finish_row(self) -> None:
+        cells = [cell for cell in self._row_cells if cell]
+        if not cells:
+            return
+        joined = " ".join(cells)
+        if re.search(r"\bpublisher\b", normalize_text(cells[0])) and len(cells) > 1 and not self.publisher:
+            self.publisher = cells[1]
+        if re.search(r"\b(?:e\s*issn|p\s*issn|issn)\b", normalize_text(cells[0])):
+            for value in cells[1:]:
+                self.issns.extend(match.group(1) for match in ISSN_PATTERN.finditer(value))
+        for value in cells:
+            if re.fullmatch(r"Q[1-4]", value.upper()):
+                self.quartiles.append(value.upper())
+
+
+def parse_scimago_profile_details(html_text: str) -> Dict[str, Any]:
+    parser = _ScimagoProfileParser()
+    parser.feed(html_text or "")
+    valid_issns, _ = validate_issn_candidates(parser.issns, "scimago_profile")
+    recent_qs = [q for q in parser.quartiles[-6:] if q in QUARTILE_RANK]
+    quartile = min(recent_qs, key=lambda q: QUARTILE_RANK[q]) if recent_qs else "UNRANKED"
+    return {
+        "journal": parser.title,
+        "publisher": parser.publisher,
+        "issns": valid_issns,
+        "quartile": quartile,
+    }
 
 
 def parse_scimago_profile_quartile(html_text: str) -> Tuple[str, str]:
-    pub_match = re.search(
-        r"<h2[^>]*>\s*Publisher\s*</h2>\s*<p[^>]*>(.*?)</p>",
-        html_text,
-        re.IGNORECASE | re.DOTALL,
-    )
-    publisher = clean_html_text(re.sub(r"<[^>]+>", " ", pub_match.group(1))) if pub_match else ""
-
-    table_qs = re.findall(r"<td[^>]*>\s*(Q[1-4])\s*</td>", html_text, re.IGNORECASE)
-    if not table_qs:
-        q_section = re.search(
-            r"Quartiles(.*?)(?:SJR|Citations per document|</iframe>|$)",
-            html_text,
-            re.IGNORECASE | re.DOTALL,
-        )
-        if q_section:
-            table_qs = re.findall(r"\b(Q[1-4])\b", q_section.group(1))
-
-    if not table_qs:
-        return "UNRANKED", publisher
-
-    recent_qs = [q.upper() for q in table_qs[-6:] if q.upper() in QUARTILE_RANK]
-    if not recent_qs:
-        return "UNRANKED", publisher
-    best_q = min(recent_qs, key=lambda q: QUARTILE_RANK[q])
-    return best_q, publisher
+    """Compatibility wrapper for callers that only need quartile and publisher."""
+    details = parse_scimago_profile_details(html_text)
+    return details["quartile"], details["publisher"]
 
 
 def query_scopus_serial_api(
@@ -545,21 +938,16 @@ def query_web_search_scimago(
     session: Optional[Any] = None,
 ) -> Optional[Dict[str, str]]:
     """
-    Web search fallback (via DuckDuckGo HTML endpoint, no CAPTCHA) BEFORE giving up
-    on ScimagoJR. Extracts scimagojr.com source ID or quartile mentions from snippets.
+    Web search fallback. Only journal-title result entries can nominate a profile;
+    paper-title snippets and page-wide quartile text are never identity evidence.
     """
-    if requests is None or (not journal_title and not paper_title):
+    if (requests is None and session is None) or not journal_title:
         return None
 
     http = session or requests
     headers = {"User-Agent": BROWSER_HEADERS["User-Agent"]}
 
-    queries = []
-    if journal_title:
-        queries.append(f'site:scimagojr.com "{journal_title}"')
-        queries.append(f'"{journal_title}" scimago quartile')
-    elif paper_title:
-        queries.append(f'"{paper_title[:120]}" scimagojr OR journal')
+    queries = [f'site:scimagojr.com "{journal_title}"']
 
     for q in queries:
         try:
@@ -568,18 +956,21 @@ def query_web_search_scimago(
                 continue
             body = resp.text
 
-            # Look for direct scimagojr.com/journalsearch.php?q=<sid> links in search results
-            sid_match = re.search(
-                r"scimagojr\.com/journalsearch\.php\?q=(\d+)(?:&amp;|&)tip=sid",
-                body,
-                re.IGNORECASE,
-            )
-            q_match = re.search(r"\b(Q[1-4])\b", body)
-            if sid_match:
+            entries = parse_scimago_search_entries(body)
+            matches = [
+                (score, entry) for entry in entries
+                if (score := _journal_title_score(journal_title, entry["title"])) >= 0.94
+            ]
+            matches.sort(key=lambda item: (-item[0], item[1]["sourceid"]))
+            if matches and (len(matches) == 1 or matches[0][0] - matches[1][0] >= 0.01):
+                score, entry = matches[0]
                 return {
-                    "sourceid": sid_match.group(1),
-                    "url": f"{SCIMAGO_SEARCH_URL}?q={sid_match.group(1)}&tip=sid",
-                    "quartile_hint": q_match.group(1).upper() if q_match else "",
+                    "sourceid": entry["sourceid"],
+                    "title": entry["title"],
+                    "url": f"{SCIMAGO_SEARCH_URL}?q={entry['sourceid']}&tip=sid",
+                    "match_score": f"{score:.3f}",
+                    "search_query": q,
+                    "candidate_titles": [item[1]["title"] for item in matches],
                 }
         except Exception as exc:
             logger.debug("Web search fallback failed for '%s': %s", q, exc)
@@ -729,7 +1120,7 @@ class ScimagoDatabase:
 
             for token in re.split(r"[,;\s]+", entry["issn"]):
                 norm_i = normalize_issn(token)
-                if len(norm_i) == 8 and norm_i not in self.by_issn:
+                if is_valid_issn(token) and norm_i not in self.by_issn:
                     self.by_issn[norm_i] = entry
 
             norm_t = normalize_text(title)
@@ -785,85 +1176,211 @@ class ScimagoDatabase:
         issns: Sequence[str],
         journal_title: str,
         paper_title: str = "",
+        publisher: str = "",
     ) -> Optional[Dict[str, Any]]:
         """
-        Live lookup via:
-        1) Web Search (DuckDuckGo -> site:scimagojr.com) to get exact Scimago profile ID
-        2) Direct scimagojr.com/journalsearch.php query
+        Resolve a live profile only after independently validating its title and,
+        where available, ISSN and publisher against the requested journal.
         """
-        if requests is None:
-            return None
-
-        cache_key = f"{','.join(normalize_issn(i) for i in issns)}|{normalize_text(journal_title)}"
+        valid_issns, rejected_issns = validate_issn_candidates(issns, "requested_metadata")
+        valid_norms = {normalize_issn(value) for value in valid_issns}
+        cache_key = f"{','.join(sorted(valid_norms))}|{normalize_text(journal_title)}|{normalize_text(publisher)}"
         if cache_key in self._live_cache:
             return self._live_cache[cache_key]
+
+        result: Dict[str, Any] = {
+            "found": False,
+            "quartile": "UNRANKED",
+            "sourceid": "",
+            "journal": "",
+            "publisher": "",
+            "issns": [],
+            "url": "",
+            "identity_method": "",
+            "diagnostic": "",
+            "candidate_evidence": [],
+            "rejected_issns": rejected_issns,
+        }
+        if not journal_title and not valid_issns:
+            result["diagnostic"] = "No journal title or checksum-valid ISSN; Scimago lookup skipped"
+            self._live_cache[cache_key] = result
+            return result
+        if requests is None and self._live_session is None:
+            result["diagnostic"] = "HTTP client unavailable; Scimago lookup skipped"
+            self._live_cache[cache_key] = result
+            return result
 
         if self._live_session is None:
             self._live_session = requests.Session()
             self._live_session.headers.update(BROWSER_HEADERS)
 
-        # Step A: Try Web Search first to avoid ScimagoJR's strict search returning "No results"
-        web_hit = query_web_search_scimago(journal_title, paper_title=paper_title, session=self._live_session)
-        if web_hit and web_hit.get("sourceid"):
-            sid = web_hit["sourceid"]
-            profile_url = web_hit["url"]
-            try:
-                prof_resp = self._live_session.get(profile_url, timeout=18)
-                if prof_resp.status_code == 200:
-                    q_val, pub_val = parse_scimago_profile_quartile(prof_resp.text)
-                    if q_val == "UNRANKED" and web_hit.get("quartile_hint"):
-                        q_val = web_hit["quartile_hint"]
-                    if q_val in QUARTILE_RANK:
-                        found = {
-                            "sourceid": sid,
-                            "journal": journal_title,
-                            "publisher": pub_val,
-                            "quartile": q_val,
-                            "url": profile_url,
-                        }
-                        self._live_cache[cache_key] = found
-                        return found
-            except Exception as exc:
-                logger.debug("Web-discovered Scimago profile fetch failed (%s): %s", profile_url, exc)
-
-        # Step B: Direct ScimagoJR search fallback
-        queries: List[Tuple[str, str]] = []
-        for raw_issn in issns:
-            norm_i = normalize_issn(raw_issn)
-            if len(norm_i) == 8:
-                queries.append((norm_i, ""))
+        # Paper title is deliberately not used as journal identity evidence.
+        del paper_title
+        search_candidates: List[Dict[str, Any]] = []
         if journal_title:
-            queries.append((journal_title, journal_title))
+            web_hit = query_web_search_scimago(journal_title, session=self._live_session)
+            if web_hit:
+                search_candidates.append({
+                    **web_hit,
+                    "search_method": "web_search_title_match",
+                })
 
-        found: Optional[Dict[str, Any]] = None
-        for q_str, expected_title in queries:
+        queries: List[Tuple[str, str, str]] = [
+            (normalize_issn(value), "", "issn") for value in valid_issns
+        ]
+        if journal_title:
+            queries.append((journal_title, journal_title, "journal_title"))
+
+        seen_search_ids = {str(item.get("sourceid", "")) for item in search_candidates}
+        for query, expected_title, query_type in queries:
             try:
-                resp = self._live_session.get(SCIMAGO_SEARCH_URL, params={"q": q_str}, timeout=18)
-                if resp.status_code != 200:
+                search_resp = self._live_session.get(
+                    SCIMAGO_SEARCH_URL, params={"q": query}, timeout=18,
+                )
+                if search_resp.status_code != 200:
+                    result["candidate_evidence"].append({
+                        "search_method": query_type,
+                        "query": query,
+                        "search_http_status": search_resp.status_code,
+                        "decision": "search_failed",
+                    })
                     continue
-                parsed = parse_scimago_search_html(resp.text, target_title=expected_title)
-                if not parsed:
+                entries = parse_scimago_search_entries(search_resp.text)
+                ranked = []
+                for entry in entries:
+                    score = _journal_title_score(expected_title, entry["title"]) if expected_title else 0.0
+                    if expected_title and score < 0.94:
+                        result["candidate_evidence"].append({
+                            "sourceid": entry["sourceid"],
+                            "search_title": entry["title"],
+                            "search_method": query_type,
+                            "title_match_score": round(score, 3),
+                            "decision": "search_result_title_mismatch",
+                        })
+                        continue
+                    ranked.append((score, entry))
+                ranked.sort(key=lambda item: (-item[0], item[1]["sourceid"]))
+                if expected_title and len(ranked) > 1 and ranked[0][0] - ranked[1][0] < 0.01:
+                    result["candidate_evidence"].append({
+                        "search_method": query_type,
+                        "query": query,
+                        "decision": "ambiguous_search_titles",
+                        "candidate_titles": [item[1]["title"] for item in ranked],
+                    })
                     continue
-                sid, matched_title = parsed
-                profile_url = f"{SCIMAGO_SEARCH_URL}?q={sid}&tip=sid"
-                time.sleep(0.35)
-                prof_resp = self._live_session.get(profile_url, timeout=18)
-                if prof_resp.status_code != 200:
-                    continue
-                q_val, pub_val = parse_scimago_profile_quartile(prof_resp.text)
-                found = {
-                    "sourceid": sid,
-                    "journal": matched_title,
-                    "publisher": pub_val,
-                    "quartile": q_val,
-                    "url": profile_url,
-                }
-                break
+                for score, entry in ranked[:5]:
+                    if entry["sourceid"] in seen_search_ids:
+                        continue
+                    seen_search_ids.add(entry["sourceid"])
+                    search_candidates.append({
+                        **entry,
+                        "match_score": round(score, 3),
+                        "search_method": query_type,
+                        "search_query": query,
+                    })
             except Exception as exc:
-                logger.debug("Live ScimagoJR lookup failed for '%s': %s", q_str, exc)
+                result["candidate_evidence"].append({
+                    "search_method": query_type,
+                    "query": query,
+                    "decision": "search_error",
+                    "error_type": type(exc).__name__,
+                })
 
-        self._live_cache[cache_key] = found
-        return found
+        for candidate in search_candidates[:8]:
+            sourceid = str(candidate.get("sourceid", ""))
+            profile_url = f"{SCIMAGO_SEARCH_URL}?q={sourceid}&tip=sid"
+            evidence: Dict[str, Any] = {
+                "sourceid": sourceid,
+                "search_title": candidate.get("title", ""),
+                "search_method": candidate.get("search_method", ""),
+                "title_match_score": candidate.get("match_score", 0.0),
+                "profile_url": profile_url,
+            }
+            try:
+                time.sleep(0.35)
+                profile_resp = self._live_session.get(profile_url, timeout=18)
+                evidence["profile_http_status"] = profile_resp.status_code
+                if profile_resp.status_code != 200:
+                    evidence["decision"] = "profile_fetch_failed"
+                    result["candidate_evidence"].append(evidence)
+                    continue
+
+                profile = parse_scimago_profile_details(profile_resp.text)
+                profile_norms = {normalize_issn(value) for value in profile["issns"]}
+                issn_exact = bool(valid_norms.intersection(profile_norms))
+                profile_title_score = _journal_title_score(journal_title, profile["journal"])
+                title_match = bool(journal_title and profile_title_score >= 0.94)
+                title_mismatch = bool(journal_title and not title_match)
+                publisher_consistent: Optional[bool] = None
+                if publisher and profile["publisher"]:
+                    requested_publisher = normalize_text(publisher)
+                    profile_publisher = normalize_text(profile["publisher"])
+                    publisher_consistent = (
+                        requested_publisher == profile_publisher
+                        or requested_publisher in profile_publisher
+                        or profile_publisher in requested_publisher
+                        or difflib.SequenceMatcher(None, requested_publisher, profile_publisher).ratio() >= 0.88
+                    )
+                issn_conflict = bool(valid_norms and profile_norms and not issn_exact)
+                identity_method = "TITLE_MATCH" if title_match else "ISSN_EXACT"
+                identity_ok = bool(profile["journal"] and (title_match or issn_exact))
+                if not journal_title:
+                    identity_ok = bool(profile["journal"] and issn_exact)
+                    identity_method = "ISSN_EXACT" if identity_ok else "UNRESOLVED"
+                if issn_conflict or publisher_consistent is False:
+                    identity_ok = False
+
+                evidence.update({
+                    "profile_title": profile["journal"],
+                    "profile_publisher": profile["publisher"],
+                    "profile_issns": profile["issns"],
+                    "profile_quartile": profile["quartile"],
+                    "profile_title_match_score": round(profile_title_score, 3),
+                    "profile_title_match": title_match,
+                    "profile_title_mismatch": title_mismatch,
+                    "issn_exact_match": issn_exact,
+                    "issn_conflict": issn_conflict,
+                    "publisher_consistent": publisher_consistent,
+                    "identity_method": identity_method,
+                })
+                if not identity_ok:
+                    evidence["decision"] = "profile_identity_unverified"
+                    result["candidate_evidence"].append(evidence)
+                    continue
+                if profile["quartile"] not in QUARTILE_RANK:
+                    evidence["decision"] = "identity_verified_profile_unranked"
+                    result["candidate_evidence"].append(evidence)
+                    continue
+
+                evidence["decision"] = "identity_verified_quartile_available"
+                result["candidate_evidence"].append(evidence)
+                result.update({
+                    "found": True,
+                    "sourceid": sourceid,
+                    "journal": profile["journal"],
+                    "publisher": profile["publisher"],
+                    "issns": profile["issns"],
+                    "quartile": profile["quartile"],
+                    "url": profile_url,
+                    "identity_method": identity_method,
+                    "diagnostic": "Scimago profile identity verified against journal title and available ISSN/publisher metadata",
+                })
+                self._live_cache[cache_key] = result
+                return result
+            except Exception as exc:
+                evidence.update({"decision": "profile_error", "error_type": type(exc).__name__})
+                result["candidate_evidence"].append(evidence)
+
+        if any(item.get("decision") == "identity_verified_profile_unranked" for item in result["candidate_evidence"]):
+            result["diagnostic"] = "A profile identity matched, but no Scimago quartile was available on that profile"
+        elif any(item.get("decision") == "search_error" for item in result["candidate_evidence"]):
+            result["diagnostic"] = "Scimago search could not be completed; no profile identity was verified"
+        elif result["candidate_evidence"]:
+            result["diagnostic"] = "No candidate profile passed Scimago title/ISSN/publisher identity checks"
+        else:
+            result["diagnostic"] = "No Scimago profile candidates were found"
+        self._live_cache[cache_key] = result
+        return result
 
     def match(
         self,
@@ -882,7 +1399,7 @@ class ScimagoDatabase:
         1. ScimagoJR CSV (ISSN -> Exact Journal -> Fuzzy Journal)
         2. Scopus Serial Title API for separate Scopus/CiteScore diagnostics
         3. Web Search + Live ScimagoJR profile lookup
-        4. Optional legacy Publisher-level fallback
+        4. Publisher-level quartiles remain context only and are never promoted.
 
         Only ScimagoJR-backed results populate scimago_quartile. CiteScore
         percentile/quartile is retained in separate scopus_* fields.
@@ -916,10 +1433,23 @@ class ScimagoDatabase:
             "scopus_citescore_percentile": "",
             "scopus_citescore_quartile": "UNRANKED",
             "scopus_subject_ranks": [],
+            "scimago_identity_diagnostics": [],
+            "scopus_api_rate_limit_limit": "",
+            "scopus_api_rate_limit_remaining": "",
+            "scopus_api_rate_limit_reset": "",
+            "scopus_api_request_diagnostics": [],
         }
 
         def _populate(entry: Dict[str, str], method: str, score: float) -> Dict[str, Any]:
             sid = entry.get("sourceid", "")
+            result["scimago_identity_diagnostics"].append({
+                "candidate_source_id": sid,
+                "candidate_journal": entry.get("title", ""),
+                "identity_method": method,
+                "match_score": round(score, 3),
+                "candidate_issns": entry.get("issn", ""),
+                "decision": "accepted_local_scimago_record",
+            })
             result.update(
                 {
                     "matched": True,
@@ -942,7 +1472,12 @@ class ScimagoDatabase:
             return result
 
         # 1. Exact ISSN match in ScimagoJR CSV
-        for raw_issn in issns:
+        valid_issns, invalid_issns = validate_issn_candidates(issns, "requested_metadata")
+        result["scimago_identity_diagnostics"] = [
+            {"decision": "invalid_issn_rejected", "diagnostic": message}
+            for message in invalid_issns
+        ]
+        for raw_issn in valid_issns:
             norm_i = normalize_issn(raw_issn)
             if norm_i in self.by_issn:
                 return _populate(self.by_issn[norm_i], "ISSN_EXACT", 1.0)
@@ -951,9 +1486,22 @@ class ScimagoDatabase:
         title_variants = [normalize_text(journal_title)]
         if ":" in (journal_title or ""):
             title_variants.append(normalize_text(journal_title.split(":")[0]))
+        target_issn_norms = {normalize_issn(value) for value in valid_issns}
         for norm_j in title_variants:
             if norm_j and norm_j in self.by_title:
-                return _populate(self.by_title[norm_j], "JOURNAL_EXACT", 1.0)
+                entry = self.by_title[norm_j]
+                entry_issn_norms = {
+                    normalize_issn(value) for value in re.split(r"[,;\s]+", entry.get("issn", ""))
+                    if is_valid_issn(value)
+                }
+                if target_issn_norms and entry_issn_norms and not target_issn_norms.intersection(entry_issn_norms):
+                    result["scimago_identity_diagnostics"].append({
+                        "candidate_journal": entry.get("title", ""),
+                        "candidate_issns": entry.get("issn", ""),
+                        "decision": "local_title_match_rejected_issn_conflict",
+                    })
+                    continue
+                return _populate(entry, "JOURNAL_EXACT", 1.0)
 
         # 3. Fuzzy Journal Title match in ScimagoJR CSV
         norm_j = title_variants[0]
@@ -963,32 +1511,43 @@ class ScimagoDatabase:
             )
             best_entry: Optional[Dict[str, str]] = None
             best_score = 0.0
-            norm_p = normalize_text(publisher)
-
             for cand_key in candidates:
                 entry = self.by_title[cand_key]
                 ratio = difflib.SequenceMatcher(None, norm_j, cand_key).ratio()
-                entry_p = normalize_text(entry.get("publisher", ""))
-                pub_bonus = 0.05 if (norm_p and entry_p and (norm_p in entry_p or entry_p in norm_p)) else 0.0
-                total_score = min(1.0, ratio + pub_bonus)
-                if total_score > best_score:
-                    best_score = total_score
+                entry_issn_norms = {
+                    normalize_issn(value) for value in re.split(r"[,;\s]+", entry.get("issn", ""))
+                    if is_valid_issn(value)
+                }
+                if target_issn_norms and entry_issn_norms and not target_issn_norms.intersection(entry_issn_norms):
+                    result["scimago_identity_diagnostics"].append({
+                        "candidate_journal": entry.get("title", ""),
+                        "candidate_issns": entry.get("issn", ""),
+                        "title_match_score": round(ratio, 3),
+                        "decision": "local_fuzzy_match_rejected_issn_conflict",
+                    })
+                    continue
+                if ratio > best_score:
+                    best_score = ratio
                     best_entry = entry
 
-            if best_entry and best_score >= fuzzy_threshold:
+            if best_entry and best_score >= max(0.94, fuzzy_threshold):
                 return _populate(best_entry, "JOURNAL_FUZZY", best_score)
 
         # 4. Scopus Serial Title API is an independent source check only.
         # Its CiteScore percentile/quartile must not be copied into ScimagoQuartile.
-        if scopus_api_key and (issns or journal_title):
+        if scopus_api_key and (valid_issns or journal_title):
             scopus_diagnostics: Dict[str, Any] = {}
             scopus_hit = query_scopus_serial_api(
-                issns, journal_title, scopus_api_key,
+                valid_issns, journal_title, scopus_api_key,
                 session=http_session, diagnostics=scopus_diagnostics, publisher=publisher,
             )
             result["scopus_api_status"] = scopus_diagnostics.get("api_status", "unknown")
             result["scopus_api_http_status"] = scopus_diagnostics.get("http_status") or ""
             result["scopus_api_diagnostic"] = scopus_diagnostics.get("diagnostic", "")
+            result["scopus_api_rate_limit_limit"] = scopus_diagnostics.get("rate_limit_limit", "")
+            result["scopus_api_rate_limit_remaining"] = scopus_diagnostics.get("rate_limit_remaining", "")
+            result["scopus_api_rate_limit_reset"] = scopus_diagnostics.get("rate_limit_reset", "")
+            result["scopus_api_request_diagnostics"] = scopus_diagnostics.get("request_diagnostics", [])
             if scopus_hit:
                 result.update({
                     "scopus_source_id": scopus_hit.get("sourceid", ""),
@@ -1005,16 +1564,24 @@ class ScimagoDatabase:
                 })
 
 
+        elif not valid_issns and not journal_title:
+            result["scopus_api_status"] = "insufficient_identifiers"
+            result["scopus_api_diagnostic"] = "No journal title or checksum-valid ISSN; API request skipped"
         elif not scopus_api_key:
             result["scopus_api_status"] = "credentials_missing"
+            result["scopus_api_diagnostic"] = "SCOPUS_API_KEY is not set"
 
         # 5. Web Search (DuckDuckGo) + Live ScimagoJR Web Lookup Fallback.
         # When Scopus identifies a serial, reuse its exact title/ISSNs as search hints.
-        if enable_live_fallback and (issns or journal_title or paper_title):
-            live_issns = list(dict.fromkeys(list(issns) + list(result.get("scopus_issns") or [])))
+        if enable_live_fallback and (valid_issns or journal_title):
+            live_issns = list(dict.fromkeys(valid_issns + list(result.get("scopus_issns") or [])))
             live_title = result.get("scopus_journal") or journal_title
-            live_hit = self.lookup_live_web(live_issns, live_title, paper_title=paper_title)
-            if live_hit:
+            live_hit = self.lookup_live_web(
+                live_issns, live_title, paper_title=paper_title, publisher=publisher,
+            )
+            result["scimago_identity_diagnostics"] = live_hit.get("candidate_evidence", [])
+            result["scimago_resolution_diagnostic"] = live_hit.get("diagnostic", "")
+            if live_hit.get("quartile") in QUARTILE_RANK:
                 result.update(
                     {
                         "matched": True,
@@ -1025,23 +1592,16 @@ class ScimagoDatabase:
                         "publisher": live_hit["publisher"] or publisher,
                         "quartile": live_hit["quartile"],
                         "url": live_hit["url"],
+                        "identity_method": live_hit.get("identity_method", ""),
                     }
                 )
                 return result
 
-        # 6. Optional Publisher fallback
+        # Publisher presence is context only; it cannot establish journal identity.
         if allow_publisher_fallback and pub_found and pub_best_q:
-            result.update(
-                {
-                    "matched": True,
-                    "method": "PUBLISHER_FALLBACK",
-                    "score": 0.5,
-                    "publisher": publisher,
-                    "quartile": pub_best_q,
-                    "url": f"{SCIMAGO_SEARCH_URL}?q={urllib.parse.quote(publisher)}",
-                }
+            result["publisher_fallback_diagnostic"] = (
+                "Publisher-level quartile was not promoted because journal identity was not established"
             )
-            return result
 
         return result
 
@@ -1085,16 +1645,86 @@ def _extract_first_page_visual_title(page: "fitz.Page") -> str:
     return candidate[:260] if len(candidate) >= 12 else ""
 
 
+def extract_pdf_publication_hints(first_page_text: str) -> Dict[str, str]:
+    """Read explicit journal mastheads or proceedings imprints from page one."""
+    text = first_page_text or ""
+    result = {
+        "publication_type": "",
+        "publication_type_source": "",
+        "container_title": "",
+        "conference_name": "",
+        "journal_title": "",
+        "venue_title": "",
+        "venue_evidence": "",
+    }
+    for line in text.splitlines()[:30]:
+        match = re.match(
+            r"\s*(?P<container>[^\n]{3,140}?),\s*(?:Vol(?:ume)?\.?\s*\d+|Volume\s+\d+)"
+            r"\s*,?\s*(?:No\.?\s*\d+|Issue\s+\d+)",
+            line,
+            re.IGNORECASE,
+        )
+        if match:
+            container = clean_html_text(match.group("container")).strip(" ,;:")
+            if re.search(r"\b(?:journal|jurnal)\b", container, re.IGNORECASE):
+                result.update({
+                    "publication_type": "journal-article",
+                    "publication_type_source": "pdf_first_page_masthead",
+                    "container_title": container,
+                    "journal_title": container,
+                    "venue_title": container,
+                    "venue_evidence": clean_html_text(line),
+                })
+                return result
+
+    prefix = text[:5000]
+    event = re.search(r"\b([A-Z]{2,10}\s+20\d{2})\b", prefix)
+    has_editor = bool(re.search(r"\b(?:Hrsg\.?|edited by|eds?\.?)\b", prefix, re.IGNORECASE))
+    has_series = bool(re.search(r"\b(?:Lecture Notes in Informatics|LNI)\b", prefix, re.IGNORECASE))
+    explicit_proceedings = bool(re.search(
+        r"\b(?:proceedings of|conference proceedings|conference paper|workshop paper|symposium paper)\b",
+        prefix,
+        re.IGNORECASE,
+    ))
+    if explicit_proceedings or (event and has_editor and has_series):
+        event_name = " ".join(event.group(1).split()) if event else ""
+        line = next((
+            clean_html_text(value) for value in text.splitlines()
+            if re.search(r"\b(?:proceedings|conference|Hrsg\.?|Lecture Notes in Informatics|LNI)\b", value, re.IGNORECASE)
+        ), "")
+        result.update({
+            "publication_type": "conference-paper",
+            "publication_type_source": "pdf_first_page_proceedings_imprint",
+            "container_title": event_name,
+            "conference_name": event_name,
+            "venue_title": event_name,
+            "venue_evidence": line,
+        })
+    return result
+
+
 def extract_pdf_local_hints(pdf_path: Path, deep_scan: bool = False) -> Dict[str, Any]:
     hints: Dict[str, Any] = {
         "doi": "",
         "issns": [],
+        "pdf_issn_candidates": [],
+        "issn_candidate_sources": [],
+        "issn_diagnostics": [],
+        "author_orcids": [],
+        "orcid_diagnostics": [],
         "year": None,
         "year_source": "",
         "title": "",
         "visual_title": "",
         "filename_title": clean_filename_to_title(pdf_path.stem),
         "publisher": "",
+        "publication_type": "",
+        "publication_type_source": "",
+        "container_title": "",
+        "conference_name": "",
+        "journal_title": "",
+        "venue_title": "",
+        "venue_evidence": "",
         "first_page_text": "",
     }
 
@@ -1105,7 +1735,9 @@ def extract_pdf_local_hints(pdf_path: Path, deep_scan: bool = False) -> Dict[str
     try:
         meta = doc.metadata or {}
         pdf_title = clean_html_text(meta.get("title") or "")
-        if pdf_title and len(pdf_title) > 10 and not pdf_title.lower().startswith(("microsoft word", "untitled", "arxiv:")):
+        if pdf_title and len(pdf_title) > 10 and not pdf_title.lower().startswith((
+            "microsoft word", "untitled", "arxiv:", "paper title",
+        )):
             hints["title"] = pdf_title
 
         if len(doc) > 0:
@@ -1118,13 +1750,30 @@ def extract_pdf_local_hints(pdf_path: Path, deep_scan: bool = False) -> Dict[str
         pages_text = [doc[i].get_text("text") or "" for i in page_indices]
         combined_text = "\n".join(pages_text)
         hints["first_page_text"] = pages_text[0] if pages_text else ""
+        publication_hints = extract_pdf_publication_hints(hints["first_page_text"])
+        hints.update(publication_hints)
 
-        meta_blob = " ".join(str(v) for v in meta.values() if v)
+        meta_blob = " ".join(f"{key}: {value}" for key, value in meta.items() if value)
         doi_match = DOI_PATTERN.search(meta_blob) or DOI_PATTERN.search(combined_text)
         if doi_match:
             hints["doi"] = clean_doi(doi_match.group(1))
 
-        hints["issns"] = list(dict.fromkeys(ISSN_PATTERN.findall(combined_text)))
+        pdf_candidates, pdf_issns, pdf_issn_diagnostics = extract_labeled_issn_details(combined_text)
+        metadata_candidates, metadata_issns, metadata_diagnostics = extract_labeled_issn_details(meta_blob)
+        hints["pdf_issn_candidates"] = pdf_candidates
+        hints["issn_candidate_sources"] = [
+            {"candidate": value, "provenance": source}
+            for source, values in (("pdf_text", pdf_candidates), ("pdf_metadata", metadata_candidates))
+            for value in values
+        ]
+        hints["issns"] = list(dict.fromkeys([*pdf_issns, *metadata_issns]))
+        hints["issn_diagnostics"] = list(dict.fromkeys([
+            *pdf_issn_diagnostics, *metadata_diagnostics,
+        ]))
+        orcid_candidates = extract_orcid_candidates(combined_text) + extract_orcid_candidates(meta_blob)
+        hints["author_orcids"], hints["orcid_diagnostics"] = validate_orcid_candidates(
+            orcid_candidates, "pdf_author_metadata",
+        )
 
         if not hints["title"]:
             hints["title"] = hints["visual_title"] or hints["filename_title"]
@@ -1162,6 +1811,7 @@ def extract_pdf_local_hints(pdf_path: Path, deep_scan: bool = False) -> Dict[str
             "Nature", "IOP Publishing", "Sage", "Oxford University Press",
             "Cambridge University Press", "American Meteorological Society",
             "Frontiers", "Copernicus", "AGU", "ASCE", "ACM", "PLOS",
+            "Gesellschaft für Informatik",
         ]
         for pub in known_publishers:
             if re.search(rf"\b{re.escape(pub)}\b", combined_text, re.IGNORECASE):
@@ -1317,7 +1967,7 @@ def query_semantic_scholar(
 
     http = session or requests
     headers = {"User-Agent": CROSSREF_USER_AGENT}
-    fields = "title,year,venue,publicationVenue,externalIds"
+    fields = "title,year,venue,publicationVenue,externalIds,authors"
 
     if doi:
         url = f"{SEMANTIC_SCHOLAR_GRAPH_URL}/DOI:{urllib.parse.quote(doi, safe='')}"
@@ -1474,6 +2124,18 @@ def screen_single_pdf(
     record.year_source = hints["year_source"]
     record.publisher = hints["publisher"]
     record.issns = list(hints["issns"])
+    record.pdf_issn_candidates = list(hints.get("pdf_issn_candidates") or [])
+    record.issn_candidate_sources = list(hints.get("issn_candidate_sources") or [])
+    record.issn_diagnostics = list(hints.get("issn_diagnostics") or [])
+    record.author_orcids = list(hints.get("author_orcids") or [])
+    record.orcid_diagnostics = list(hints.get("orcid_diagnostics") or [])
+    record.publication_type_raw = hints.get("publication_type", "")
+    record.publication_type_source = hints.get("publication_type_source", "")
+    record.container_title = hints.get("container_title", "")
+    record.conference_name = hints.get("conference_name", "")
+    record.journal_title = hints.get("journal_title", "")
+    record.venue_title = hints.get("venue_title", "")
+    record.venue_evidence = hints.get("venue_evidence", "")
     record.first_page_snippet = hints["first_page_text"][:400]
     record.metadata_source = "local_pdf"
     oa_source_type = ""
@@ -1490,6 +2152,10 @@ def screen_single_pdf(
         )
         if cr_item:
             record.metadata_source = "crossref"
+            cr_type = str(cr_item.get("type") or "")
+            if cr_type:
+                record.publication_type_raw = cr_type
+                record.publication_type_source = "crossref"
             cr_titles = cr_item.get("title") or []
             if cr_titles:
                 record.title = clean_html_text(str(cr_titles[0]))
@@ -1497,20 +2163,49 @@ def screen_single_pdf(
             if cr_doi:
                 record.doi = str(cr_doi).strip()
             cr_containers = cr_item.get("container-title") or []
-            if cr_containers:
-                record.journal_title = clean_html_text(str(cr_containers[0]))
+            cr_container = clean_html_text(str(cr_containers[0])) if cr_containers else ""
+            event_meta = cr_item.get("event") or {}
+            if isinstance(event_meta, dict):
+                cr_event = clean_html_text(str(event_meta.get("name") or event_meta.get("acronym") or ""))
+            else:
+                cr_event = clean_html_text(str(event_meta))
+            if cr_container:
+                record.container_title = cr_container
+                record.venue_title = cr_container
+                category = classify_venue(
+                    source_type=oa_source_type,
+                    publication_type=cr_type,
+                    container_title=cr_container,
+                    conference_name=cr_event,
+                )
+                if category == "CONFERENCE_PROCEEDINGS":
+                    record.conference_name = cr_event or cr_container
+                    record.venue_evidence = f"Crossref {cr_type or 'container-title'}: {cr_container}"
+                elif category == "JOURNAL":
+                    record.journal_title = cr_container
+                    record.venue_evidence = f"Crossref {cr_type or 'journal container'}: {cr_container}"
+            if cr_event and not record.conference_name:
+                record.conference_name = cr_event
+                record.venue_title = cr_container or cr_event
+                record.venue_evidence = f"Crossref event metadata: {cr_event}"
             cr_publisher = cr_item.get("publisher")
             if cr_publisher:
                 record.publisher = clean_html_text(str(cr_publisher))
             cr_issns = cr_item.get("ISSN") or []
             if cr_issns:
-                record.issns = list(dict.fromkeys([*cr_issns, *record.issns]))
+                add_issn_candidates(record, cr_issns, "crossref")
             cr_year = _extract_crossref_year(cr_item)
             if cr_year:
                 record.year = cr_year
                 record.year_source = "crossref"
             cr_authors = cr_item.get("author") or []
             if cr_authors:
+                add_author_orcids(
+                    record,
+                    [str(author.get("ORCID") or author.get("orcid") or "")
+                     for author in cr_authors if author.get("ORCID") or author.get("orcid")],
+                    "crossref_author",
+                )
                 formatted_authors = [
                     f"{a.get('family', '')} {a.get('given', '')}".strip()
                     for a in cr_authors[:5]
@@ -1538,6 +2233,10 @@ def screen_single_pdf(
                 oa_doi = str(oa_item.get("doi") or "").replace("https://doi.org/", "").strip()
                 if oa_doi and not record.doi:
                     record.doi = oa_doi
+                oa_publication_type = str(oa_item.get("type_crossref") or oa_item.get("type") or "")
+                if oa_publication_type and not record.publication_type_raw:
+                    record.publication_type_raw = oa_publication_type
+                    record.publication_type_source = "openalex"
                 oa_year = oa_item.get("publication_year")
                 if isinstance(oa_year, int) and (record.year is None or record.year_source.startswith("pdf_meta")):
                     record.year = oa_year
@@ -1546,8 +2245,21 @@ def screen_single_pdf(
                 src = ((oa_item.get("primary_location") or {}).get("source")) or {}
                 if isinstance(src, dict):
                     oa_source_type = str(src.get("type") or "")
-                    if not record.journal_title and src.get("display_name"):
-                        record.journal_title = clean_html_text(str(src["display_name"]))
+                    oa_container = clean_html_text(str(src.get("display_name") or ""))
+                    oa_category = classify_venue(
+                        source_type=oa_source_type,
+                        publication_type=oa_publication_type,
+                        container_title=oa_container,
+                    )
+                    if oa_container:
+                        record.container_title = oa_container
+                        record.venue_title = oa_container
+                        if oa_category == "CONFERENCE_PROCEEDINGS":
+                            record.conference_name = record.conference_name or oa_container
+                            record.venue_evidence = f"OpenAlex {oa_source_type or oa_publication_type}: {oa_container}"
+                        elif oa_category == "JOURNAL" and not record.journal_title:
+                            record.journal_title = oa_container
+                            record.venue_evidence = f"OpenAlex {oa_source_type or oa_publication_type}: {oa_container}"
                     if not record.publisher and src.get("host_organization_name"):
                         record.publisher = clean_html_text(str(src["host_organization_name"]))
                     oa_issns: List[str] = []
@@ -1556,7 +2268,14 @@ def screen_single_pdf(
                     if isinstance(src.get("issn"), list):
                         oa_issns.extend(str(x) for x in src["issn"] if x)
                     if oa_issns:
-                        record.issns = list(dict.fromkeys([*record.issns, *oa_issns]))
+                        add_issn_candidates(record, oa_issns, "openalex")
+                oa_orcids = []
+                for authorship in oa_item.get("authorships") or []:
+                    author_meta = (authorship or {}).get("author") or {}
+                    if author_meta.get("orcid"):
+                        oa_orcids.append(str(author_meta["orcid"]))
+                if oa_orcids:
+                    add_author_orcids(record, oa_orcids, "openalex_author")
 
         # 3. Semantic Scholar API fallback (when journal or ISSN is still missing)
         if not record.journal_title or not record.issns:
@@ -1583,16 +2302,56 @@ def screen_single_pdf(
                     record.doi = str(ext_ids["DOI"]).strip()
                 pub_venue = s2_item.get("publicationVenue") or {}
                 if isinstance(pub_venue, dict):
-                    if not oa_source_type and pub_venue.get("type"):
-                        oa_source_type = str(pub_venue["type"])
-                    if not record.journal_title and pub_venue.get("name"):
-                        record.journal_title = clean_html_text(str(pub_venue["name"]))
+                    s2_type = str(pub_venue.get("type") or "")
+                    if not oa_source_type and s2_type:
+                        oa_source_type = s2_type
+                    if s2_type and not record.publication_type_raw:
+                        record.publication_type_raw = s2_type
+                        record.publication_type_source = "semanticscholar"
+                    s2_container = clean_html_text(str(pub_venue.get("name") or ""))
+                    s2_category = classify_venue(
+                        source_type=s2_type,
+                        publication_type=record.publication_type_raw,
+                        container_title=s2_container,
+                    )
+                    if s2_container:
+                        record.container_title = s2_container
+                        record.venue_title = s2_container
+                        if s2_category == "CONFERENCE_PROCEEDINGS":
+                            record.conference_name = record.conference_name or s2_container
+                            record.venue_evidence = f"Semantic Scholar {s2_type}: {s2_container}"
+                        elif s2_category == "JOURNAL" and not record.journal_title:
+                            record.journal_title = s2_container
+                            record.venue_evidence = f"Semantic Scholar {s2_type}: {s2_container}"
                     if pub_venue.get("issn"):
-                        record.issns = list(dict.fromkeys([*record.issns, str(pub_venue["issn"])]))
+                        add_issn_candidates(record, [str(pub_venue["issn"])], "semanticscholar")
                 if not record.journal_title and s2_item.get("venue"):
-                    record.journal_title = clean_html_text(str(s2_item["venue"]))
+                    venue_name = clean_html_text(str(s2_item["venue"]))
+                    s2_type = str((pub_venue or {}).get("type") or "") if isinstance(pub_venue, dict) else ""
+                    if classify_venue(source_type=s2_type, publication_type=record.publication_type_raw,
+                                      container_title=venue_name) == "JOURNAL":
+                        record.journal_title = venue_name
+                        record.container_title = venue_name
+                        record.venue_title = venue_name
+                s2_orcids = []
+                for author in s2_item.get("authors") or []:
+                    if isinstance(author, dict):
+                        value = author.get("orcid") or ((author.get("externalIds") or {}).get("ORCID"))
+                        if value:
+                            s2_orcids.append(str(value))
+                if s2_orcids:
+                    add_author_orcids(record, s2_orcids, "semanticscholar_author")
 
-    record.venue_category = classify_venue(record.filename, record.journal_title, oa_source_type)
+    record.venue_category = classify_venue(
+        record.filename,
+        record.journal_title,
+        oa_source_type,
+        publication_type=record.publication_type_raw,
+        container_title=record.container_title,
+        conference_name=record.conference_name,
+        venue_title=record.venue_title,
+        first_page_text=hints.get("first_page_text", ""),
+    )
 
     # Evaluate Year criterion first (year-only, inclusive [min_year, max_year])
     if record.year is not None and min_year <= record.year <= max_year:
@@ -1603,6 +2362,25 @@ def screen_single_pdf(
             record.fail_reasons.append("Year not detected")
         else:
             record.fail_reasons.append(f"Year {record.year} outside [{min_year}-{max_year}]")
+
+    if record.venue_category != "JOURNAL":
+        record.scimago_match_method = "NOT_APPLICABLE_NON_JOURNAL"
+        record.scimago_identity_diagnostics_json = json.dumps([{
+            "decision": "journal_ranking_skipped_non_journal_venue",
+            "venue_category": record.venue_category,
+            "publication_type": record.publication_type_raw,
+            "publication_type_source": record.publication_type_source,
+        }], ensure_ascii=False, sort_keys=True)
+        record.scopus_api_status = "not_attempted"
+        record.scopus_api_diagnostic = (
+            f"Scopus and Scimago lookup skipped for publication type {record.venue_category}"
+        )
+        record.fail_reasons.append(
+            f"Journal ranking not applicable to publication type {record.venue_category}"
+        )
+        record.quartile_pass = False
+        record.curated_pass = False
+        return record
 
     if manual_overrides and record.filename in manual_overrides:
         apply_manual_decision(record, manual_overrides[record.filename], min_quartile, method_label="MANUAL_OVERRIDE")
@@ -1633,9 +2411,18 @@ def screen_single_pdf(
     record.scimago_url = sjr["url"]
     record.publisher_in_scimago = sjr["publisher_in_scimago"]
     record.publisher_quartile_summary = sjr["publisher_quartile_summary"]
+    record.scimago_identity_diagnostics_json = json.dumps(
+        sjr.get("scimago_identity_diagnostics") or [], ensure_ascii=False, sort_keys=True,
+    )
     record.scopus_api_status = sjr.get("scopus_api_status", "not_attempted")
     record.scopus_api_http_status = str(sjr.get("scopus_api_http_status") or "")
     record.scopus_api_diagnostic = str(sjr.get("scopus_api_diagnostic") or "")
+    record.scopus_api_rate_limit_limit = str(sjr.get("scopus_api_rate_limit_limit") or "")
+    record.scopus_api_rate_limit_remaining = str(sjr.get("scopus_api_rate_limit_remaining") or "")
+    record.scopus_api_rate_limit_reset = str(sjr.get("scopus_api_rate_limit_reset") or "")
+    record.scopus_api_request_diagnostics_json = json.dumps(
+        sjr.get("scopus_api_request_diagnostics") or [], ensure_ascii=False, sort_keys=True,
+    )
     record.scopus_source_id = str(sjr.get("scopus_source_id") or "")
     record.scopus_journal = str(sjr.get("scopus_journal") or "")
     record.scopus_publisher = str(sjr.get("scopus_publisher") or "")
@@ -2213,6 +3000,8 @@ def export_xml_report(
             "VenueCategory": rec.venue_category,
             "Title": rec.title,
             "Authors": rec.authors,
+            "AuthorORCIDs": ", ".join(rec.author_orcids),
+            "ORCIDDiagnostics": "; ".join(rec.orcid_diagnostics),
             "Year": str(rec.year) if rec.year is not None else "",
             "YearSource": rec.year_source,
             "YearPass": str(rec.year_pass).lower(),
@@ -2220,12 +3009,22 @@ def export_xml_report(
             "JournalTitle": rec.journal_title,
             "Publisher": rec.publisher,
             "ISSNs": ", ".join(rec.issns),
+            "PDFISSNCandidates": ", ".join(rec.pdf_issn_candidates),
+            "ISSNCandidateSourcesJSON": json.dumps(rec.issn_candidate_sources, ensure_ascii=False, sort_keys=True),
+            "ISSNDiagnostics": "; ".join(rec.issn_diagnostics),
             "MetadataSource": rec.metadata_source,
+            "PublicationType": rec.publication_type_raw,
+            "PublicationTypeSource": rec.publication_type_source,
+            "ContainerTitle": rec.container_title,
+            "ConferenceName": rec.conference_name,
+            "VenueTitle": rec.venue_title,
+            "VenueEvidence": rec.venue_evidence,
             "ScimagoMatched": str(rec.scimago_matched).lower(),
             "ScimagoMatchMethod": rec.scimago_match_method,
             "ScimagoJournal": rec.scimago_journal,
             "ScimagoPublisher": rec.scimago_publisher,
             "ScimagoQuartile": rec.scimago_quartile,
+            "ScimagoIdentityDiagnostics": rec.scimago_identity_diagnostics_json,
             "QuartilePass": str(rec.quartile_pass).lower(),
             "ScimagoSJR": rec.scimago_sjr_score,
             "ScimagoHIndex": rec.scimago_h_index,
@@ -2235,6 +3034,10 @@ def export_xml_report(
             "ScopusAPIStatus": rec.scopus_api_status,
             "ScopusAPIHTTPStatus": rec.scopus_api_http_status,
             "ScopusAPIDiagnostic": rec.scopus_api_diagnostic,
+            "ScopusAPIRateLimitLimit": rec.scopus_api_rate_limit_limit,
+            "ScopusAPIRateLimitRemaining": rec.scopus_api_rate_limit_remaining,
+            "ScopusAPIRateLimitReset": rec.scopus_api_rate_limit_reset,
+            "ScopusAPIRequestDiagnostics": rec.scopus_api_request_diagnostics_json,
             "ScopusSourceID": rec.scopus_source_id,
             "ScopusJournal": rec.scopus_journal,
             "ScopusPublisher": rec.scopus_publisher,
@@ -2358,7 +3161,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--allow-publisher-fallback",
         action="store_true",
-        help="If journal ISSN/title is not found, allow fallback to Publisher's best quartile.",
+        help="Compatibility flag; publisher-only quartiles are never promoted without journal identity.",
     )
     parser.add_argument(
         "--export-format",

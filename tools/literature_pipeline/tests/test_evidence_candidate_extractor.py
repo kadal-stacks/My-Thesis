@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import sqlite3
 import tempfile
 import unittest
@@ -122,8 +123,20 @@ class SourceQualificationTests(unittest.TestCase):
         self.assertEqual(1, len(result["candidates"]))
         candidate = result["candidates"][0]
         self.assertEqual(self.source_id, candidate["source_id"])
+        self.assertEqual(self.digest, candidate["source_sha256"])
         self.assertEqual(2, candidate["page_number"])
         self.assertEqual("methodology", candidate["evidence_type"])
+        self.assertEqual("soft_sensor_architecture", candidate["evidence_profile_category"])
+        self.assertIn("air temperature", candidate["matched_terms"])
+        page_conn = sqlite3.connect(self.db)
+        try:
+            page_text = page_conn.execute(
+                "SELECT text FROM pages WHERE source_id=? AND page_number=2",
+                (self.source_id,),
+            ).fetchone()[0]
+        finally:
+            page_conn.close()
+        self.assertIn(candidate["source_excerpt"], page_text)
         self.assertEqual("unverified", candidate["verification_status"])
         self.assertIsNone(candidate["extracted_finding"])
         self.assertIsNone(candidate["researcher_interpretation"])
@@ -142,6 +155,18 @@ class SourceQualificationTests(unittest.TestCase):
             conn.close()
         self.assertIsNone(source)
         self.assertEqual("source_hash_not_in_database", reason)
+
+    def test_malformed_known_hash_is_not_recovered_by_filename(self):
+        record = self.record()
+        record.update({"source_sha256": "not-a-sha256", "source_id": "", "source_hash_present": True, "source_hash_invalid": True})
+        conn = sqlite3.connect(self.db)
+        conn.row_factory = sqlite3.Row
+        try:
+            source, reason = extractor.resolve_source(conn, record)
+        finally:
+            conn.close()
+        self.assertIsNone(source)
+        self.assertEqual("source_hash_invalid", reason)
 
     def test_review_required_is_excluded_without_opt_in(self):
         conn = sqlite3.connect(self.db)
@@ -195,6 +220,118 @@ class SourceQualificationTests(unittest.TestCase):
         self.assertEqual(1, len(sources))
         self.assertEqual("paper.pdf", sources[0]["filename"])
         self.assertEqual(self.source_id, sources[0]["source_id"])
+
+    def test_legacy_xml_infers_journal_and_uses_unique_filename_path(self):
+        report = self.root / "legacy.xml"
+        report.write_text("""<JournalCurationReport><Papers>
+          <Paper status="PASS"><Filename>paper.pdf</Filename><FilePath>paper.pdf</FilePath>
+            <YearPass>true</YearPass><JournalTitle>Journal of Testing</JournalTitle></Paper>
+        </Papers></JournalCurationReport>""", encoding="utf-8")
+        audit = extractor.audit_curator_report(report)
+        self.assertEqual(1, audit["summary"]["total_curator_records"])
+        self.assertEqual(1, audit["summary"]["venue_metadata_inferred_count"])
+        self.assertEqual("JOURNAL", audit["selected_sources"][0]["venue_category"])
+        eligible, stats = extractor.qualify_curator_sources(self.db, audit["selected_sources"])
+        self.assertEqual(1, len(eligible))
+        self.assertEqual("legacy_unique_filename_path", eligible[0]["identity_match_method"])
+        self.assertEqual(0, stats["excluded_source_identity_count"])
+
+    def test_legacy_unknown_and_nonjournal_venues_are_not_journal_eligible(self):
+        report = self.root / "legacy_venues.xml"
+        report.write_text("""<JournalCurationReport><Papers>
+          <Paper status="PASS"><Filename>paper.pdf</Filename><YearPass>true</YearPass>
+            <JournalTitle></JournalTitle></Paper>
+          <Paper status="PASS"><Filename>paper.pdf</Filename><YearPass>true</YearPass>
+            <JournalTitle>Conference Proceedings on Testing</JournalTitle></Paper>
+        </Papers></JournalCurationReport>""", encoding="utf-8")
+        audit = extractor.audit_curator_report(report)
+        self.assertEqual([], audit["selected_sources"])
+        counts = {item["reason"] for item in audit["excluded_records"]}
+        self.assertIn("unknown_venue_unclassified", counts)
+        self.assertIn("conference_venue_default_excluded", counts)
+        self.assertEqual(1, audit["summary"]["conference_records_excluded_from_default_evidence"])
+        self.assertEqual(1, audit["summary"]["unknown_venue_records_excluded"])
+        self.assertEqual(1, audit["summary"]["non_journal_sources_require_opt_in"])
+
+    def test_conference_is_evidence_eligible_only_with_explicit_opt_in(self):
+        report = self.root / "conference_opt_in.xml"
+        report.write_text("""<JournalCurationReport><Papers>
+          <Paper status="PASS"><Filename>conference.pdf</Filename><YearPass>true</YearPass>
+            <VenueCategory>CONFERENCE_PROCEEDINGS</VenueCategory>
+            <PublicationType>conference-paper</PublicationType>
+            <ConferenceName>BTW 2025</ConferenceName><ContainerTitle>BTW 2025</ContainerTitle>
+          </Paper>
+        </Papers></JournalCurationReport>""", encoding="utf-8")
+
+        default_audit = extractor.audit_curator_report(report)
+        self.assertEqual([], default_audit["selected_sources"])
+        self.assertEqual(1, default_audit["summary"]["conference_records_excluded_from_default_evidence"])
+        self.assertEqual(1, default_audit["summary"]["non_journal_sources_require_opt_in"])
+
+        opted_in = extractor.audit_curator_report(report, include_non_journal=True)
+        self.assertEqual(1, len(opted_in["selected_sources"]))
+        self.assertEqual("CONFERENCE_PROCEEDINGS", opted_in["selected_sources"][0]["venue_category"])
+        self.assertEqual("BTW 2025", opted_in["selected_sources"][0]["conference_name"])
+        self.assertEqual(1, opted_in["summary"]["non_journal_sources_included_by_opt_in"])
+        self.assertEqual(1, opted_in["summary"]["conference_records_excluded_from_default_evidence"])
+
+    def test_unknown_or_unsupported_raw_venue_stays_excluded_with_opt_in(self):
+        report = self.root / "unknown_venue.xml"
+        report.write_text("""<JournalCurationReport><Papers>
+          <Paper status="PASS"><Filename>unknown.pdf</Filename><YearPass>true</YearPass>
+            <VenueCategory>UNRECOGNIZED_TYPE</VenueCategory></Paper>
+        </Papers></JournalCurationReport>""", encoding="utf-8")
+        audit = extractor.audit_curator_report(report, include_non_journal=True)
+        self.assertEqual([], audit["selected_sources"])
+        self.assertEqual(["UNKNOWN"], list(audit["summary"]["venue_category_counts"]))
+        self.assertEqual(1, audit["summary"]["unknown_venue_records_excluded"])
+
+    def test_thread_count_does_not_change_candidates_or_duplicate_them(self):
+        second_id = "sha256:" + "c" * 64
+        conn = sqlite3.connect(self.db)
+        conn.execute(
+            "INSERT INTO sources VALUES(?,?,?,?,?,?,?)",
+            (second_id, "c" * 64, "paper2.pdf", "paper2.pdf", "pass", "candidate", "{}"),
+        )
+        conn.execute(
+            "INSERT INTO pages VALUES(?,?,?)",
+            (second_id, 1, "Soft sensors estimate air temperature from independent meteorological variables. "
+             "The paper evaluates the model using a held-out validation dataset."),
+        )
+        conn.commit()
+        conn.close()
+        second = self.record()
+        second.update({"filename": "paper2.pdf", "file_path": "paper2.pdf", "source_sha256": "c" * 64, "source_id": second_id})
+        one, errors_one = extractor.run_extraction(
+            self.db, [self.record(), second], self.profile(), workers=1,
+            checkpoint_path=self.root / "workers1.jsonl",
+        )
+        two, errors_two = extractor.run_extraction(
+            self.db, [self.record(), second], self.profile(), workers=2,
+            checkpoint_path=self.root / "workers2.jsonl",
+        )
+        self.assertEqual([], errors_one)
+        self.assertEqual([], errors_two)
+        one_ids = [item["candidate_id"] for item in one]
+        two_ids = [item["candidate_id"] for item in two]
+        self.assertEqual(one_ids, two_ids)
+        self.assertEqual(len(two_ids), len(set(two_ids)))
+
+    def test_zero_candidate_counts_keep_all_profile_categories(self):
+        output = extractor.write_outputs(
+            [], [], self.root, "zero", 2,
+            {"profile_name": "test", "categories": [
+                {"category_id": "soft_sensor_architecture"},
+                {"category_id": "sensor_fault_diagnosis"},
+            ]},
+            eligible_source_count=1,
+            audit_summary={"total_curator_records": 1},
+            sources_processed_count=1,
+        )
+        summary = json.loads(output["summary"].read_text(encoding="utf-8"))
+        self.assertEqual(0, summary["candidate_count"])
+        self.assertEqual({"soft_sensor_architecture": 0, "sensor_fault_diagnosis": 0}, summary["candidate_counts_by_category"])
+        self.assertEqual(1, summary["sources_processed_without_candidates"])
 
 
 if __name__ == "__main__":

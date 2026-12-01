@@ -1,0 +1,1147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<JournalCurationReport>
+  <Metadata>
+    <GeneratedAt>2026-11-30T02:56:46</GeneratedAt>
+    <YearRange>2022-2026</YearRange>
+    <MinQuartile>Q4</MinQuartile>
+  </Metadata>
+  <Summary>
+    <TotalScanned>39</TotalScanned>
+    <TotalPassed>0</TotalPassed>
+    <TotalFailed>39</TotalFailed>
+    <TotalVisualsExtracted>0</TotalVisualsExtracted>
+  </Summary>
+  <Papers>
+    <Paper status="FAIL">
+      <Filename>764712458-A-Review-on-Soft-Sensors-for-Monitoring-Control-and-Optimization-of-Industrial-Processes.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\764712458-A-Review-on-Soft-Sensors-for-Monitoring-Control-and-Optimization-of-Industrial-Processes.pdf</FilePath>
+      <Title>A Review on Soft Sensors for Monitoring, Control, and Optimization of Industrial Processes</Title>
+      <Authors>Jiang Yuchen; Yin Shen; Dong Jingwei; Kaynak Okyay</Authors>
+      <Year>2021</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>false</YearPass>
+      <DOI>10.1109/jsen.2020.3033153</DOI>
+      <JournalTitle>IEEE Sensors Journal</JournalTitle>
+      <Publisher>Institute of Electrical and Electronics Engineers (IEEE)</Publisher>
+      <ISSNs>1530-437X, 1558-1748, 2379-9153</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Year 2021 outside [2022-2026]; Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>A hybrid neural network-first principles approach for modeling of cell metabolism.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\A hybrid neural network-first principles approach for modeling of cell metabolism.pdf</FilePath>
+      <Title>PII: 0098-1354(95)00190-5</Title>
+      <Authors/>
+      <Year>2003</Year>
+      <YearSource>pdf_meta:creationDate</YearSource>
+      <YearPass>false</YearPass>
+      <DOI/>
+      <JournalTitle/>
+      <Publisher>Elsevier</Publisher>
+      <ISSNs/>
+      <MetadataSource>local_pdf</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Year 2003 outside [2022-2026]; Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>A Method for Fault Detection and Diagnostics in Ventilation Units Using Virtual Sensors.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\A Method for Fault Detection and Diagnostics in Ventilation Units Using Virtual Sensors.pdf</FilePath>
+      <Title>A Method for Fault Detection and Diagnostics in Ventilation Units Using Virtual Sensors</Title>
+      <Authors>Mattera Claudio Giovanni; Quevedo Joseba; Escobet Teresa; Shaker Hamid Reza; Jradi Muhyiddine</Authors>
+      <Year>2018</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>false</YearPass>
+      <DOI>10.3390/s18113931</DOI>
+      <JournalTitle>Sensors</JournalTitle>
+      <Publisher>MDPI AG</Publisher>
+      <ISSNs>1424-8220, 6550-9676</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Year 2018 outside [2022-2026]; Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>A physics-informed graph convolutional network for bearing fault diagnosis via dynamic constraint.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\A physics-informed graph convolutional network for bearing fault diagnosis via dynamic constraint.pdf</FilePath>
+      <Title>A physics-informed graph convolutional network for bearing fault diagnosis via dynamic constraint-guided feature learning</Title>
+      <Authors>Ma Zhiyuan; Liu Chang; He Feifei; Yang Gang</Authors>
+      <Year>2026</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>true</YearPass>
+      <DOI>10.1088/2631-8695/ae5166</DOI>
+      <JournalTitle>Engineering Research Express</JournalTitle>
+      <Publisher>IOP Publishing</Publisher>
+      <ISSNs>2631-8695</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>An Anomaly Detection Approach Based on Isolation Forest Algorithm for Streaming Data using Sliding Window.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\An Anomaly Detection Approach Based on Isolation Forest Algorithm for Streaming Data using Sliding Window.pdf</FilePath>
+      <Title>An Anomaly Detection Approach Based on Isolation Forest Algorithm for Streaming Data using Sliding Window</Title>
+      <Authors>Ding Zhiguo; Fei Minrui</Authors>
+      <Year>2013</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>false</YearPass>
+      <DOI>10.3182/20130902-3-cn-3020.00044</DOI>
+      <JournalTitle>IFAC Proceedings Volumes</JournalTitle>
+      <Publisher>Elsevier BV</Publisher>
+      <ISSNs>1474-6670</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Year 2013 outside [2022-2026]; Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Bischof &amp; Kraus (2025), Multi-Objective Loss Balancing for Physics-Informed Deep Learning.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Bischof &amp; Kraus (2025), Multi-Objective Loss Balancing for Physics-Informed Deep Learning.pdf</FilePath>
+      <Title>Multi-Objective Loss Balancing for Physics-Informed Deep Learning</Title>
+      <Authors>Bischof Rafael; Kraus Michael A.</Authors>
+      <Year>2025</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>true</YearPass>
+      <DOI>10.1016/j.cma.2025.117914</DOI>
+      <JournalTitle>Computer Methods in Applied Mechanics and Engineering</JournalTitle>
+      <Publisher>Elsevier BV</Publisher>
+      <ISSNs>0045-7825</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Consistency-regularized-label-aware contrastive learning with uncertainty-aware periodic pseudo-labeling for machinery fault diagnosis under limited labeled data.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Consistency-regularized-label-aware contrastive learning with uncertainty-aware periodic pseudo-labeling for machinery fault diagnosis under limited labeled data.pdf</FilePath>
+      <Title>Consistency-regularized-label-aware contrastive learning with uncertainty-aware periodic pseudo-labeling for machinery fault diagnosis under limited labeled data</Title>
+      <Authors>Ahmad Hassaan; Cheng Wei; Wang Wentao; Zhang Shou; Nie Zelin; et al.</Authors>
+      <Year>2025</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>true</YearPass>
+      <DOI>10.1016/j.aei.2025.103656</DOI>
+      <JournalTitle>Advanced Engineering Informatics</JournalTitle>
+      <Publisher>Elsevier BV</Publisher>
+      <ISSNs>1474-0346</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Darvishi et al. (2023), A Machine-Learning Architecture for Sensor Fault Detection, Isolation, and Accommodation in Digital Twins.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Darvishi et al. (2023), A Machine-Learning Architecture for Sensor Fault Detection, Isolation, and Accommodation in Digital Twins.pdf</FilePath>
+      <Title>A Machine-Learning Architecture for Sensor Fault Detection, Isolation, and Accommodation in Digital Twins</Title>
+      <Authors>Darvishi Hossein; Ciuonzo Domenico; Rossi Pierluigi Salvo</Authors>
+      <Year>2023</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>true</YearPass>
+      <DOI>10.1109/jsen.2022.3227713</DOI>
+      <JournalTitle>IEEE Sensors Journal</JournalTitle>
+      <Publisher>Institute of Electrical and Electronics Engineers (IEEE)</Publisher>
+      <ISSNs>1530-437X, 1558-1748, 2379-9153</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Data-drivenSoftSensorsintheprocessindustry.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Data-drivenSoftSensorsintheprocessindustry.pdf</FilePath>
+      <Title>Data-driven Soft Sensors in the process industry</Title>
+      <Authors>Kadlec Petr; Gabrys Bogdan; Strandt Sibylle</Authors>
+      <Year>2009</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>false</YearPass>
+      <DOI>10.1016/j.compchemeng.2008.12.012</DOI>
+      <JournalTitle>Computers &amp;amp; Chemical Engineering</JournalTitle>
+      <Publisher>Elsevier BV</Publisher>
+      <ISSNs>0098-1354</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Year 2009 outside [2022-2026]; Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Developing machine learning models for relative humidity prediction in air-based energy systems and environmental management applications.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Developing machine learning models for relative humidity prediction in air-based energy systems and environmental management applications.pdf</FilePath>
+      <Title>Developing machine learning models for relative humidity prediction in air-based energy systems and environmental management applications</Title>
+      <Authors>Qadeer Kinza; Ahmad Ashfaq; Qyyum Muhammad Abdul; Nizami Abdul-Sattar; Lee Moonyong</Authors>
+      <Year>2021</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>false</YearPass>
+      <DOI>10.1016/j.jenvman.2021.112736</DOI>
+      <JournalTitle>Journal of Environmental Management</JournalTitle>
+      <Publisher>Elsevier BV</Publisher>
+      <ISSNs>0301-4797</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Year 2021 outside [2022-2026]; Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Estimate of The Dynamical Change of Air TemperAture, Relative Humidity and Dew Point TemperaTure for Some Selected Station in Iraq.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Estimate of The Dynamical Change of Air TemperAture, Relative Humidity and Dew Point TemperaTure for Some Selected Station in Iraq.pdf</FilePath>
+      <Title>Estimate of The Dynamical Change of Air TemperAture, Relative Humidity and Dew Point TemperaTure for Some Selected Station in Iraq</Title>
+      <Authors>Nassif Wedyan G.; Jaber Sundus H.; Naif Salwa S.; Al-Taai Osama T.</Authors>
+      <Year>2021</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>false</YearPass>
+      <DOI>10.1088/1755-1315/910/1/012010</DOI>
+      <JournalTitle>IOP Conference Series: Earth and Environmental Science</JournalTitle>
+      <Publisher>IOP Publishing</Publisher>
+      <ISSNs>1755-1307, 1755-1315, 1980-2017, 1988-2018</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Year 2021 outside [2022-2026]; Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>ESTIMATING DIURNAL PATTERNS OF LAND SURFACE TEMPERATURE USING.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\ESTIMATING DIURNAL PATTERNS OF LAND SURFACE TEMPERATURE USING.pdf</FilePath>
+      <Title>ESTIMATING DIURNAL PATTERNS OF LAND SURFACE TEMPERATURE USING</Title>
+      <Authors/>
+      <Year>2026</Year>
+      <YearSource>pdf_meta:creationDate</YearSource>
+      <YearPass>true</YearPass>
+      <DOI/>
+      <JournalTitle/>
+      <Publisher/>
+      <ISSNs/>
+      <MetadataSource>local_pdf</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Exact variable-length anomaly detection algorithm for univariate and multivariate time series.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Exact variable-length anomaly detection algorithm for univariate and multivariate time series.pdf</FilePath>
+      <Title>Exact variable-length anomaly detection algorithm for univariate and multivariate time series</Title>
+      <Authors>Wang Xing; Lin Jessica; Patel Nital; Braun Martin</Authors>
+      <Year>2018</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>false</YearPass>
+      <DOI>10.1007/s10618-018-0569-7</DOI>
+      <JournalTitle>Data Mining and Knowledge Discovery</JournalTitle>
+      <Publisher>Springer Science and Business Media LLC</Publisher>
+      <ISSNs>1384-5810, 1573-756X</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Year 2018 outside [2022-2026]; Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Fast, Parameter-free Time Series Anomaly Detection.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Fast, Parameter-free Time Series Anomaly Detection.pdf</FilePath>
+      <Title>Fast, Parameter free Time Series Anomaly Detection</Title>
+      <Authors/>
+      <Year>2025</Year>
+      <YearSource>pdf_meta:creationDate</YearSource>
+      <YearPass>true</YearPass>
+      <DOI>10.18420/BTW2025-21</DOI>
+      <JournalTitle/>
+      <Publisher/>
+      <ISSNs>0009-0008, 1966-0793, 0000-0003, 4286-3448, 1344-3663</ISSNs>
+      <MetadataSource>local_pdf</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Gray-box Soft Sensors in Process Industry_Current Practice, and Future Prospects in Era of Big Data.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Gray-box Soft Sensors in Process Industry_Current Practice, and Future Prospects in Era of Big Data.pdf</FilePath>
+      <Title>Gray-box Soft Sensors in Process Industry: Current Practice, and Future Prospects in Era of Big Data</Title>
+      <Authors>Ahmad Iftikhar; Ayub Ahsan; Kano Manabu; Cheema Izzat Iqbal</Authors>
+      <Year>2020</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>false</YearPass>
+      <DOI>10.3390/pr8020243</DOI>
+      <JournalTitle>Processes</JournalTitle>
+      <Publisher>MDPI AG</Publisher>
+      <ISSNs>2227-9717</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Year 2020 outside [2022-2026]; Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Jiang et al. (2021), A Review on Soft Sensors for Monitoring, Control, and Optimization of Industrial Processes.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Jiang et al. (2021), A Review on Soft Sensors for Monitoring, Control, and Optimization of Industrial Processes.pdf</FilePath>
+      <Title>A Review on Soft Sensors for Monitoring, Control, and Optimization of Industrial Processes</Title>
+      <Authors>Jiang Yuchen; Yin Shen; Dong Jingwei; Kaynak Okyay</Authors>
+      <Year>2021</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>false</YearPass>
+      <DOI>10.1109/jsen.2020.3033153</DOI>
+      <JournalTitle>IEEE Sensors Journal</JournalTitle>
+      <Publisher>Institute of Electrical and Electronics Engineers (IEEE)</Publisher>
+      <ISSNs>1530-437X, 1558-1748, 2379-9153</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Year 2021 outside [2022-2026]; Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Karniadakis et al. (2021), Physics-Informed Machine Learning.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Karniadakis et al. (2021), Physics-Informed Machine Learning.pdf</FilePath>
+      <Title>Physics-informed machine learning</Title>
+      <Authors>Karniadakis George Em; Kevrekidis Ioannis G.; Lu Lu; Perdikaris Paris; Wang Sifan; et al.</Authors>
+      <Year>2021</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>false</YearPass>
+      <DOI>10.1038/s42254-021-00314-5</DOI>
+      <JournalTitle>Nature Reviews Physics</JournalTitle>
+      <Publisher>Springer Science and Business Media LLC</Publisher>
+      <ISSNs>2522-5820</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Year 2021 outside [2022-2026]; Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Koutsoyiannis (2012), Clausius-Clapeyron Equation and Saturation Vapour Pressure_Simple Theory Reconciled with Practice.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Koutsoyiannis (2012), Clausius-Clapeyron Equation and Saturation Vapour Pressure_Simple Theory Reconciled with Practice.pdf</FilePath>
+      <Title>Corrigendum: Clausius–Clapeyron equation and saturation vapour pressure: simple theory reconciled with practice</Title>
+      <Authors>Koutsoyiannis Demetris</Authors>
+      <Year>2012</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>false</YearPass>
+      <DOI>10.1088/0143-0807/33/4/1021</DOI>
+      <JournalTitle>European Journal of Physics</JournalTitle>
+      <Publisher>IOP Publishing</Publisher>
+      <ISSNs>0143-0807, 1361-6404</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Year 2012 outside [2022-2026]; Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Kriging-based approach to predict missing air temperature data.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Kriging-based approach to predict missing air temperature data.pdf</FilePath>
+      <Title>Kriging-based approach to predict missing air temperature data</Title>
+      <Authors>Shtiliyanova Anastasiya; Bellocchi Gianni; Borras David; Eza Ulrich; Martin Raphaël; et al.</Authors>
+      <Year>2017</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>false</YearPass>
+      <DOI>10.1016/j.compag.2017.09.033</DOI>
+      <JournalTitle>Computers and Electronics in Agriculture</JournalTitle>
+      <Publisher>Elsevier BV</Publisher>
+      <ISSNs>0168-1699</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Year 2017 outside [2022-2026]; Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>New Equations for Computing Vapor Pressure and Enhancement Factor.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\New Equations for Computing Vapor Pressure and Enhancement Factor.pdf</FilePath>
+      <Title>New Equations for Computing Vapor Pressure and Enhancement Factor</Title>
+      <Authors>Buck Arden L.</Authors>
+      <Year>1981</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>false</YearPass>
+      <DOI>10.1175/1520-0450(1981)020&lt;1527:nefcvp&gt;2.0.co;2</DOI>
+      <JournalTitle>Journal of Applied Meteorology</JournalTitle>
+      <Publisher>American Meteorological Society</Publisher>
+      <ISSNs>0021-8952</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Year 1981 outside [2022-2026]; Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Numerical calculation of psychrometric properties on a calculator.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Numerical calculation of psychrometric properties on a calculator.pdf</FilePath>
+      <Title>PII: S0360-1323(01)00032-4</Title>
+      <Authors/>
+      <Year>2002</Year>
+      <YearSource>pdf_meta:creationDate</YearSource>
+      <YearPass>false</YearPass>
+      <DOI/>
+      <JournalTitle/>
+      <Publisher>Elsevier</Publisher>
+      <ISSNs>0360-1323</ISSNs>
+      <MetadataSource>local_pdf</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Year 2002 outside [2022-2026]; Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Physics-Constrained Deep Learning Postprocessing of Temperature and Humidity.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Physics-Constrained Deep Learning Postprocessing of Temperature and Humidity.pdf</FilePath>
+      <Title>AIESD220089_proof.pdf</Title>
+      <Authors/>
+      <Year>2023</Year>
+      <YearSource>pdf_meta:creationDate</YearSource>
+      <YearPass>true</YearPass>
+      <DOI>10.1175/AIES-D</DOI>
+      <JournalTitle/>
+      <Publisher>American Meteorological Society</Publisher>
+      <ISSNs/>
+      <MetadataSource>local_pdf</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Physics-guided data quality control and imputation for temperature-coupled bridge crack-width time series via a constrained temporal convolutional network.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Physics-guided data quality control and imputation for temperature-coupled bridge crack-width time series via a constrained temporal convolutional network.pdf</FilePath>
+      <Title>Physics-guided data quality control and imputation for temperature-coupled bridge crack-width time series via a constrained temporal convolutional network</Title>
+      <Authors>Fan Congcong; Ding Youliang; Yang Kang</Authors>
+      <Year>2026</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>true</YearPass>
+      <DOI>10.1016/j.engappai.2026.114784</DOI>
+      <JournalTitle>Engineering Applications of Artificial Intelligence</JournalTitle>
+      <Publisher>Elsevier BV</Publisher>
+      <ISSNs>0952-1976</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Physics-guided machine learning approach for reconstructing air temperature in warm permafrost on the Qinghai‒Xizang Plateau.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Physics-guided machine learning approach for reconstructing air temperature in warm permafrost on the Qinghai‒Xizang Plateau.pdf</FilePath>
+      <Title>Physics-guided machine learning approach for reconstructing air temperature in warm permafrost on the Qinghai‒Xizang Plateau</Title>
+      <Authors>Peng Chen-Yang; Luo Dong-Liang; Sheng Yu; Wu Ji-Chun; Liu Jia; et al.</Authors>
+      <Year>2026</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>true</YearPass>
+      <DOI>10.1016/j.accre.2026.04.013</DOI>
+      <JournalTitle>Advances in Climate Change Research</JournalTitle>
+      <Publisher>Elsevier BV</Publisher>
+      <ISSNs>1674-9278</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Physics-Informed deep Autoencoder for fault detection in New-Design systems.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Physics-Informed deep Autoencoder for fault detection in New-Design systems.pdf</FilePath>
+      <Title>Physics-Informed deep Autoencoder for fault detection in New-Design systems</Title>
+      <Authors>Lai Chenyang; Baraldi Piero; Zio Enrico</Authors>
+      <Year>2024</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>true</YearPass>
+      <DOI>10.1016/j.ymssp.2024.111420</DOI>
+      <JournalTitle>Mechanical Systems and Signal Processing</JournalTitle>
+      <Publisher>Elsevier BV</Publisher>
+      <ISSNs>0888-3270</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Physics-informed gated recurrent graph attention unit network for anomaly detection in industrial cyber-physical systems.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Physics-informed gated recurrent graph attention unit network for anomaly detection in industrial cyber-physical systems.pdf</FilePath>
+      <Title>Physics-informed gated recurrent graph attention unit network for anomaly detection in industrial cyber-physical systems</Title>
+      <Authors>Wu Weiqiang; Song Chunyue; Zhao Jun; Xu Zuhua</Authors>
+      <Year>2023</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>true</YearPass>
+      <DOI>10.1016/j.ins.2023.01.136</DOI>
+      <JournalTitle>Information Sciences</JournalTitle>
+      <Publisher>Elsevier BV</Publisher>
+      <ISSNs>0020-0255</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Physics-informed neural networks and variants in weather and hydrological modeling a systematic review.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Physics-informed neural networks and variants in weather and hydrological modeling a systematic review.pdf</FilePath>
+      <Title>Physics-informed neural networks and variants in weather and hydrological modeling: a systematic review</Title>
+      <Authors>Waqas Muhammad; Kim Sang Min</Authors>
+      <Year>2026</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>true</YearPass>
+      <DOI>10.1016/j.nhres.2026.07.003</DOI>
+      <JournalTitle>Natural Hazards Research</JournalTitle>
+      <Publisher>Elsevier BV</Publisher>
+      <ISSNs>2666-5921</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Physics-informed neural networks for high-resolution weather reconstruction from sparse weather stations.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Physics-informed neural networks for high-resolution weather reconstruction from sparse weather stations.pdf</FilePath>
+      <Title>Physics-informed neural networks for high-resolution weather reconstruction from sparse weather stations</Title>
+      <Authors>Moreno Soto Álvaro; Cervantes Alejandro; Soler Manuel</Authors>
+      <Year>2024</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>true</YearPass>
+      <DOI>10.12688/openreseurope.17388.1</DOI>
+      <JournalTitle>Open Research Europe</JournalTitle>
+      <Publisher>CERN</Publisher>
+      <ISSNs>2732-5121</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Physics-informed neural networks_A deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Physics-informed neural networks_A deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations.pdf</FilePath>
+      <Title>Physics-informed neural networks: A deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations</Title>
+      <Authors>Raissi M.; Perdikaris P.; Karniadakis G.E.</Authors>
+      <Year>2019</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>false</YearPass>
+      <DOI>10.1016/j.jcp.2018.10.045</DOI>
+      <JournalTitle>Journal of Computational Physics</JournalTitle>
+      <Publisher>Elsevier BV</Publisher>
+      <ISSNs>0021-9991</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Year 2019 outside [2022-2026]; Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Proposal for using daily thermal amplitude to estimate reference evapotranspiration without relative humidity.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Proposal for using daily thermal amplitude to estimate reference evapotranspiration without relative humidity.pdf</FilePath>
+      <Title>Proposal for using daily thermal amplitude to estimate reference evapotranspiration without relative humidity</Title>
+      <Authors>Pessotti Moro Iulo; Sara Zanetti Sidney; Avelino Cecílio Roberto; Eduardo Macedo Pezzopane José</Authors>
+      <Year>2026</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>true</YearPass>
+      <DOI>10.1016/j.jhydrol.2026.136484</DOI>
+      <JournalTitle>Journal of Hydrology</JournalTitle>
+      <Publisher>Elsevier BV</Publisher>
+      <ISSNs>0022-1694</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Research_and_Application_on_Anomaly_Detection_of_Dynamic_Baseline_Performance_Time_Series_Data_Based_on_Machine_Learning.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Research_and_Application_on_Anomaly_Detection_of_Dynamic_Baseline_Performance_Time_Series_Data_Based_on_Machine_Learning.pdf</FilePath>
+      <Title>Research and Application on Anomaly Detection of Dynamic Baseline Performance Time Series Data Based on Machine Learning</Title>
+      <Authors>Song Ningxi; Li Wencui; Liu Boyu; Zhang Jing; Niu Binbin; et al.</Authors>
+      <Year>2023</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>true</YearPass>
+      <DOI>10.1109/icipca59209.2023.10257885</DOI>
+      <JournalTitle>2023 IEEE International Conference on Image Processing and Computer Applications (ICIPCA)</JournalTitle>
+      <Publisher>IEEE</Publisher>
+      <ISSNs>3503-1467</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Sensor Fault Diagnosis, Isolation, and Accommodation for Heating, Ventilating, and Air Conditioning Systems Based on Soft Sensor.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Sensor Fault Diagnosis, Isolation, and Accommodation for Heating, Ventilating, and Air Conditioning Systems Based on Soft Sensor.pdf</FilePath>
+      <Title>Sensor Fault Diagnosis, Isolation, and Accommodation for Heating, Ventilating, and Air Conditioning Systems Based on Soft Sensor</Title>
+      <Authors>Nie Lei; Ren Yizhu; Wu Rouhui; Tan Mengying</Authors>
+      <Year>2023</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>true</YearPass>
+      <DOI>10.3390/act12100389</DOI>
+      <JournalTitle>Actuators</JournalTitle>
+      <Publisher>MDPI AG</Publisher>
+      <ISSNs>2076-0825</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Simões-Moreira (1999), A Thermodynamic Formulation of the Psychrometer Constant.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Simões-Moreira (1999), A Thermodynamic Formulation of the Psychrometer Constant.pdf</FilePath>
+      <Title>A thermodynamic formulation of the psychrometer constant</Title>
+      <Authors>Simões-Moreira J R</Authors>
+      <Year>1999</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>false</YearPass>
+      <DOI>10.1088/0957-0233/10/4/008</DOI>
+      <JournalTitle>Measurement Science and Technology</JournalTitle>
+      <Publisher>IOP Publishing</Publisher>
+      <ISSNs>0957-0233, 1361-6501</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Year 1999 outside [2022-2026]; Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Skripsi - Khalisha Haura Zahra.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Skripsi - Khalisha Haura Zahra.pdf</FilePath>
+      <Title>Skripsi   Khalisha Haura Zahra</Title>
+      <Authors/>
+      <Year>2026</Year>
+      <YearSource>pdf_meta:creationDate</YearSource>
+      <YearPass>true</YearPass>
+      <DOI/>
+      <JournalTitle/>
+      <Publisher/>
+      <ISSNs/>
+      <MetadataSource>local_pdf</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Sliding_Window_Online_Anomaly_Detection_for_Dynamic_Systems_with_Unsupervised_Algorithms.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Sliding_Window_Online_Anomaly_Detection_for_Dynamic_Systems_with_Unsupervised_Algorithms.pdf</FilePath>
+      <Title>Sliding Window Online Anomaly Detection for Dynamic Systems with Unsupervised Algorithms</Title>
+      <Authors>Xiao Wang; Xu Zhicheng; Hao Jiarui; He Chenglong; Xu Linfeng; et al.</Authors>
+      <Year>2024</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>true</YearPass>
+      <DOI>10.1109/icairc64177.2024.10900330</DOI>
+      <JournalTitle>2024 4th International Conference on Artificial Intelligence, Robotics, and Communication (ICAIRC)</JournalTitle>
+      <Publisher>IEEE</Publisher>
+      <ISSNs>3315-3122</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>SMOTE_Synthetic Minority Over-sampling Technique.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\SMOTE_Synthetic Minority Over-sampling Technique.pdf</FilePath>
+      <Title>chawla2002.dvi</Title>
+      <Authors/>
+      <Year>2002</Year>
+      <YearSource>pdf_meta:creationDate</YearSource>
+      <YearPass>false</YearPass>
+      <DOI/>
+      <JournalTitle/>
+      <Publisher>Nature</Publisher>
+      <ISSNs/>
+      <MetadataSource>local_pdf</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Year 2002 outside [2022-2026]; Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Temporal–contextual self-supervised time-series learning for automated fault detection and diagnosis of air handling units in buildings.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Temporal–contextual self-supervised time-series learning for automated fault detection and diagnosis of air handling units in buildings.pdf</FilePath>
+      <Title>Temporal–contextual self-supervised time-series learning for automated fault detection and diagnosis of air handling units in buildings</Title>
+      <Authors>Wang Seunghyeon</Authors>
+      <Year>2026</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>true</YearPass>
+      <DOI>10.1016/j.buildenv.2026.114300</DOI>
+      <JournalTitle>Building and Environment</JournalTitle>
+      <Publisher>Elsevier BV</Publisher>
+      <ISSNs>0360-1323</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Understanding and mitigating gradient pathologies in physics-informed neural networks.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Understanding and mitigating gradient pathologies in physics-informed neural networks.pdf</FilePath>
+      <Title>Understanding and Mitigating Gradient Flow Pathologies in Physics-Informed Neural Networks</Title>
+      <Authors>Wang Sifan; Teng Yujun; Perdikaris Paris</Authors>
+      <Year>2021</Year>
+      <YearSource>crossref</YearSource>
+      <YearPass>false</YearPass>
+      <DOI>10.1137/20m1318043</DOI>
+      <JournalTitle>SIAM Journal on Scientific Computing</JournalTitle>
+      <Publisher>Society for Industrial &amp; Applied Mathematics (SIAM)</Publisher>
+      <ISSNs>1064-8275, 1095-7197</ISSNs>
+      <MetadataSource>crossref</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Year 2021 outside [2022-2026]; Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+    <Paper status="FAIL">
+      <Filename>Wicaksana_2022_AWS_ARIMA_MLP.pdf</Filename>
+      <FilePath>C:\Users\Kadal\Documents\Skripsi\01_Literature\source_PDFs\Wicaksana_2022_AWS_ARIMA_MLP.pdf</FilePath>
+      <Title>Paper Title (use style: paper title)</Title>
+      <Authors/>
+      <Year>2023</Year>
+      <YearSource>pdf_meta:creationDate</YearSource>
+      <YearPass>true</YearPass>
+      <DOI/>
+      <JournalTitle/>
+      <Publisher/>
+      <ISSNs>2085-4552</ISSNs>
+      <MetadataSource>local_pdf</MetadataSource>
+      <ScimagoMatched>false</ScimagoMatched>
+      <ScimagoMatchMethod>NOT_FOUND</ScimagoMatchMethod>
+      <ScimagoJournal/>
+      <ScimagoPublisher/>
+      <ScimagoQuartile>UNRANKED</ScimagoQuartile>
+      <QuartilePass>false</QuartilePass>
+      <ScimagoSJR/>
+      <ScimagoHIndex/>
+      <ScimagoURL/>
+      <PublisherInScimago>false</PublisherInScimago>
+      <PublisherQuartileSummary/>
+      <FailReasons>Quartile 'UNRANKED' below min 'Q4' (match=NOT_FOUND)</FailReasons>
+      <VisualsCount>0</VisualsCount>
+      <FiguresFolder/>
+      <ExtractedVisuals/>
+    </Paper>
+  </Papers>
+</JournalCurationReport>

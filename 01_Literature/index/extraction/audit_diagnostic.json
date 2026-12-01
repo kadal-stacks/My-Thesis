@@ -1,0 +1,1274 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-11-27T01:53:47.977672+00:00",
+  "read_only": true,
+  "source_pdfs_opened": false,
+  "heuristic_thresholds": {
+    "low_text_page_chars": 40,
+    "short_notice_total_chars": 1200,
+    "watermark_min_chars": 100,
+    "watermark_ratio": 0.35,
+    "repeated_line_min_occurrences": 3
+  },
+  "summary": {
+    "documents": 39,
+    "pass": 1,
+    "review_required": 0,
+    "fail": 38
+  },
+  "documents": [
+    {
+      "filename": "764712458-A-Review-on-Soft-Sensors-for-Monitoring-Control-and-Optimization-of-Industrial-Processes.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 14,
+      "total_chars": 102240,
+      "substantive_chars": 84038,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=14, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [
+        {
+          "line": "authorized licensed use limited to: indian institute of technology. downloaded on may 26,2024 at 02:45:55 utc from ieee xplore. restrictions apply.",
+          "pages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
+          "occurrences": 14
+        }
+      ],
+      "output_file": "764712458-A-Review-on-Soft-Sensors-for-Monitoring-Control-and-Optimization-of-In__3599845181.jsonl"
+    },
+    {
+      "filename": "A hybrid neural network-first principles approach for modeling of cell metabolism.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 8,
+      "total_chars": 43447,
+      "substantive_chars": 21909,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=8, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [],
+      "output_file": "A_hybrid_neural_network-first_principles_approach_for_modeling_of_cell_metabolis__ddb2546a0a.jsonl"
+    },
+    {
+      "filename": "A Method for Fault Detection and Diagnostics in Ventilation Units Using Virtual Sensors.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 21,
+      "total_chars": 74926,
+      "substantive_chars": 62612,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=21, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [],
+      "output_file": "A_Method_for_Fault_Detection_and_Diagnostics_in_Ventilation_Units_Using_Virtual___744c3ec0e8.jsonl"
+    },
+    {
+      "filename": "A physics-informed graph convolutional network for bearing fault diagnosis via dynamic constraint.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 23,
+      "total_chars": 76457,
+      "substantive_chars": 63247,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=23, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [
+        {
+          "line": "eng. res. express 8 (2026) 065524 z ma et al",
+          "pages": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "occurrences": 21
+        }
+      ],
+      "output_file": "A_physics-informed_graph_convolutional_network_for_bearing_fault_diagnosis_via_d__19bebf6274.jsonl"
+    },
+    {
+      "filename": "An Anomaly Detection Approach Based on Isolation Forest Algorithm for Streaming Data using Sliding Window.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 6,
+      "total_chars": 43335,
+      "substantive_chars": 30894,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=6, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [
+        {
+          "line": "september 2-4, 2013. chengdu, china",
+          "pages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "occurrences": 6
+        }
+      ],
+      "output_file": "An_Anomaly_Detection_Approach_Based_on_Isolation_Forest_Algorithm_for_Streaming___f296451d5d.jsonl"
+    },
+    {
+      "filename": "Bischof & Kraus (2025), Multi-Objective Loss Balancing for Physics-Informed Deep Learning.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 28,
+      "total_chars": 131448,
+      "substantive_chars": 101254,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=28, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [
+        {
+          "line": "r. bischof and m.a. kraus computer methods in applied mechanics and engineering 439 (2025) 117914",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28
+          ],
+          "occurrences": 27
+        }
+      ],
+      "output_file": "Bischof_Kraus_2025_Multi-Objective_Loss_Balancing_for_Physics-Informed_Deep_Lear__036488f242.jsonl"
+    },
+    {
+      "filename": "Consistency-regularized-label-aware contrastive learning with uncertainty-aware periodic pseudo-labeling for machinery fault diagnosis under limited labeled data.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 20,
+      "total_chars": 128464,
+      "substantive_chars": 92503,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=20, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [
+        {
+          "line": "h. ahmad et al. advanced engineering informatics 68 (2025) 103656",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "occurrences": 19
+        }
+      ],
+      "output_file": "Consistency-regularized-label-aware_contrastive_learning_with_uncertainty-aware___7d78936df0.jsonl"
+    },
+    {
+      "filename": "Darvishi et al. (2023), A Machine-Learning Architecture for Sensor Fault Detection, Isolation, and Accommodation in Digital Twins.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 17,
+      "total_chars": 120691,
+      "substantive_chars": 84360,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=17, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [],
+      "output_file": "Darvishi_et_al._2023_A_Machine-Learning_Architecture_for_Sensor_Fault_Detection___7d26b58a85.jsonl"
+    },
+    {
+      "filename": "Data-drivenSoftSensorsintheprocessindustry.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 20,
+      "total_chars": 178561,
+      "substantive_chars": 147550,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=20, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [],
+      "output_file": "Data-drivenSoftSensorsintheprocessindustry__30dc211c36.jsonl"
+    },
+    {
+      "filename": "Developing machine learning models for relative humidity prediction in air-based energy systems and environmental management applications.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 10,
+      "total_chars": 63240,
+      "substantive_chars": 44911,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=10, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [
+        {
+          "line": "k. qadeer et al. journal of environmental management 292 (2021) 112736",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "occurrences": 9
+        }
+      ],
+      "output_file": "Developing_machine_learning_models_for_relative_humidity_prediction_in_air-based__1cae5ef193.jsonl"
+    },
+    {
+      "filename": "Estimate of The Dynamical Change of Air TemperAture, Relative Humidity and Dew Point TemperaTure for Some Selected Station in Iraq.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 10,
+      "total_chars": 53264,
+      "substantive_chars": 26527,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=10, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [
+        {
+          "line": "fourth international conference for agricultural and sustainability sciences iop publishing",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "occurrences": 9
+        },
+        {
+          "line": "iop conf. series: earth and environmental science 910 (2021) 012010 doi:10.1088/1755-1315/910/1/012010",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "occurrences": 9
+        }
+      ],
+      "output_file": "Estimate_of_The_Dynamical_Change_of_Air_TemperAture_Relative_Humidity_and_Dew_Po__c5acfa8ded.jsonl"
+    },
+    {
+      "filename": "ESTIMATING DIURNAL PATTERNS OF LAND SURFACE TEMPERATURE USING.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 46,
+      "total_chars": 84927,
+      "substantive_chars": 77632,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=46, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [],
+      "output_file": "ESTIMATING_DIURNAL_PATTERNS_OF_LAND_SURFACE_TEMPERATURE_USING__e87070111c.jsonl"
+    },
+    {
+      "filename": "Exact variable-length anomaly detection algorithm for univariate and multivariate time series.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 39,
+      "total_chars": 100834,
+      "substantive_chars": 95468,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=39, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [],
+      "output_file": "Exact_variable-length_anomaly_detection_algorithm_for_univariate_and_multivariat__e9b014b454.jsonl"
+    },
+    {
+      "filename": "Fast, Parameter-free Time Series Anomaly Detection.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 22,
+      "total_chars": 67787,
+      "substantive_chars": 58621,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=22, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [],
+      "output_file": "Fast_Parameter-free_Time_Series_Anomaly_Detection__2f97827caa.jsonl"
+    },
+    {
+      "filename": "Gray-box Soft Sensors in Process Industry_Current Practice, and Future Prospects in Era of Big Data.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 20,
+      "total_chars": 76005,
+      "substantive_chars": 64460,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=20, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [],
+      "output_file": "Gray-box_Soft_Sensors_in_Process_Industry_Current_Practice_and_Future_Prospects___8341d6f148.jsonl"
+    },
+    {
+      "filename": "Jiang et al. (2021), A Review on Soft Sensors for Monitoring, Control, and Optimization of Industrial Processes.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 1,
+      "total_chars": 344,
+      "substantive_chars": 266,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=1, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [
+        "notice_dominated_short_document"
+      ],
+      "repeated_lines": [],
+      "output_file": "Jiang_et_al._2021_A_Review_on_Soft_Sensors_for_Monitoring_Control_and_Optimizati__d8b2ada673.jsonl"
+    },
+    {
+      "filename": "Karniadakis et al. (2021), Physics-Informed Machine Learning.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 19,
+      "total_chars": 178777,
+      "substantive_chars": 127413,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=19, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [
+        {
+          "line": "nature reviews | physics",
+          "pages": [
+            1,
+            3,
+            5,
+            7,
+            9,
+            11,
+            13,
+            15,
+            17,
+            19
+          ],
+          "occurrences": 10
+        },
+        {
+          "line": "www.nature.com/natrevphys",
+          "pages": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16,
+            18
+          ],
+          "occurrences": 9
+        }
+      ],
+      "output_file": "Karniadakis_et_al._2021_Physics-Informed_Machine_Learning__6408f159bf.jsonl"
+    },
+    {
+      "filename": "Koutsoyiannis (2012), Clausius-Clapeyron Equation and Saturation Vapour Pressure_Simple Theory Reconciled with Practice.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 10,
+      "total_chars": 33304,
+      "substantive_chars": 25953,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=10, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [],
+      "output_file": "Koutsoyiannis_2012_Clausius-Clapeyron_Equation_and_Saturation_Vapour_Pressure_Si__266d85cb3d.jsonl"
+    },
+    {
+      "filename": "Kriging-based approach to predict missing air temperature data.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 10,
+      "total_chars": 84972,
+      "substantive_chars": 62429,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=10, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [
+        {
+          "line": "a. shtiliyanova et al. computers and electronics in agriculture 142 (2017) 440–449",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "occurrences": 9
+        }
+      ],
+      "output_file": "Kriging-based_approach_to_predict_missing_air_temperature_data__475ed08fc3.jsonl"
+    },
+    {
+      "filename": "New Equations for Computing Vapor Pressure and Enhancement Factor.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 6,
+      "total_chars": 300,
+      "substantive_chars": 0,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=6, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [
+        "notice_dominated_short_document",
+        "watermark_dominated_document"
+      ],
+      "repeated_lines": [
+        {
+          "line": "unauthenticated | downloaded 11/22/26 07:13 am utc",
+          "pages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "occurrences": 6
+        }
+      ],
+      "output_file": "New_Equations_for_Computing_Vapor_Pressure_and_Enhancement_Factor__867e16f6a3.jsonl"
+    },
+    {
+      "filename": "Numerical calculation of psychrometric properties on a calculator.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 5,
+      "total_chars": 23139,
+      "substantive_chars": 13309,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=5, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [],
+      "output_file": "Numerical_calculation_of_psychrometric_properties_on_a_calculator__44820bc455.jsonl"
+    },
+    {
+      "filename": "Physics-Constrained Deep Learning Postprocessing of Temperature and Humidity.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 10,
+      "total_chars": 66522,
+      "substantive_chars": 47000,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=10, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [
+        {
+          "line": "unauthenticated | downloaded 11/22/26 07:28 am utc",
+          "pages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "occurrences": 10
+        }
+      ],
+      "output_file": "Physics-Constrained_Deep_Learning_Postprocessing_of_Temperature_and_Humidity__dc03ad040b.jsonl"
+    },
+    {
+      "filename": "Physics-guided data quality control and imputation for temperature-coupled bridge crack-width time series via a constrained temporal convolutional network.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 20,
+      "total_chars": 123496,
+      "substantive_chars": 95592,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=20, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [
+        {
+          "line": "c. fan et al. engineering applications of artiϧcial intelligence 176 (2026) 114784",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "occurrences": 19
+        }
+      ],
+      "output_file": "Physics-guided_data_quality_control_and_imputation_for_temperature-coupled_bridg__db8b1e3637.jsonl"
+    },
+    {
+      "filename": "Physics-guided machine learning approach for reconstructing air temperature in warm permafrost on the Qinghai‒Xizang Plateau.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 15,
+      "total_chars": 76480,
+      "substantive_chars": 63056,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=15, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [],
+      "output_file": "Physics-guided_machine_learning_approach_for_reconstructing_air_temperature_in_w__2827af8d3e.jsonl"
+    },
+    {
+      "filename": "Physics-Informed deep Autoencoder for fault detection in New-Design systems.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 20,
+      "total_chars": 77982,
+      "substantive_chars": 62537,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=20, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [
+        {
+          "line": "c. lai et al. mechanical systems and signal processing 215 (2024) 111420",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "occurrences": 19
+        }
+      ],
+      "output_file": "Physics-Informed_deep_Autoencoder_for_fault_detection_in_New-Design_systems__2ff8d0b1c8.jsonl"
+    },
+    {
+      "filename": "Physics-informed gated recurrent graph attention unit network for anomaly detection in industrial cyber-physical systems.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 16,
+      "total_chars": 74009,
+      "substantive_chars": 64387,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=16, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [
+        {
+          "line": "w. wu, c. song, j. zhao et al. information sciences 629 (2023) 618–633",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ],
+          "occurrences": 15
+        }
+      ],
+      "output_file": "Physics-informed_gated_recurrent_graph_attention_unit_network_for_anomaly_detect__4fac98ef15.jsonl"
+    },
+    {
+      "filename": "Physics-informed neural networks and variants in weather and hydrological modeling a systematic review.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 37,
+      "total_chars": 150663,
+      "substantive_chars": 114972,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=37, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [],
+      "output_file": "Physics-informed_neural_networks_and_variants_in_weather_and_hydrological_modeli__26a2ef4fec.jsonl"
+    },
+    {
+      "filename": "Physics-informed neural networks for high-resolution weather reconstruction from sparse weather stations.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 22,
+      "total_chars": 108969,
+      "substantive_chars": 80426,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=22, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [
+        {
+          "line": "open research europe 2024, 4:99 last updated: 13 nov 2024",
+          "pages": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ],
+          "occurrences": 13
+        }
+      ],
+      "output_file": "Physics-informed_neural_networks_for_high-resolution_weather_reconstruction_from__2c88b4868c.jsonl"
+    },
+    {
+      "filename": "Physics-informed neural networks_A deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 22,
+      "total_chars": 96575,
+      "substantive_chars": 82358,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=22, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [],
+      "output_file": "Physics-informed_neural_networks_A_deep_learning_framework_for_solving_forward_a__71e7f25ef6.jsonl"
+    },
+    {
+      "filename": "Proposal for using daily thermal amplitude to estimate reference evapotranspiration without relative humidity.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 14,
+      "total_chars": 67723,
+      "substantive_chars": 48915,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=14, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [
+        {
+          "line": "i. pessotti moro et al. journal of hydrology 680 (2026) 136484",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
+          "occurrences": 13
+        }
+      ],
+      "output_file": "Proposal_for_using_daily_thermal_amplitude_to_estimate_reference_evapotranspirat__d539c76d3b.jsonl"
+    },
+    {
+      "filename": "Research_and_Application_on_Anomaly_Detection_of_Dynamic_Baseline_Performance_Time_Series_Data_Based_on_Machine_Learning.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 4,
+      "total_chars": 28701,
+      "substantive_chars": 21020,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=4, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [
+        {
+          "line": "authorized licensed use limited to: badan riset dan inovasi nasional. downloaded on september 22,2026 at 02:55:34 utc from ieee xplore. restrictions apply.",
+          "pages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "occurrences": 4
+        }
+      ],
+      "output_file": "Research_and_Application_on_Anomaly_Detection_of_Dynamic_Baseline_Performance_Ti__e1c623528e.jsonl"
+    },
+    {
+      "filename": "Sensor Fault Diagnosis, Isolation, and Accommodation for Heating, Ventilating, and Air Conditioning Systems Based on Soft Sensor.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 19,
+      "total_chars": 65540,
+      "substantive_chars": 42178,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=19, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [],
+      "output_file": "Sensor_Fault_Diagnosis_Isolation_and_Accommodation_for_Heating_Ventilating_and_A__5fae66d504.jsonl"
+    },
+    {
+      "filename": "Simões-Moreira (1999), A Thermodynamic Formulation of the Psychrometer Constant.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 11,
+      "total_chars": 66300,
+      "substantive_chars": 44164,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=11, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [
+        {
+          "line": "the psychrometer constant",
+          "pages": [
+            3,
+            5,
+            7,
+            9,
+            11
+          ],
+          "occurrences": 5
+        }
+      ],
+      "output_file": "Sim_es-Moreira_1999_A_Thermodynamic_Formulation_of_the_Psychrometer_Constant__fe630ea60c.jsonl"
+    },
+    {
+      "filename": "Skripsi - Khalisha Haura Zahra.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 99,
+      "total_chars": 208260,
+      "substantive_chars": 178779,
+      "empty_pages": [
+        2
+      ],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=99, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [
+        "empty_pages_present"
+      ],
+      "repeated_lines": [
+        {
+          "line": "universitas indonesia",
+          "pages": [
+            1,
+            3,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87,
+            88,
+            89,
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99
+          ],
+          "occurrences": 92
+        }
+      ],
+      "output_file": "Skripsi_-_Khalisha_Haura_Zahra__e80cc0584f.jsonl"
+    },
+    {
+      "filename": "Sliding_Window_Online_Anomaly_Detection_for_Dynamic_Systems_with_Unsupervised_Algorithms.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 5,
+      "total_chars": 36083,
+      "substantive_chars": 25261,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=5, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [
+        {
+          "line": "authorized licensed use limited to: badan riset dan inovasi nasional. downloaded on september 22,2026 at 02:54:22 utc from ieee xplore. restrictions apply.",
+          "pages": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "occurrences": 5
+        }
+      ],
+      "output_file": "Sliding_Window_Online_Anomaly_Detection_for_Dynamic_Systems_with_Unsupervised_Al__ae7baab051.jsonl"
+    },
+    {
+      "filename": "SMOTE_Synthetic Minority Over-sampling Technique.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 37,
+      "total_chars": 100874,
+      "substantive_chars": 69392,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=37, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [
+        {
+          "line": "chawla, bowyer, hall & kegelmeyer",
+          "pages": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16,
+            18,
+            20,
+            22,
+            24,
+            26,
+            28,
+            30,
+            32,
+            34,
+            36
+          ],
+          "occurrences": 18
+        }
+      ],
+      "output_file": "SMOTE_Synthetic_Minority_Over-sampling_Technique__8eece9837d.jsonl"
+    },
+    {
+      "filename": "Temporal–contextual self-supervised time-series learning for automated fault detection and diagnosis of air handling units in buildings.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 24,
+      "total_chars": 173606,
+      "substantive_chars": 107861,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=24, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [
+        {
+          "line": "s. wang building and environment 292 (2026) 114300",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24
+          ],
+          "occurrences": 23
+        }
+      ],
+      "output_file": "Temporal_contextual_self-supervised_time-series_learning_for_automated_fault_det__bf7f690f73.jsonl"
+    },
+    {
+      "filename": "Understanding and mitigating gradient pathologies in physics-informed neural networks.pdf",
+      "status": "fail",
+      "expected_pages": 0,
+      "actual_records": 28,
+      "total_chars": 134570,
+      "substantive_chars": 86780,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [
+        "profiling_extraction_page_count_mismatch: profile=28, extraction=0",
+        "missing_or_invalid_expected_page_count"
+      ],
+      "content_warnings": [],
+      "repeated_lines": [
+        {
+          "line": "a preprint - january 15, 2020",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28
+          ],
+          "occurrences": 27
+        }
+      ],
+      "output_file": "Understanding_and_mitigating_gradient_pathologies_in_physics-informed_neural_net__937e4f3610.jsonl"
+    },
+    {
+      "filename": "Wicaksana_2022_AWS_ARIMA_MLP.pdf",
+      "status": "pass",
+      "expected_pages": 8,
+      "actual_records": 8,
+      "total_chars": 48427,
+      "substantive_chars": 31290,
+      "empty_pages": [],
+      "low_text_pages": [],
+      "structural_issues": [],
+      "content_warnings": [],
+      "repeated_lines": [],
+      "output_file": "Wicaksana_2022_AWS_ARIMA_MLP__7a3ec3aab2.jsonl"
+    }
+  ]
+}

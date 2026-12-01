@@ -30,6 +30,10 @@ VALID_EVIDENCE_TYPES = {
     "limitation", "supporting_statement", "contradictory_finding",
     "research_gap_candidate",
 }
+VALID_VENUE_CATEGORIES = {
+    "JOURNAL", "CONFERENCE_PROCEEDINGS", "PREPRINT_OR_REPOSITORY",
+    "THESIS_OR_REPORT", "UNKNOWN",
+}
 
 
 def norm_text(value: str) -> str:
@@ -42,44 +46,168 @@ def _node_text(paper: ET.Element, name: str) -> str:
     return (paper.findtext(name) or "").strip()
 
 
-def read_curator_sources(report_path: Path, include_non_journal: bool = False) -> List[Dict[str, Any]]:
-    """Select YearPass + PASS records from a Curator XML report."""
+def classify_legacy_venue(
+    filename: str = "",
+    journal_title: str = "",
+    source_type: str = "",
+    publication_type: str = "",
+    container_title: str = "",
+    conference_name: str = "",
+    venue_title: str = "",
+) -> str:
+    """Conservatively infer publication type from typed metadata, not filename/ISSN."""
+    raw_type = norm_text(f"{source_type} {publication_type}")
+    names = norm_text(" ".join((journal_title, container_title, conference_name, venue_title)))
+    if re.search(r"\b(thesis|dissertation|technical report|research report)\b", raw_type):
+        return "THESIS_OR_REPORT"
+    if re.search(r"\b(preprint|posted content|repository|arxiv|ssrn|biorxiv)\b", raw_type):
+        return "PREPRINT_OR_REPOSITORY"
+    if re.search(r"\b(proceedings(?: article| paper| series)?|conference paper|conference proceedings|conference|workshop paper|symposium paper|congress paper)\b", raw_type):
+        return "CONFERENCE_PROCEEDINGS"
+    if conference_name or re.search(r"\b(conference|proceedings|symposium|workshop|congress)\b", names):
+        return "CONFERENCE_PROCEEDINGS"
+    if re.search(r"\b(journal article|journal|periodical)\b", raw_type):
+        return "JOURNAL"
+    if journal_title:
+        return "JOURNAL"
+    if re.search(r"\b(journal|jurnal)\b", names):
+        return "JOURNAL"
+    if re.search(r"\b(thesis|dissertation|technical report|research report)\b", names):
+        return "THESIS_OR_REPORT"
+    if re.search(r"\b(preprint|arxiv|ssrn|biorxiv)\b", names):
+        return "PREPRINT_OR_REPOSITORY"
+    return "UNKNOWN"
+
+
+def audit_curator_report(report_path: Path, include_non_journal: bool = False) -> Dict[str, Any]:
+    """Audit selection and classify only missing legacy venue fields conservatively."""
     root = ET.parse(report_path).getroot()
     selected: List[Dict[str, Any]] = []
-    for paper in root.findall("./Papers/Paper"):
-        status = (paper.attrib.get("status") or "").upper()
-        if status != "PASS" or _node_text(paper, "YearPass").lower() != "true":
-            continue
+    excluded: List[Dict[str, str]] = []
+    papers = root.findall("./Papers/Paper")
+    status_counts: Dict[str, int] = {}
+    venue_counts: Dict[str, int] = {}
+    yearpass_true_count = 0
+    curator_pass_count = 0
+    missing_venue_count = 0
+    inferred_venue_count = 0
+    non_journal_opt_in_count = 0
 
-        venue = (_node_text(paper, "VenueCategory") or "UNKNOWN").upper()
-        if not include_non_journal and venue != "JOURNAL":
-            continue
+    for paper in papers:
+        status = (paper.attrib.get("status") or "").upper()
+        status_counts[status or "<MISSING>"] = status_counts.get(status or "<MISSING>", 0) + 1
+        year_pass = _node_text(paper, "YearPass").lower() == "true"
+        if year_pass:
+            yearpass_true_count += 1
+        if status == "PASS":
+            curator_pass_count += 1
 
         filename = _node_text(paper, "Filename")
-        if not filename:
+        raw_venue = _node_text(paper, "VenueCategory").upper()
+        venue_missing = not raw_venue
+        if venue_missing:
+            missing_venue_count += 1
+            venue = classify_legacy_venue(
+                filename,
+                _node_text(paper, "JournalTitle"),
+                publication_type=_node_text(paper, "PublicationType"),
+                container_title=_node_text(paper, "ContainerTitle"),
+                conference_name=_node_text(paper, "ConferenceName"),
+                venue_title=_node_text(paper, "VenueTitle"),
+            )
+            if venue != "UNKNOWN":
+                inferred_venue_count += 1
+        else:
+            venue = raw_venue if raw_venue in VALID_VENUE_CATEGORIES else "UNKNOWN"
+        venue_counts[venue] = venue_counts.get(venue, 0) + 1
+        if (
+            status == "PASS"
+            and year_pass
+            and venue in {"CONFERENCE_PROCEEDINGS", "PREPRINT_OR_REPOSITORY", "THESIS_OR_REPORT"}
+        ):
+            non_journal_opt_in_count += 1
+
+        if status != "PASS":
+            excluded.append({"filename": filename, "reason": "curator_status_not_pass"})
             continue
-        digest = _node_text(paper, "SourceSHA256").lower()
-        if digest and not re.fullmatch(r"[0-9a-f]{64}", digest):
-            digest = ""
+        if not year_pass:
+            excluded.append({"filename": filename, "reason": "yearpass_false"})
+            continue
+        if venue == "UNKNOWN":
+            excluded.append({"filename": filename, "reason": "unknown_venue_unclassified"})
+            continue
+        if not include_non_journal and venue != "JOURNAL":
+            reason = (
+                "conference_venue_default_excluded"
+                if venue == "CONFERENCE_PROCEEDINGS"
+                else "non_journal_venue_default_excluded"
+            )
+            excluded.append({"filename": filename, "reason": reason})
+            continue
+
+        if not filename:
+            excluded.append({"filename": "", "reason": "missing_filename"})
+            continue
+        raw_digest = _node_text(paper, "SourceSHA256").lower()
+        digest = raw_digest if re.fullmatch(r"[0-9a-f]{64}", raw_digest) else ""
 
         selected.append({
             "filename": filename,
             "file_path": _node_text(paper, "FilePath"),
             "source_sha256": digest,
             "source_id": f"sha256:{digest}" if digest else "",
+            "source_hash_present": bool(raw_digest),
+            "source_hash_invalid": bool(raw_digest and not digest),
             "year": _node_text(paper, "Year"),
             "title": _node_text(paper, "Title"),
             "authors": _node_text(paper, "Authors"),
             "doi": _node_text(paper, "DOI"),
             "journal_title": _node_text(paper, "JournalTitle"),
             "publisher": _node_text(paper, "Publisher"),
+            "publication_type": _node_text(paper, "PublicationType"),
+            "container_title": _node_text(paper, "ContainerTitle"),
+            "conference_name": _node_text(paper, "ConferenceName"),
+            "venue_title": _node_text(paper, "VenueTitle"),
+            "venue_evidence": _node_text(paper, "VenueEvidence"),
+            "venue_category": venue,
             "issns": [x.strip() for x in _node_text(paper, "ISSNs").split(",") if x.strip()],
             "curator_status": status,
-            "venue_category": venue,
+            "venue_metadata_missing": venue_missing,
             "scimago_quartile": _node_text(paper, "ScimagoQuartile"),
             "scimago_match_method": _node_text(paper, "ScimagoMatchMethod"),
         })
-    return selected
+    return {
+        "selected_sources": selected,
+        "excluded_records": excluded,
+        "summary": {
+            "total_curator_records": len(papers),
+            "curator_status_counts": status_counts,
+            "yearpass_true_count": yearpass_true_count,
+            "curator_pass_count": curator_pass_count,
+            "venue_category_counts": venue_counts,
+            "venue_metadata_missing_count": missing_venue_count,
+            "venue_metadata_inferred_count": inferred_venue_count,
+            "include_non_journal": include_non_journal,
+            "records_classified_as_conference": venue_counts.get("CONFERENCE_PROCEEDINGS", 0),
+            "records_classified_as_unknown": venue_counts.get("UNKNOWN", 0),
+            "records_classified_as_non_journal": sum(
+                venue_counts.get(category, 0)
+                for category in ("CONFERENCE_PROCEEDINGS", "PREPRINT_OR_REPOSITORY", "THESIS_OR_REPORT")
+            ),
+            "classified_conference_records": venue_counts.get("CONFERENCE_PROCEEDINGS", 0),
+            "conference_records_excluded_from_default_evidence": venue_counts.get("CONFERENCE_PROCEEDINGS", 0),
+            "unknown_venue_records_excluded": venue_counts.get("UNKNOWN", 0),
+            "non_journal_sources_require_opt_in": non_journal_opt_in_count,
+            "non_journal_sources_included_by_opt_in": sum(
+                1 for source in selected if source["venue_category"] != "JOURNAL"
+            ) if include_non_journal else 0,
+        },
+    }
+
+
+def read_curator_sources(report_path: Path, include_non_journal: bool = False) -> List[Dict[str, Any]]:
+    """Compatibility wrapper returning selected Curator records."""
+    return audit_curator_report(report_path, include_non_journal)["selected_sources"]
 
 
 def _readonly_connection(db_path: Path) -> sqlite3.Connection:
@@ -111,6 +239,9 @@ def resolve_source(
     source_id = curator_record.get("source_id") or ""
     rows: List[sqlite3.Row] = []
     identity_method = ""
+
+    if curator_record.get("source_hash_invalid"):
+        return None, "source_hash_invalid"
 
     if source_id:
         row = conn.execute(
@@ -165,6 +296,49 @@ def resolve_source(
     }, identity_method
 
 
+def qualify_curator_sources(
+    db_path: Path,
+    curator_sources: List[Dict[str, Any]],
+    include_review_required: bool = False,
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """Preflight exact source identity and quality before counting eligible inputs."""
+    eligible: List[Dict[str, Any]] = []
+    excluded_identity: List[Dict[str, str]] = []
+    excluded_quality: List[Dict[str, str]] = []
+    identity_counts: Dict[str, int] = {}
+    quality_counts: Dict[str, int] = {}
+    conn = _readonly_connection(db_path)
+    try:
+        for record in curator_sources:
+            source, method = resolve_source(conn, record, include_review_required)
+            if source is None:
+                identity = method in {
+                    "source_hash_invalid", "source_hash_not_in_database",
+                    "legacy_identity_ambiguous_or_missing", "source_identity_ambiguous",
+                }
+                if identity:
+                    identity_counts[method] = identity_counts.get(method, 0) + 1
+                    excluded_identity.append({"filename": record.get("filename", ""), "reason": method})
+                else:
+                    quality_counts[method] = quality_counts.get(method, 0) + 1
+                    excluded_quality.append({"filename": record.get("filename", ""), "reason": method})
+                continue
+            qualified = dict(record)
+            qualified.update(source)
+            qualified["identity_match_method"] = method
+            eligible.append(qualified)
+    finally:
+        conn.close()
+    return eligible, {
+        "excluded_source_identity_count": len(excluded_identity),
+        "excluded_source_identity_counts": identity_counts,
+        "excluded_source_identity_diagnostics": excluded_identity,
+        "excluded_source_quality_count": len(excluded_quality),
+        "excluded_source_quality_counts": quality_counts,
+        "excluded_source_quality_diagnostics": excluded_quality,
+    }
+
+
 def load_profile(profile_path: Path) -> Dict[str, Any]:
     profile = json.loads(profile_path.read_text(encoding="utf-8"))
     categories = profile.get("categories")
@@ -181,51 +355,60 @@ def load_profile(profile_path: Path) -> Dict[str, Any]:
 
 
 def split_page_passages(page_text: str, max_chars: int = 1600) -> List[str]:
-    """Create bounded passages while preserving text content after whitespace normalization."""
-    raw_blocks = re.split(r"\n\s*\n+", (page_text or "").strip())
-    blocks: List[str] = []
-    pending = ""
+    """Split page text into bounded excerpts that remain literal source substrings."""
+    text = page_text or ""
+    if not text.strip():
+        return []
 
-    for raw in raw_blocks:
-        cleaned = re.sub(r"\s+", " ", raw).strip()
-        if not cleaned:
-            continue
-        if pending:
-            pending = (pending + " " + cleaned).strip()
-            if len(pending) >= 180:
-                blocks.append(pending)
-                pending = ""
-        elif len(cleaned) < 60:
-            pending = cleaned
-        else:
-            blocks.append(cleaned)
+    paragraph_spans: List[Tuple[int, int]] = []
+    cursor = 0
+    for separator in re.finditer(r"\n[ \t]*\n+", text):
+        raw = text[cursor:separator.start()]
+        left = len(raw) - len(raw.lstrip())
+        right = len(raw.rstrip())
+        if right > left:
+            paragraph_spans.append((cursor + left, cursor + right))
+        cursor = separator.end()
+    raw = text[cursor:]
+    left = len(raw) - len(raw.lstrip())
+    right = len(raw.rstrip())
+    if right > left:
+        paragraph_spans.append((cursor + left, cursor + right))
 
-    if pending:
-        if blocks:
-            blocks[-1] = (blocks[-1] + " " + pending).strip()
+    groups: List[Tuple[int, int]] = []
+    pending: Optional[Tuple[int, int]] = None
+    for start, end in paragraph_spans:
+        if pending is not None:
+            pending = (pending[0], end)
+            if end - pending[0] >= 180:
+                groups.append(pending)
+                pending = None
+        elif end - start < 60:
+            pending = (start, end)
         else:
-            blocks.append(pending)
+            groups.append((start, end))
+    if pending is not None:
+        if groups:
+            groups[-1] = (groups[-1][0], pending[1])
+        else:
+            groups.append(pending)
 
     passages: List[str] = []
-    for block in blocks:
-        if len(block) <= max_chars:
-            passages.append(block)
-            continue
-        # Sentence windows preserve sentence order and provide readable excerpts.
-        sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9(])", block)
-        current = ""
-        for sentence in sentences:
-            sentence = sentence.strip()
-            if not sentence:
-                continue
-            if current and len(current) + len(sentence) + 1 > max_chars:
-                passages.append(current)
-                current = sentence
-            else:
-                current = (current + " " + sentence).strip()
-        if current:
-            passages.append(current)
-    return [item for item in passages if len(item) >= 60]
+    for start, end in groups:
+        while end - start > max_chars:
+            split_at = text.rfind(" ", start + max_chars // 2, start + max_chars)
+            if split_at <= start:
+                split_at = start + max_chars
+            excerpt = text[start:split_at].strip()
+            if len(excerpt) >= 60:
+                passages.append(excerpt)
+            start = split_at
+            while start < end and text[start].isspace():
+                start += 1
+        excerpt = text[start:end].strip()
+        if len(excerpt) >= 60:
+            passages.append(excerpt)
+    return passages
 
 
 def score_passage(passage: str, category: Dict[str, Any]) -> Dict[str, Any]:
@@ -263,12 +446,20 @@ def process_one_source(
         source, identity_method = resolve_source(conn, curator_record, include_review_required)
         if source is None:
             return {"source": curator_record, "identity_method": identity_method, "candidates": [], "error": identity_method}
+        identity_method = curator_record.get("identity_match_method") or identity_method
 
         pages = conn.execute(
             """SELECT page_number,text FROM pages
                WHERE source_id=? ORDER BY page_number ASC""",
             (source["source_id"],),
         ).fetchall()
+        if not pages:
+            return {
+                "source": curator_record,
+                "identity_match_method": identity_method,
+                "candidates": [],
+                "error": "source_has_no_indexed_pages",
+            }
 
         metadata = {}
         try:
@@ -467,6 +658,9 @@ def write_outputs(
     profile: Dict[str, Any],
     checkpoint_path: Optional[Path] = None,
     eligible_source_count: Optional[int] = None,
+    audit_summary: Optional[Dict[str, Any]] = None,
+    eligibility_summary: Optional[Dict[str, Any]] = None,
+    sources_processed_count: int = 0,
 ) -> Dict[str, Path]:
     output_dir.mkdir(parents=True, exist_ok=True)
     jsonl_path = output_dir / f"{prefix}.jsonl"
@@ -493,16 +687,26 @@ def write_outputs(
             item["matched_terms"] = "; ".join(item.get("matched_terms") or [])
             writer.writerow(item)
 
+    category_counts = {
+        str(category["category_id"]): 0 for category in profile.get("categories", [])
+    }
     summary = {
         "schema_version": SCHEMA_VERSION,
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         "profile_name": profile.get("profile_name", ""),
         "worker_type": "ThreadPoolExecutor",
         "workers": workers,
+        **(audit_summary or {}),
+        **(eligibility_summary or {}),
         "eligible_source_count": eligible_source_count,
-        "sources_with_candidates": len({row["filename"] for row in candidates}),
+        "curator_eligible_source_count": eligible_source_count,
+        "sources_processed_count": sources_processed_count,
+        "sources_with_candidates": len({row["source_id"] for row in candidates}),
+        "sources_processed_without_candidates": max(
+            0, sources_processed_count - len({row["source_id"] for row in candidates}),
+        ),
         "candidate_count": len(candidates),
-        "candidate_counts_by_category": {},
+        "candidate_counts_by_category": category_counts,
         "candidate_counts_by_source": {},
         "error_count": len(errors),
         "errors": errors,
@@ -520,16 +724,30 @@ def write_outputs(
         summary["candidate_counts_by_category"][category] = summary["candidate_counts_by_category"].get(category, 0) + 1
         filename = row["filename"]
         summary["candidate_counts_by_source"][filename] = summary["candidate_counts_by_source"].get(filename, 0) + 1
-    summary["curator_eligible_source_count"] = len(summary["candidate_counts_by_source"])
     summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return {"jsonl": jsonl_path, "csv": csv_path, "summary": summary_path}
+
+
+def count_completed_sources(checkpoint_path: Path) -> int:
+    if not checkpoint_path.is_file():
+        return 0
+    completed = set()
+    with checkpoint_path.open("r", encoding="utf-8") as handle:
+        for line in handle:
+            try:
+                item = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if item.get("record_type") == "source_complete":
+                completed.add(str(item.get("source_key", "")))
+    return len(completed)
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Extract ranked evidence candidates from Curator PASS sources and existing SQLite page text."
     )
-    parser.add_argument("--curator-report", type=Path, required=True, help="Curator XML report with SourceSHA256 fields")
+    parser.add_argument("--curator-report", type=Path, required=True, help="Curator XML report (legacy missing identity/venue fields are supported safely)")
     parser.add_argument("--db", type=Path, default=DEFAULT_DB, help="Existing Thesis Copilot SQLite database")
     parser.add_argument("--profile", type=Path, default=DEFAULT_PROFILE)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
@@ -552,16 +770,50 @@ def main(argv: Optional[List[str]] = None) -> int:
         if not args.db.is_file():
             raise FileNotFoundError(f"SQLite database not found: {args.db}")
         profile = load_profile(args.profile)
-        sources = read_curator_sources(args.curator_report, include_non_journal=args.include_non_journal)
+        report_audit = audit_curator_report(
+            args.curator_report, include_non_journal=args.include_non_journal,
+        )
+        selected_sources = report_audit["selected_sources"]
+        sources, eligibility_summary = qualify_curator_sources(
+            args.db, selected_sources,
+            include_review_required=args.include_review_required,
+        )
+        excluded_counts: Dict[str, int] = {}
+        for item in report_audit["excluded_records"]:
+            reason = item["reason"]
+            excluded_counts[reason] = excluded_counts.get(reason, 0) + 1
+        report_summary = dict(report_audit["summary"])
+        report_summary.update({
+            "records_passing_yearpass": report_audit["summary"]["yearpass_true_count"],
+            "records_with_curator_pass": report_audit["summary"]["curator_pass_count"],
+            "records_classified_as_journal": report_audit["summary"]["venue_category_counts"].get("JOURNAL", 0),
+            "records_classified_as_conference": report_audit["summary"]["records_classified_as_conference"],
+            "records_classified_as_unknown": report_audit["summary"]["records_classified_as_unknown"],
+            "records_excluded_missing_venue_metadata": excluded_counts.get("unknown_venue_unclassified", 0),
+            "records_excluded_non_journal_venue": (
+                excluded_counts.get("conference_venue_default_excluded", 0)
+                + excluded_counts.get("non_journal_venue_default_excluded", 0)
+            ),
+            "records_excluded_curator_status": excluded_counts.get("curator_status_not_pass", 0),
+            "records_excluded_yearpass": excluded_counts.get("yearpass_false", 0),
+            "excluded_records_by_reason": excluded_counts,
+            "excluded_records_diagnostics": report_audit["excluded_records"],
+        })
         if args.max_sources is not None:
             if args.max_sources < 1:
                 raise ValueError("--max-sources must be >= 1")
-            sources = sources[:args.max_sources]
+            sources_to_process = sources[:args.max_sources]
+        else:
+            sources_to_process = sources
         prefix = args.prefix or f"evidence_candidates_{dt.datetime.now().strftime('%Y%m%d_%H%M%S')}"
         checkpoint = args.resume_from_checkpoint or (args.output_dir / f"{prefix}_checkpoint.jsonl")
+        for suffix in (".jsonl", ".csv", "_summary.json"):
+            output_path = args.output_dir / f"{prefix}{suffix}"
+            if output_path.exists():
+                raise FileExistsError(f"Output already exists: {output_path}; choose a new --prefix")
         candidates, errors = run_extraction(
             args.db,
-            sources,
+            sources_to_process,
             profile,
             workers=args.workers,
             max_per_source_category=args.max_per_source_category,
@@ -574,19 +826,34 @@ def main(argv: Optional[List[str]] = None) -> int:
             candidates, errors, args.output_dir, prefix, args.workers, profile,
             checkpoint_path=checkpoint,
             eligible_source_count=len(sources),
+            audit_summary=report_summary,
+            eligibility_summary=eligibility_summary,
+            sources_processed_count=count_completed_sources(checkpoint),
+        )
+        summary = json.loads(outputs["summary"].read_text(encoding="utf-8"))
+        summary["checkpoint_resumed"] = bool(args.resume_from_checkpoint)
+        summary["staging_only"] = True
+        summary["sqlite_modified"] = False
+        summary["pdfs_reextracted"] = False
+        summary["verification_status"] = "unverified"
+        outputs["summary"].write_text(
+            json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
         )
         print(json.dumps({
-            "curator_eligible_sources": len(sources),
-            "candidate_count": len(candidates),
-            "worker_type": "ThreadPoolExecutor",
-            "workers": args.workers,
-            "errors": len(errors),
-            "outputs": {key: str(value) for key, value in outputs.items()},
-            "checkpoint_resumed": bool(args.resume_from_checkpoint),
-            "staging_only": True,
-            "sqlite_modified": False,
-            "pdfs_reextracted": False,
-            "verification_status": "unverified",
+            key: summary[key] for key in (
+                "total_curator_records", "yearpass_true_count", "curator_pass_count",
+                "records_passing_yearpass", "records_with_curator_pass",
+                "records_classified_as_journal", "records_classified_as_conference",
+                "records_classified_as_unknown", "records_classified_as_non_journal",
+                "venue_category_counts", "venue_metadata_missing_count",
+                "records_excluded_missing_venue_metadata", "excluded_source_identity_count",
+                "conference_records_excluded_from_default_evidence", "unknown_venue_records_excluded",
+                "non_journal_sources_require_opt_in", "non_journal_sources_included_by_opt_in",
+                "include_non_journal", "excluded_source_quality_count", "eligible_source_count", "sources_processed_count",
+                "sources_with_candidates", "candidate_count", "candidate_counts_by_category",
+                "error_count", "workers", "checkpoint_resumed", "outputs",
+                "staging_only", "sqlite_modified", "pdfs_reextracted", "verification_status",
+            ) if key in summary
         }, ensure_ascii=False, indent=2))
         return 1 if errors else 0
     except (OSError, ValueError, KeyError, sqlite3.Error, ET.ParseError) as exc:

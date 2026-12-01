@@ -42,6 +42,24 @@ def normalize_issn(value: str) -> str:
     return re.sub(r"[^0-9X]", "", (value or "").upper())
 
 
+def is_valid_issn(value: str) -> bool:
+    """Return whether an ISSN has the required format and official check digit."""
+    if not re.fullmatch(r"\d{4}[-\s]?\d{3}[\dXx]", (value or "").strip()):
+        return False
+    normalized = normalize_issn(value)
+    if not re.fullmatch(r"\d{7}[\dX]", normalized):
+        return False
+    weighted_sum = sum(int(digit) * (8 - index) for index, digit in enumerate(normalized[:7]))
+    check_value = (-weighted_sum) % 11
+    expected = "X" if check_value == 10 else str(check_value)
+    return normalized[-1] == expected
+
+
+def format_issn(value: str) -> str:
+    normalized = normalize_issn(value)
+    return f"{normalized[:4]}-{normalized[4:]}" if is_valid_issn(value) else ""
+
+
 def normalize_title(value: str) -> str:
     value = (value or "").lower().replace("&", " and ")
     return re.sub(r"[^a-z0-9]+", " ", value).strip()
@@ -168,12 +186,21 @@ def _parse_citescore(entry: Dict[str, Any]) -> Dict[str, Any]:
 def parse_serial_title_entry(entry: Dict[str, Any]) -> Dict[str, Any]:
     """Parse one Serial Title API entry, preserving all subject ranks."""
     issns = []
+    invalid_issns = []
     for key in ("prism:issn", "prism:eIssn"):
         raw = entry.get(key)
         if isinstance(raw, list):
-            issns.extend(_text(value) for value in raw if _text(value))
+            values = [_text(value) for value in raw if _text(value)]
         elif _text(raw):
-            issns.append(_text(raw))
+            values = [_text(raw)]
+        else:
+            values = []
+        for value in values:
+            normalized = format_issn(value)
+            if normalized:
+                issns.append(normalized)
+            else:
+                invalid_issns.append(value)
 
     subjects = []
     for item in _as_list(entry.get("subject-area")):
@@ -192,6 +219,7 @@ def parse_serial_title_entry(entry: Dict[str, Any]) -> Dict[str, Any]:
         "publisher": _text(entry.get("dc:publisher") or entry.get("publisher")),
         "aggregation_type": _text(entry.get("prism:aggregationType") or entry.get("aggregationType")),
         "issns": sorted(set(issns)),
+        "invalid_issns": sorted(set(invalid_issns)),
         "subjects": subjects,
         "sjr_score": sjr_score,
         "sjr_year": sjr_year,
@@ -220,12 +248,17 @@ def choose_serial_candidate(
     fuzzy_threshold: float = 0.94,
 ) -> Optional[Dict[str, Any]]:
     """Choose a plausible serial; never accept the first title-search result."""
-    requested_issns = {normalize_issn(item) for item in issns if normalize_issn(item)}
+    requested_issns = {
+        normalize_issn(item) for item in issns if is_valid_issn(item)
+    }
     requested_title = normalize_title(journal_title)
     scored: List[Tuple[float, str, Dict[str, Any]]] = []
 
     for entry in entries:
-        entry_issns = {normalize_issn(item) for item in entry.get("issns", [])}
+        entry_issns = {
+            normalize_issn(item) for item in entry.get("issns", [])
+            if is_valid_issn(item)
+        }
         entry_title = normalize_title(entry.get("title", ""))
         pub_match = _publisher_matches(publisher, entry.get("publisher", ""))
         if requested_issns and requested_issns.intersection(entry_issns):
@@ -293,6 +326,7 @@ def resolve_scopus_serial(
         "rate_limit_limit": "",
         "rate_limit_remaining": "",
         "rate_limit_reset": "",
+        "request_diagnostics": [],
         "source": None,
     }
     if not api_key:
@@ -310,7 +344,7 @@ def resolve_scopus_serial(
     endpoints: List[Tuple[str, Dict[str, str]]] = []
     for raw_issn in issns:
         normalized = normalize_issn(raw_issn)
-        if len(normalized) == 8:
+        if is_valid_issn(raw_issn):
             endpoints.append((f"{SERIAL_TITLE_URL}/issn/{normalized}", {"view": "CITESCORE"}))
     if journal_title:
         endpoints.append((SERIAL_TITLE_URL, {"title": journal_title, "view": "CITESCORE", "count": "25"}))
@@ -321,10 +355,24 @@ def resolve_scopus_serial(
 
     last_status = "no_match"
     errors: List[str] = []
+    request_diagnostics: List[Dict[str, Any]] = []
     last_request_at: Optional[float] = None
-    minimum_request_interval = 1.0 / 6.0  # Published default Serial Title throttle: 6 requests/second.
+    minimum_request_interval = 0.5  # Stay well below the published 6 requests/second throttle.
     for url, params in endpoints:
         response_payload = None
+        endpoint_kind = "issn" if "/issn/" in url else "title"
+        endpoint_identifier = url.rsplit("/", 1)[-1] if endpoint_kind == "issn" else journal_title
+        endpoint_diag: Dict[str, Any] = {
+            "identifier_type": endpoint_kind,
+            "identifier": endpoint_identifier,
+            "attempts": 0,
+            "http_status": None,
+            "api_status": "not_attempted",
+            "rate_limit_limit": "",
+            "rate_limit_remaining": "",
+            "rate_limit_reset": "",
+            "candidate_count": None,
+        }
         for attempt in range(max(0, retries) + 1):
             try:
                 if last_request_at is not None:
@@ -334,26 +382,43 @@ def resolve_scopus_serial(
                 last_request_at = time.monotonic()
                 response = http.get(url, params=params, headers=headers, timeout=timeout)
                 result["request_count"] += 1
+                endpoint_diag["attempts"] = attempt + 1
                 result["http_status"] = response.status_code
+                endpoint_diag["http_status"] = response.status_code
                 response_headers = getattr(response, "headers", {})
                 result["rate_limit_limit"] = _header(response_headers, "X-RateLimit-Limit")
                 result["rate_limit_remaining"] = _header(response_headers, "X-RateLimit-Remaining")
                 result["rate_limit_reset"] = _header(response_headers, "X-RateLimit-Reset")
+                endpoint_diag["rate_limit_limit"] = result["rate_limit_limit"]
+                endpoint_diag["rate_limit_remaining"] = result["rate_limit_remaining"]
+                endpoint_diag["rate_limit_reset"] = result["rate_limit_reset"]
                 if response.status_code == 200:
                     try:
                         response_payload = response.json()
                     except Exception as exc:
                         last_status = "malformed_response"
                         errors.append(f"HTTP 200 but JSON parsing failed: {exc}")
+                        endpoint_diag["api_status"] = "malformed_response"
                     break
 
                 last_status = _http_status_name(response.status_code, response_headers)
+                endpoint_diag["api_status"] = last_status
                 errors.append(f"HTTP {response.status_code}: {last_status}")
                 if response.status_code in (401, 403):
-                    result.update(api_status=last_status, diagnostic="; ".join(errors))
+                    request_diagnostics.append(endpoint_diag)
+                    result.update(
+                        api_status=last_status,
+                        diagnostic="; ".join(errors),
+                        request_diagnostics=request_diagnostics,
+                    )
                     return result
                 if response.status_code == 429 and last_status == "quota_exceeded":
-                    result.update(api_status=last_status, diagnostic="; ".join(errors))
+                    request_diagnostics.append(endpoint_diag)
+                    result.update(
+                        api_status=last_status,
+                        diagnostic="; ".join(errors),
+                        request_diagnostics=request_diagnostics,
+                    )
                     return result
                 if response.status_code >= 500 and attempt < retries:
                     sleeper(min(2 ** attempt, 8))
@@ -369,30 +434,46 @@ def resolve_scopus_serial(
                 break
             except Exception as exc:
                 last_status = "network_error"
-                errors.append(f"Request failed: {type(exc).__name__}: {exc}")
+                endpoint_diag["attempts"] = attempt + 1
+                endpoint_diag["api_status"] = "network_error"
+                # Do not include exception text: adapters can include request details.
+                errors.append(f"Request failed: {type(exc).__name__}")
                 if attempt < retries:
                     sleeper(min(2 ** attempt, 8))
                     continue
                 break
 
         if response_payload is None:
+            request_diagnostics.append(endpoint_diag)
             continue
         try:
             parsed_entries = parse_serial_title_response(response_payload)
         except Exception as exc:
             last_status = "malformed_response"
             errors.append(f"Response schema parse failed: {type(exc).__name__}: {exc}")
+            endpoint_diag["api_status"] = "malformed_response"
+            request_diagnostics.append(endpoint_diag)
             continue
+        endpoint_diag["candidate_count"] = len(parsed_entries)
         candidate = choose_serial_candidate(parsed_entries, issns, journal_title, publisher)
         if candidate:
+            endpoint_diag["api_status"] = "matched"
+            request_diagnostics.append(endpoint_diag)
             result.update(
                 api_status="matched",
                 diagnostic="; ".join(errors),
                 source=candidate,
+                request_diagnostics=request_diagnostics,
             )
             return result
         last_status = "no_match"
+        endpoint_diag["api_status"] = "no_match"
+        request_diagnostics.append(endpoint_diag)
         errors.append(f"HTTP 200 returned {len(parsed_entries)} candidate serial(s), none met identity threshold")
 
-    result.update(api_status=last_status, diagnostic="; ".join(errors))
+    result.update(
+        api_status=last_status,
+        diagnostic="; ".join(errors),
+        request_diagnostics=request_diagnostics,
+    )
     return result

@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0",
+  "record_key": "10.31937/ti.v14i2.2865",
+  "retrieved_at_utc": "2026-12-01T19:52:56Z",
+  "record_identity": {
+    "status": "VERIFIED_MATCH",
+    "confidence": "high",
+    "matching_fields": [
+      "first author Haryas Subyantara Wicaksana appears in the local PDF and publisher record",
+      "local PDF title text begins with the publisher title and includes the final title token MLP on the following line",
+      "local PDF masthead names Ultimatics : Jurnal Teknik Informatika, Vol. 14, No. 2 | December 2022",
+      "local PDF printed p-ISSN 2085-4552 matches the publisher journal record"
+    ],
+    "local_pdf": {
+      "filename": "Wicaksana_2022_AWS_ARIMA_MLP.pdf",
+      "sha256": "7a3ec3aab267fc5678999cc499e356b9946b7bb246d9c8830be6e93af241c921",
+      "pdf_metadata_title": "Air Temperature Sensor Estimation on Automatic Weather Station Using ARIMA and",
+      "first_page_title_text": "Air Temperature Sensor Estimation on Automatic Weather Station Using ARIMA and MLP",
+      "doi_found_in_pdf": false,
+      "publication_type_from_masthead": "journal-article",
+      "journal_title_from_masthead": "Ultimatics : Jurnal Teknik Informatika",
+      "volume_issue_year_from_masthead": "Vol. 14, No. 2 | December 2022",
+      "p_issn_from_pdf": "2085-4552"
+    }
+  },
+  "fields": {
+    "article_title": {
+      "value": "Air Temperature Sensor Estimation on Automatic Weather Station Using ARIMA and MLP: Case Study on AWS Serang",
+      "source_type": "publisher_article_record",
+      "source_url": "https://ejournals.umn.ac.id/index.php/TI/article/view/2865",
+      "retrieved_at_utc": "2026-12-01T19:52:56Z",
+      "confidence": "high",
+      "verification_status": "VERIFIED",
+      "notes": "Publisher record displays the subtitle separately; the stored value joins main title and subtitle with a colon. The local PDF metadata title is truncated, while first-page text includes MLP."
+    },
+    "journal_title": {
+      "value": "Ultimatics : Jurnal Teknik Informatika",
+      "source_type": "publisher_article_record_and_local_pdf_masthead",
+      "source_url": "https://ejournals.umn.ac.id/index.php/TI/article/view/2865",
+      "retrieved_at_utc": "2026-12-01T19:52:56Z",
+      "confidence": "high",
+      "verification_status": "VERIFIED"
+    },
+    "publisher": {
+      "value": "Faculty of Engineering and Informatics, Universitas Multimedia Nusantara",
+      "source_type": "publisher_journal_page",
+      "source_url": "https://ejournals.umn.ac.id/index.php/TI/",
+      "retrieved_at_utc": "2026-12-01T19:52:56Z",
+      "confidence": "high",
+      "verification_status": "VERIFIED",
+      "notes": "The journal page states that the journal is published by the Faculty of Engineering and Informatics at Universitas Multimedia Nusantara."
+    },
+    "doi": {
+      "value": "10.31937/ti.v14i2.2865",
+      "source_type": "publisher_article_record",
+      "source_url": "https://ejournals.umn.ac.id/index.php/TI/article/view/2865",
+      "doi_url": "https://doi.org/10.31937/ti.v14i2.2865",
+      "retrieved_at_utc": "2026-12-01T19:52:56Z",
+      "confidence": "high",
+      "verification_status": "VERIFIED_ON_PUBLISHER_RECORD",
+      "crossref_status": "NOT_VERIFIED_CROSSREF_ENDPOINT_UNAVAILABLE"
+    },
+    "p_issn": {
+      "value": "2085-4552",
+      "source_type": "local_pdf_and_publisher_journal_page",
+      "source_url": "https://ejournals.umn.ac.id/index.php/TI/",
+      "retrieved_at_utc": "2026-12-01T19:52:56Z",
+      "confidence": "high",
+      "verification_status": "VERIFIED"
+    },
+    "e_issn": {
+      "value": "2581-186X",
+      "source_type": "publisher_journal_page",
+      "source_url": "https://ejournals.umn.ac.id/index.php/TI/",
+      "retrieved_at_utc": "2026-12-01T19:52:56Z",
+      "confidence": "high",
+      "verification_status": "VERIFIED_JOURNAL_LEVEL",
+      "notes": "The local PDF did not expose this identifier in the extracted first-page text; the publisher journal page labels it Online ISSN."
+    },
+    "publication_year": {
+      "value": 2022,
+      "source_type": "publisher_article_record_and_local_pdf_filename_and_masthead",
+      "source_url": "https://ejournals.umn.ac.id/index.php/TI/article/view/2865",
+      "retrieved_at_utc": "2026-12-01T19:52:56Z",
+      "confidence": "high",
+      "verification_status": "VERIFIED",
+      "publisher_publication_date": "2022-12-30"
+    },
+    "volume": {
+      "value": "14",
+      "source_type": "publisher_article_record_and_local_pdf_masthead",
+      "source_url": "https://ejournals.umn.ac.id/index.php/TI/article/view/2865",
+      "retrieved_at_utc": "2026-12-01T19:52:56Z",
+      "confidence": "high",
+      "verification_status": "VERIFIED"
+    },
+    "issue": {
+      "value": "2",
+      "source_type": "publisher_article_record_and_local_pdf_masthead",
+      "source_url": "https://ejournals.umn.ac.id/index.php/TI/article/view/2865",
+      "retrieved_at_utc": "2026-12-01T19:52:56Z",
+      "confidence": "high",
+      "verification_status": "VERIFIED"
+    },
+    "pages": {
+      "value": "103-110",
+      "source_type": "publisher_article_record",
+      "source_url": "https://ejournals.umn.ac.id/index.php/TI/article/view/2865",
+      "retrieved_at_utc": "2026-12-01T19:52:56Z",
+      "confidence": "high",
+      "verification_status": "VERIFIED",
+      "notes": "The local PDF first page is numbered 103; the publisher citation record gives the page range."
+    }
+  },
+  "crossref_check": {
+    "endpoint": "https://api.crossref.org/works/10.31937/ti.v14i2.2865",
+    "status": "UNAVAILABLE",
+    "reason": "The execution shell could not resolve api.crossref.org; the browser retrieval tool also could not fetch the REST endpoint.",
+    "retrieved_at_utc": "2026-12-01T19:52:56Z",
+    "metadata_inferred_from_crossref": false
+  }
+}
