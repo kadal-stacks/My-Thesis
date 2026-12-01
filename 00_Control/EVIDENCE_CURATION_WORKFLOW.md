@@ -126,3 +126,22 @@ A paper is ready to enter cross-paper synthesis when:
 - the literature matrix row is complete only to the extent that the paper reports information.
 
 A paper is not “done” merely because it has search hits, a first-page preview, or one quote in the database.
+
+## 8. Automated candidate discovery is a retrieval stage, not curation
+
+The threaded `evidence_candidate_extractor.py` can pre-select candidate passages from the existing SQLite page text after the matching Journal Curator report is ready. It uses the AWS soft-sensor evidence profile to find potentially relevant passages across the current themes: soft-sensor architecture, sensor fault diagnosis, meteorological temperature estimation, psychrometrics, physics-informed ML, evaluation methodology, numerical findings, and limitations/uncertainty.
+
+The tool's boundaries are deliberate:
+
+- Input eligibility is based on Curator `PASS` and `YearPass=true`; journal sources are included by default. Non-journal sources require an explicit option.
+- The XML report's full source SHA-256 is used to resolve the corresponding SQLite source. Legacy reports without a hash may use a unique filename/path match; ambiguous matches are rejected.
+- Source quality `pass` is required by default. `review_required` sources require explicit opt-in, and failed sources remain excluded.
+- Each worker uses its own read-only SQLite connection. SQLite writes are not performed by worker threads; the main thread writes staging files and checkpoints.
+- The default worker count is two. Increase it only after measuring runtime and memory on the target laptop.
+- The output is candidate JSONL/CSV only. It does not write to the evidence table, generate a finding or interpretation, or alter verification status.
+- Every candidate stays `unverified`. Lexical matches are retrieval hints and can include false positives or miss relevant paraphrases.
+
+Review candidates against the original PDF before using `evidence-add`. The exact excerpt must remain linked to source ID and physical page. Automated candidate volume is not a measure of evidence quality.
+
+The resolver and extractor must use the same Curator XML run and SQLite corpus snapshot. Do not mix a report generated from changed PDFs with a database imported from a previous source hash.
+
