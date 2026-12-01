@@ -1,0 +1,167 @@
+{
+  "schema_version": "1.0",
+  "profile_name": "AWS air-temperature soft sensor — evidence discovery v1",
+  "description": "Lexical candidate-discovery profile for the current AWS air-temperature estimation and sensor-monitoring research direction. Terms are retrieval hints, not claims that a paper addresses the same application.",
+  "categories": [
+    {
+      "category_id": "soft_sensor_architecture",
+      "label": "Soft-sensor concepts and architecture",
+      "evidence_type": "methodology",
+      "phrases": [
+        "soft sensor",
+        "soft sensors",
+        "soft sensing",
+        "virtual sensor",
+        "virtual sensors",
+        "inferential sensor",
+        "inferential sensors",
+        "sensor fusion",
+        "latent variable model",
+        "input variable selection",
+        "model development",
+        "model deployment"
+      ]
+    },
+    {
+      "category_id": "sensor_fault_diagnosis",
+      "label": "Sensor fault detection, diagnosis, isolation and accommodation",
+      "evidence_type": "methodology",
+      "phrases": [
+        "sensor fault",
+        "sensor faults",
+        "fault detection",
+        "fault diagnosis",
+        "fault isolation",
+        "fault accommodation",
+        "sensor drift",
+        "sensor bias",
+        "sensor validation",
+        "anomaly detection",
+        "residual analysis",
+        "fault detection isolation"
+      ]
+    },
+    {
+      "category_id": "meteorological_temperature_estimation",
+      "label": "Meteorological temperature estimation and reconstruction",
+      "evidence_type": "methodology",
+      "phrases": [
+        "air temperature",
+        "air temperature estimation",
+        "temperature reconstruction",
+        "temperature estimation",
+        "missing temperature",
+        "weather station",
+        "weather stations",
+        "meteorological station",
+        "meteorological stations",
+        "automatic weather station",
+        "automatic weather stations",
+        "sparse weather station"
+      ]
+    },
+    {
+      "category_id": "psychrometric_thermodynamic_constraints",
+      "label": "Psychrometric and thermodynamic relations",
+      "evidence_type": "supporting_statement",
+      "phrases": [
+        "psychrometric",
+        "psychrometric properties",
+        "dew point",
+        "dew point temperature",
+        "relative humidity",
+        "saturation vapor pressure",
+        "saturation vapour pressure",
+        "vapor pressure",
+        "vapour pressure",
+        "clausius clapeyron",
+        "wet bulb temperature",
+        "specific humidity",
+        "mixing ratio"
+      ]
+    },
+    {
+      "category_id": "physics_informed_machine_learning",
+      "label": "Physics-informed and physics-guided machine learning",
+      "evidence_type": "methodology",
+      "phrases": [
+        "physics informed",
+        "physics-informed",
+        "physics constrained",
+        "physics-constrained",
+        "physics guided",
+        "physics-guided",
+        "physical constraint",
+        "physical constraints",
+        "physical law",
+        "governing equation",
+        "physics informed neural network",
+        "physics-informed neural network",
+        "pinn",
+        "physics loss"
+      ]
+    },
+    {
+      "category_id": "evaluation_methodology",
+      "label": "Dataset, baselines, metrics and validation design",
+      "evidence_type": "methodology",
+      "phrases": [
+        "cross validation",
+        "cross-validation",
+        "training set",
+        "test set",
+        "validation set",
+        "baseline model",
+        "baseline models",
+        "root mean square error",
+        "mean absolute error",
+        "rmse",
+        "mae",
+        "mean absolute percentage error",
+        "independent test",
+        "out of sample",
+        "out-of-sample"
+      ]
+    },
+    {
+      "category_id": "numerical_results",
+      "label": "Quantitative findings and reported performance",
+      "evidence_type": "numerical_finding",
+      "phrases": [
+        "achieved an rmse",
+        "root mean square error",
+        "mean absolute error",
+        "prediction accuracy",
+        "coefficient of determination",
+        "r squared",
+        "r2 score",
+        "correlation coefficient",
+        "reduced the error",
+        "improved the accuracy",
+        "performance was evaluated"
+      ]
+    },
+    {
+      "category_id": "limitations_uncertainty",
+      "label": "Limitations, uncertainty, generalization and data quality",
+      "evidence_type": "limitation",
+      "phrases": [
+        "limitation",
+        "limitations",
+        "future work",
+        "future research",
+        "uncertainty",
+        "prediction uncertainty",
+        "model generalization",
+        "generalization capability",
+        "generalisation",
+        "data quality",
+        "measurement uncertainty",
+        "sensor failure",
+        "outlier",
+        "distribution shift",
+        "domain shift"
+      ]
+    }
+  ]
+}
