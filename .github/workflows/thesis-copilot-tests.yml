@@ -17,7 +17,9 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - name: Run standard-library test suite
+      - name: Install literature pipeline dependencies
+        run: python -m pip install -e tools/literature_pipeline
+      - name: Run unit test suite
         run: python -m unittest discover -s tools/literature_pipeline/tests -p "test_*.py" -v
       - name: Check CLI entry point
         run: python tools/literature_pipeline/scripts/thesis_copilot.py --help
