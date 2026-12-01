@@ -388,7 +388,7 @@ class ResearchProfilePrecisionTests(unittest.TestCase):
         )
         self.assertTrue(relevant_score["eligible"])
         self.assertIn("air temperature reconstruction", relevant_score["matched_terms"])
-        self.assertIn("automatic weather station", relevant_score["matched_terms"])
+        self.assertIn("automatic weather stations", relevant_score["matched_terms"])
 
     def test_numerical_result_requires_result_specific_wording(self):
         generic = "The model was evaluated with RMSE as one of the reported metrics."
