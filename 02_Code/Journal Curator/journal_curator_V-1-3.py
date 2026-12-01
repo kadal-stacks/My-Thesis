@@ -13,10 +13,10 @@ Pipeline Stages per PDF:
    - Semantic Scholar Academic Graph API
 3. Journal & Quartile Verification Cascade:
    - Optional Manual Overrides CSV (manual_overrides.csv)
-   - Scopus Serial Title API (if --scimago-csv / --scopus-api-key / SCOPUS_API_KEY)
-   - Local ScimagoJR CSV database (auto-downloaded & cached)
-   - Web Search Fallback (DuckDuckGo HTML search for site:scimagojr.com / quartile)
-   - Live ScimagoJR Web Lookup (journalsearch.php)
+   - Local ScimagoJR CSV database (ISSN exact -> journal exact -> journal fuzzy)
+   - Scopus Serial Title API as supplemental Scopus/CiteScore metadata
+     (CiteScore quartile is NOT treated as Scimago/SJR quartile)
+   - Web Search + Live ScimagoJR profile lookup for unresolved year-eligible journals
 4. Incremental Retry (--retry-unranked) & Interactive Review (--interactive-review)
    are optional flags; default run is 100% general-purpose fresh screening.
 5. [Core Feature] Hybrid Visual Extraction (native raster + 250 DPI figure/vector
@@ -876,11 +876,14 @@ class ScimagoDatabase:
         http_session: Optional[Any] = None,
     ) -> Dict[str, Any]:
         """
-        Multi-source matching cascade:
+        Matching cascade:
         1. ScimagoJR CSV (ISSN -> Exact Journal -> Fuzzy Journal)
-        2. Scopus Serial Title API (if --scopus-api-key / SCOPUS_API_KEY is set)
-        3. Web Search + Live ScimagoJR Web Lookup
-        4. Optional Publisher-level fallback
+        2. Scopus Serial Title API for separate Scopus/CiteScore diagnostics
+        3. Web Search + Live ScimagoJR profile lookup
+        4. Optional legacy Publisher-level fallback
+
+        Only ScimagoJR-backed results populate scimago_quartile. CiteScore
+        percentile/quartile is retained in separate scopus_* fields.
         """
         pub_found, pub_summary, pub_best_q = self._publisher_summary(publisher)
         result: Dict[str, Any] = {
@@ -2305,14 +2308,14 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--scopus-api-key",
         type=str,
         default=os.environ.get("SCOPUS_API_KEY", ""),
-        help="Optional Elsevier/Scopus API Key (or set SCOPUS_API_KEY env var) for Scopus Serial Title API lookup.",
+        help="Optional Elsevier API Key (prefer SCOPUS_API_KEY env var); SCOPUS_INST_TOKEN is read from the environment when available.",
     )
     parser.add_argument(
         "--retry-unranked",
         action="store_true",
         help=(
-            "Incremental mode: reads the previous curation report, SKIPS already-PASS papers "
-            "and old-year papers, and re-screens ONLY papers with Year=PASS & Quartile=UNRANKED."
+            "Legacy full re-screen mode: reads the previous report and reprocesses every non-PASS YearPass record. "
+            "This reopens PDFs and may repeat metadata/visual work; use resolve_unranked.py for report-only Scimago resolution."
         ),
     )
     parser.add_argument(
