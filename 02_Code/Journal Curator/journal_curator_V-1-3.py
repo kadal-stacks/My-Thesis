@@ -188,6 +188,8 @@ class PaperRecord:
     scopus_journal: str = ""
     scopus_publisher: str = ""
     scopus_issns: List[str] = field(default_factory=list)
+    scopus_sjr_score: str = ""
+    scopus_sjr_year: str = ""
     scopus_citescore: str = ""
     scopus_citescore_year: str = ""
     scopus_citescore_percentile: str = ""
@@ -907,6 +909,8 @@ class ScimagoDatabase:
             "scopus_journal": "",
             "scopus_publisher": "",
             "scopus_issns": [],
+            "scopus_sjr_score": "",
+            "scopus_sjr_year": "",
             "scopus_citescore": "",
             "scopus_citescore_year": "",
             "scopus_citescore_percentile": "",
@@ -991,6 +995,8 @@ class ScimagoDatabase:
                     "scopus_journal": scopus_hit.get("journal", ""),
                     "scopus_publisher": scopus_hit.get("publisher", ""),
                     "scopus_issns": scopus_hit.get("issns", []),
+                    "scopus_sjr_score": scopus_hit.get("sjr", ""),
+                    "scopus_sjr_year": scopus_hit.get("sjr_year") or "",
                     "scopus_citescore": scopus_hit.get("citescore", ""),
                     "scopus_citescore_year": scopus_hit.get("citescore_year") or "",
                     "scopus_citescore_percentile": scopus_hit.get("percentile"),
@@ -1002,9 +1008,12 @@ class ScimagoDatabase:
         elif not scopus_api_key:
             result["scopus_api_status"] = "credentials_missing"
 
-        # 5. Web Search (DuckDuckGo) + Live ScimagoJR Web Lookup Fallback
+        # 5. Web Search (DuckDuckGo) + Live ScimagoJR Web Lookup Fallback.
+        # When Scopus identifies a serial, reuse its exact title/ISSNs as search hints.
         if enable_live_fallback and (issns or journal_title or paper_title):
-            live_hit = self.lookup_live_web(issns, journal_title, paper_title=paper_title)
+            live_issns = list(dict.fromkeys(list(issns) + list(result.get("scopus_issns") or [])))
+            live_title = result.get("scopus_journal") or journal_title
+            live_hit = self.lookup_live_web(live_issns, live_title, paper_title=paper_title)
             if live_hit:
                 result.update(
                     {
@@ -1631,6 +1640,8 @@ def screen_single_pdf(
     record.scopus_journal = str(sjr.get("scopus_journal") or "")
     record.scopus_publisher = str(sjr.get("scopus_publisher") or "")
     record.scopus_issns = list(sjr.get("scopus_issns") or [])
+    record.scopus_sjr_score = str(sjr.get("scopus_sjr_score") or "")
+    record.scopus_sjr_year = str(sjr.get("scopus_sjr_year") or "")
     record.scopus_citescore = str(sjr.get("scopus_citescore") or "")
     record.scopus_citescore_year = str(sjr.get("scopus_citescore_year") or "")
     percentile_value = sjr.get("scopus_citescore_percentile")
@@ -2032,6 +2043,8 @@ def export_excel_report(
         "Scopus_Source_ID",
         "Scopus_Journal",
         "Scopus_Publisher",
+        "Scopus_SJR_Score",
+        "Scopus_SJR_Year",
         "Scopus_CiteScore",
         "Scopus_CiteScore_Year",
         "Scopus_CiteScore_Percentile",
@@ -2077,6 +2090,8 @@ def export_excel_report(
             rec.scopus_source_id,
             rec.scopus_journal,
             rec.scopus_publisher,
+            rec.scopus_sjr_score,
+            rec.scopus_sjr_year,
             rec.scopus_citescore,
             rec.scopus_citescore_year,
             rec.scopus_citescore_percentile,
@@ -2108,7 +2123,7 @@ def export_excel_report(
     ws_res.freeze_panes = "C2"
     ws_res.auto_filter.ref = f"A1:{get_column_letter(len(headers))}{max(len(records) + 1, 2)}"
 
-    col_widths = [32, 10, 22, 32, 42, 26, 8, 11, 28, 22, 18, 24, 15, 13, 11, 10, 18, 28, 22, 26, 32, 16, 36, 64, 18, 18, 44, 18, 28, 22, 14, 14, 18, 20, 44]
+    col_widths = [32, 10, 22, 32, 42, 26, 8, 11, 28, 22, 18, 24, 15, 13, 11, 10, 18, 28, 22, 26, 32, 16, 36, 64, 18, 18, 44, 18, 18, 14, 28, 22, 14, 14, 18, 20, 44]
     for idx, width in enumerate(col_widths, start=1):
         ws_res.column_dimensions[get_column_letter(idx)].width = width
 
@@ -2224,6 +2239,8 @@ def export_xml_report(
             "ScopusJournal": rec.scopus_journal,
             "ScopusPublisher": rec.scopus_publisher,
             "ScopusISSNs": ", ".join(rec.scopus_issns),
+            "ScopusSJRScore": rec.scopus_sjr_score,
+            "ScopusSJRYear": rec.scopus_sjr_year,
             "ScopusCiteScore": rec.scopus_citescore,
             "ScopusCiteScoreYear": rec.scopus_citescore_year,
             "ScopusCiteScorePercentile": rec.scopus_citescore_percentile,
