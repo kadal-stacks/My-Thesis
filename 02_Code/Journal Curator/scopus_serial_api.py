@@ -104,7 +104,9 @@ def _parse_citescore(entry: Dict[str, Any]) -> Dict[str, Any]:
 
             rank_container = info.get("citeScoreSubjectRank")
             for subject in _as_list(rank_container):
-                raw_percentile = subject.get("percentile") or subject.get("@percentile")
+                raw_percentile = subject.get("percentile")
+                if raw_percentile is None:
+                    raw_percentile = subject.get("@percentile")
                 try:
                     percentile = float(raw_percentile) if raw_percentile not in (None, "") else None
                 except (TypeError, ValueError):
