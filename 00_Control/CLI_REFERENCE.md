@@ -130,3 +130,16 @@ The default profile is `config/evidence_profile_aws_soft_sensor_v1.json`. It rea
 
 Resume with `--resume-from-checkpoint <checkpoint.jsonl>` only when the database snapshot, Curator source set, profile, and extraction parameters are unchanged. Checkpoints created before the fingerprinted format are rejected for resume; start a fresh run rather than mixing candidates from different retrieval profiles. Candidates are ranked by lexical phrase matches, not by a language model. Their excerpts, page numbers, source IDs, matching terms, and candidate categories are retained. Findings and researcher interpretations remain empty, and every status remains `unverified`. The original PDF still has to be inspected before calling a passage source-checked.
 
+## Human review sample for evidence candidates
+
+Create a balanced, reproducible review CSV from a full candidate JSONL before changing retrieval rules:
+
+```powershell
+uv run --no-sync python .\scripts\evidence_candidate_review_sample.py `
+    --input "..\..\01_Literature\evidence\candidates\evidence_v11_full_YYYYMMDD_HHMMSS.jsonl" `
+    --per-category 5 `
+    --seed 20261202
+```
+
+This selects the highest-scoring candidate per category plus up to four deterministic samples from different source papers. Fill only the human-review columns in the CSV. See `00_Control/EVIDENCE_CANDIDATE_REVIEW.md` for label definitions and interpretation limits. The sample remains a diagnostic, not a statistical estimate of corpus-wide precision.
+
