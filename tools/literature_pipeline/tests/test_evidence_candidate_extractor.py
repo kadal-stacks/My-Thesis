@@ -223,7 +223,8 @@ class SourceQualificationTests(unittest.TestCase):
             (
                 "The soft sensor estimates air temperature from independent meteorological "
                 "observations. This main-text paragraph describes the model and its evaluation "
-                "on a held-out validation dataset.",
+                "on a held-out validation dataset.\\n\\nReferences\\n\\n"
+                "Smith et al. describe a soft sensor for temperature estimation in a separate application.",
                 self.source_id,
             ),
         )
@@ -232,8 +233,7 @@ class SourceQualificationTests(unittest.TestCase):
             [
                 (
                     self.source_id, 3,
-                    "References\n\nSmith et al. describe a soft sensor for temperature "
-                    "estimation in a separate application.",
+                    "Brown et al. describe a soft sensor method for sensor monitoring in a separate paper.",
                 ),
                 (
                     self.source_id, 4,
@@ -305,6 +305,11 @@ class SourceQualificationTests(unittest.TestCase):
         conn.close()
         profile = {
             "profile_name": "numeric test",
+            "structural_filters": {
+                "exclude_reference_sections": True,
+                "exclude_metadata_only_passages": True,
+                "exclude_reviewer_comments": True,
+            },
             "categories": [{
                 "category_id": "numerical_results",
                 "label": "Numerical results",
