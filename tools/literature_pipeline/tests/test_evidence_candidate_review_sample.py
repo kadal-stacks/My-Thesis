@@ -5,8 +5,13 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+import importlib.util
 
-from scripts import evidence_candidate_review_sample as review
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "evidence_candidate_review_sample.py"
+SPEC = importlib.util.spec_from_file_location("evidence_candidate_review_sample", SCRIPT)
+assert SPEC is not None and SPEC.loader is not None
+review = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(review)
 
 
 def make_row(category: str, source: str, candidate: str, score: float) -> dict:
