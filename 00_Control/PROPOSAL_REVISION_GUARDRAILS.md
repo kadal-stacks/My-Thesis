@@ -128,3 +128,13 @@ Before approving a revised section, check:
 7. End with a concise change log and unresolved questions.
 
 **Default instruction:** improve the proposal without taking it away from its author. Precision first; minimal effective change; no invented method details.
+
+
+## 9. Relationship to the existing thesis style profile
+
+This document is a task-specific revision contract, not a replacement for THESIS_STYLE_PROFILE.md or the C4 Academic Writing Governance materials. Use them together:
+- THESIS_STYLE_PROFILE.md describes genre conventions and the current limits of the available author-voice evidence.
+- C4 Academic Writing Governance provides the deeper academic-analysis vocabulary and review process.
+- This document locks the user's current preferences, central methodological emphasis, diction cautions, and minimal-change rule for the proposal fast-track.
+
+If a generic style recommendation conflicts with the latest proposal's established voice or an explicit user instruction, preserve the user's voice unless doing so creates a factual, grammatical, or academic-integrity problem. Do not claim to have modeled the user's personal voice from genre samples alone.
