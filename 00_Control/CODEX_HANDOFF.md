@@ -1,89 +1,91 @@
-# Current Project Handoff — Thesis Copilot and Evidence Curation
+# Current Project Handoff — Thesis Proposal Fast Track
 
 **Repository:** kadal-stacks/My-Thesis  
-**Working branch:** `architecture/mvp-baseline`  
-**PR:** [#1 — Draft, not merged](https://github.com/kadal-stacks/My-Thesis/pull/1)  
-**Local project root:** `C:\Users\Kadal\Documents\Skripsi`  
-**Current phase:** academic evidence curation using the validated local Thesis Copilot database.
+**Working branch:** architecture/mvp-baseline  
+**PR:** #1 — Draft, not merged  
+**Local project root:** C:\Users\Kadal\Documents\Skripsi  
+**Updated:** 2026-12-02  
+**Current objective:** finish proposal revision using Zotero-linked citations and source-traceable evidence; do not expand Thesis Copilot scope unless required.
 
-## 1. Do not restart completed work
+## 1. Current user-reported progress
 
-M1–M7 implementation is present and has been exercised locally. The user's local validation receipt is summarized in `IMPLEMENTATION_STATUS.md`.
+- 20/20 sources passed journal/source curation (13 previous + 7 additional).
+- Candidate extraction v1.3 produced 229 candidates across 20 unique sources, with no reported processing errors.
+- All 229 candidates remain **unverified**. Curator/source quality PASS is not equivalent to human evidence verification.
+- Candidate categories: evaluation methodology 63; limitations/uncertainty 60; physics-informed ML 34; numerical results 22; psychrometric/thermodynamic constraints 21; meteorological temperature estimation 14; sensor fault diagnosis 8; soft-sensor architecture 7.
+- Visual extraction checkpoint: 422 prior visuals + 213 from the 7 additional sources = 635 visuals. These require relevance/quality curation before proposal insertion.
+- User reports Zotero is integrated with Microsoft Word and 20 journal references have been bibliographed in Word. This local state has not been independently inspected by this repository update.
+- Next academic work: evidence extraction/verification and controlled revision of the latest proposal, followed by figure insertion and formatting.
 
-Reported local baseline:
-- Python 3.13.18; uv 0.13.10; SQLite 3.54.1; FTS5 available.
-- 34 unit tests passed.
-- 38 documents audited: 35 pass, 3 review_required, 0 fail.
-- Database imported 38 source records and 652 pages. Three review-required sources were excluded from default page indexing.
-- SQLite integrity check passed; foreign-key violations empty.
-- 652 FTS rows match 652 imported pages.
-- Exact-term search/page smoke checks passed.
+## 2. Immediate priorities
 
-**Do not run `db-init` again. Do not re-import or rebuild the local database as a routine next step.** The database already contains the 38-source inventory, page index, and three evidence records. Continue from the current local state. Use read-only `db-check`, `search`, and `page` commands as needed. Re-import only if a specific, justified source-change scenario is identified and the fail-closed safeguards are understood.
+1. Preserve the current Zotero library and Word integration. Do not recreate or bulk-import the same 20 references again.
+2. Reconcile in-text citations against actual Zotero items and the current proposal bibliography.
+3. Review the 229 evidence candidates in relevant batches; verify excerpts and page numbers against original PDFs before treating them as evidence.
+4. Revise the latest proposal incrementally, not by replacing it wholesale.
+5. Curate the 635 extracted visuals; insert only selected, source-attributed figures into a copy of the proposal.
+6. Finalize formatting and perform citation/figure QA.
 
-## 2. Local project boundaries
+## 3. Proposal revision guardrails
 
-- User runs local PowerShell commands; assistant cannot directly write to the user's local SQLite database.
-- Use exact commands and concise copy-paste instructions.
-- Keep the local database, extraction reports, evidence, matrix, draft, and DOCX outputs out of Git.
-- Do not modify source PDFs, legacy JSONL, manifests, or the official UI DOCX template.
-- The modified local file `03_Proposal/Template Tugas Akhir UI.docx` must not be restored, overwritten, or committed.
-- Do not use destructive Git commands (`reset`, `restore`, `stash`, `clean`) without inspecting the state and obtaining explicit permission.
-- PR #1 remains draft; never merge without explicit approval.
+Read PROPOSAL_REVISION_GUARDRAILS.md before any proposal-revision session.
 
-## 3. Current local evidence inventory
+Central method emphasis:
+- The user's intended contribution is a **classification model that integrates physics-based rules into the loss function**.
+- Do not dilute this into a generic "physics-informed model".
+- Do not reframe it as a PINN, regression/soft-sensing model, anomaly detector, or residual-only monitoring system unless the latest proposal and user explicitly confirm the change.
+- Exact classes, physical rules, equations, loss weighting, independent inputs, assumptions, and evaluation metrics must come from the latest proposal and confirmed decisions. Do not invent missing details.
+- Distinguish classification/data loss from the physics-based penalty/constraint term.
+- Keep source findings, researcher interpretation, proposed design, and hypotheses separate.
 
-The only curated pilot source is Nie et al. (2023), item #33:
-- Source SHA: `sha256:5fae66d504b2269e4e6197ca87d56a5ce992bbbee3cc345ed3266b566cc2eb80`
-- Verified metadata: *Sensor Fault Diagnosis, Isolation, and Accommodation for Heating, Ventilating, and Air Conditioning Systems Based on Soft Sensor*, Actuators 12(10), 389, DOI 10.3390/act12100389.
-- Evidence #1 `2cc3c4ee-d125-4e85-8582-dddb06082b43`: source_checked.
-- Evidence #2 `149f9be2-e43a-4f7d-865d-28332728df60`: source_checked.
-- Evidence #3 `b1174272-ed1e-41c1-a884-700b0bd27310`: unverified; finding and interpretation still need review/update.
+Writing constraints:
+- Preserve the latest proposal's structure, argument, and authorial voice wherever defensible.
+- Make the smallest effective edit and explain substantive changes.
+- Use standard Indonesian academic diction; avoid inflated AI prose and unnecessary jargon.
+- Apply revised Bloom taxonomy to calibrate objectives and claim strength (C1 identify, C2 explain/classify, C3 apply, C4 analyze, C5 evaluate, C6 design/develop).
+- Avoid vague catch-all use of "kendala", "galat", or "audit". Prefer precise alternatives such as "hambatan/batasan", "kesalahan pengukuran/residu", and "pemeriksaan/penelaahan/verifikasi". Do not mechanically ban valid standard terms such as "keterbatasan".
 
-This is a pilot only. It does not mean the literature base is complete.
+## 4. Evidence and source integrity
 
-## 4. Immediate next action
+- The 229 JSONL candidate records are staged local artifacts, not verified research evidence.
+- Do not change status to source_checked/researcher_verified without checking the original PDF.
+- Keep source ID, exact physical PDF page, excerpt, source finding, interpretation, and verification status linked.
+- Preserve the El Hachimi publication-date discrepancy (PDF/filename 2023 vs metadata/Crossref 2022) until resolved from authoritative publication records.
+- Do not re-extract PDFs or rebuild SQLite unless a specific justified need is established.
+- Batch summary reports 20 sources, 229 unique candidate IDs, all curator PASS, all unverified, staging_only=true, sqlite_modified=false, and pdfs_reextracted=false.
 
-Complete the third Nie et al. evidence record only after checking its page-2 excerpt against the original PDF. The proposed finding and interpretation are:
+## 5. Citation automation decision
 
-- **Finding:** The paper identifies three primary categories of soft sensor models: mechanism-based, knowledge-based, and data-driven approaches.
-- **Interpretation:** The classification provides a framework for organizing soft sensor approaches according to their underlying modeling principles. This distinction is useful for reviewing alternative modeling strategies and evaluating their suitability for a particular application. However, the classification alone does not establish the superiority of one approach over another.
+Citation insertion can be scripted, but distinguish two goals:
+- **Safe and recommended:** Zotero is the bibliographic source of truth; automate citation inventory, DOI/metadata checks, citation-to-reference reconciliation, and QA; use Zotero Word Plugin for live editable citation fields and bibliography refresh.
+- **Possible but fragile:** write Zotero-compatible Word field codes directly into DOCX XML. This depends on Zotero's field-code format and embedded citation JSON, is sensitive to document internals, and must be tested on a copy. Do not use as the default.
+- **Alternative pipeline:** Pandoc + CSL + BibTeX/RIS can generate formatted citations and bibliography, but may produce static/non-Zotero Word citations and can disturb the official UI DOCX template. Use only if a separate generated-document workflow is explicitly chosen.
+- Never replace live Zotero fields with plain text during routine formatting.
 
-Keep the finding source-derived and the interpretation clearly analytical. Then update the local record using the CLI's evidence-update command and set a verification state only after the source check. Do not silently mark it researcher_verified.
+## 6. Local project boundaries
 
-## 5. Paper-review sequence
+- User operates the Windows workspace; remote GitHub updates do not modify local files automatically.
+- Keep local database, candidate JSONL/CSV, evidence exports, PDFs, figure assets, Zotero database, and generated proposal DOCX out of Git unless explicitly approved.
+- Do not overwrite the original proposal or official UI DOCX template. Work on versioned copies.
+- Do not run destructive Git commands without inspecting the working tree and obtaining explicit permission.
+- PR #1 remains draft; do not merge without explicit user approval.
+- Codex usage is currently unavailable due to the user's usage limit; use manual/local Python workflows and this conversation until access returns.
 
-Use `EVIDENCE_CURATION_WORKFLOW.md` as the authoritative procedure.
+## 7. Next working sequence
 
-1. Close the incomplete Nie et al. evidence record.
-2. Deep-review Batch I in this order:
-   - Mattera et al. (2018), virtual sensors for ventilation units;
-   - Darvishi et al. (2023), sensor fault detection/isolation/accommodation in digital twins;
-   - Jiang et al. (2021), full 14-page soft-sensor review;
-   - Kadlec et al. (2009), data-driven soft sensors;
-   - revisit Nie et al. (2023) to connect its SFDIA framework to the other reviewed sources.
-3. Do not jump to model design or Chapter II prose until evidence from multiple relevant sources has been compared.
+1. Confirm Word's 20 references are Zotero-managed items and citations are live Zotero fields.
+2. Run citation inventory against the latest proposal and reconcile missing/unused references.
+3. Review relevant evidence candidates, prioritizing support for the physics-based loss/classification method.
+4. Revise Bab I–III subsection by subsection under the guardrails.
+5. Curate 635 visuals and run figure insertion on a copy.
+6. Refresh Zotero bibliography and perform final DOCX rendering/format checks.
 
-The one-page Jiang item #16 is a duplicate/incomplete early-access notice. Use full paper item #1 for substantive review. Preserve the duplicate record.
+## 8. Key project files
 
-## 6. Research assumptions still open
+- AGENTS.md: repository-wide academic and development rules.
+- IMPLEMENTATION_STATUS.md: software and corpus status, with historical validation baseline.
+- EVIDENCE_CURATION_WORKFLOW.md: evidence verification protocol.
+- PROPOSAL_REVISION_GUARDRAILS.md: diction, Bloom taxonomy, controlled revision, and method-framing rules.
+- tools/literature_pipeline/scripts/thesis_copilot.py: local CLI.
 
-The intended research direction is a meteorology-informed/physics-informed soft sensor for AWS air temperature, potentially followed by residual-based sensor monitoring. The dataset, available independent meteorological inputs, sensor specifications, fault ground truth, target model, exact equations/loss, thresholds, and evaluation metrics remain unconfirmed.
-
-In particular:
-- Do not use dew point derived from the temperature/RH channel under test as an independent feature.
-- Do not claim RH and pressure alone uniquely determine air temperature.
-- A residual is a diagnostic indicator, not proof of sensor fault.
-- Distinguish virtual sensing from fault detection, isolation, classification, and accommodation.
-- Keep the baseline simple; add physics-informed learning only when the chosen independent variables and governing constraints justify it.
-
-## 7. Relevant project files
-
-- CLI: `tools/literature_pipeline/scripts/thesis_copilot.py`
-- Tests: `tools/literature_pipeline/tests/test_thesis_copilot.py`
-- CLI reference: `00_Control/CLI_REFERENCE.md`
-- Local validation runbook: `00_Control/LOCAL_VALIDATION_RUNBOOK.md`
-- Evidence curation workflow: `00_Control/EVIDENCE_CURATION_WORKFLOW.md`
-- Implementation/status receipt: `00_Control/IMPLEMENTATION_STATUS.md`
-
-Do not recreate the repo, reset the branch, or rerun completed setup steps. Preserve the user's existing local work.
+This handoff supersedes the previous November 2026 immediate-next-action checkpoint where it conflicts with the current user-reported proposal fast-track status. Historical M1–M7 test results remain historical and were not rerun for this update.
