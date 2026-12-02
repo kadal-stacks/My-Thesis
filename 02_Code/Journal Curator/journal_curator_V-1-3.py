@@ -554,9 +554,9 @@ def classify_venue(
     # sufficient publication-type evidence.
     local_thesis_cue = bool(
         re.search(
-            r"\\b(?:a thesis submitted|thesis submitted|dissertation submitted|"
+            r"\b(?:a thesis submitted|thesis submitted|dissertation submitted|"
             r"submitted in partial fulfillment|thesis for the degree|"
-            r"master of science|master of arts|doctor of philosophy)\\b",
+            r"master of science|master of arts|doctor of philosophy)\b",
             first_page,
             re.IGNORECASE,
         )
