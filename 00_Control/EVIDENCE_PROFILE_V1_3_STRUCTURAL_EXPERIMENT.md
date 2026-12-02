@@ -19,6 +19,15 @@ It enables:
 
 The passage splitter preserves short structural headings and splits at standalone reference/appendix headings even when the PDF text layer supplies only single line breaks. This behavior is opt-in. Profiles without `structural_filters` retain the previous passage grouping behavior.
 
+## Software validation
+
+GitHub Actions run #108 completed successfully on 2026-12-02:
+- 114 unit tests passed;
+- CLI entry-point smoke checks passed;
+- no local corpus extraction was performed by CI.
+
+This validates the code paths covered by the test suite. It does not validate v1.3 precision/recall on the full AWS literature corpus, and it does not replace page-level review against the original PDFs.
+
 ## Important limitations
 
 - The filters are conservative lexical/structural rules, not semantic classification.
