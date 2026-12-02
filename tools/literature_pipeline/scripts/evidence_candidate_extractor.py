@@ -367,25 +367,46 @@ def load_profile(profile_path: Path) -> Dict[str, Any]:
 def split_page_passages(
     page_text: str, max_chars: int = 1600, preserve_structural_boundaries: bool = False,
 ) -> List[str]:
-    """Split page text into bounded excerpts that remain literal source substrings."""
+    """Split page text into bounded literal excerpts, optionally preserving section headings."""
     text = page_text or ""
     if not text.strip():
         return []
 
     paragraph_spans: List[Tuple[int, int]] = []
-    cursor = 0
-    for separator in re.finditer(r"\n[ \t]*\n+", text):
-        raw = text[cursor:separator.start()]
+
+    def append_normal_paragraph_spans(chunk_start: int, chunk_end: int) -> None:
+        cursor = chunk_start
+        for separator in re.finditer(r"\\n[ \\t]*\\n+", text, chunk_start, chunk_end):
+            raw = text[cursor:separator.start()]
+            left = len(raw) - len(raw.lstrip())
+            right = len(raw.rstrip())
+            if right > left:
+                paragraph_spans.append((cursor + left, cursor + right))
+            cursor = separator.end()
+        raw = text[cursor:chunk_end]
         left = len(raw) - len(raw.lstrip())
         right = len(raw.rstrip())
         if right > left:
             paragraph_spans.append((cursor + left, cursor + right))
-        cursor = separator.end()
-    raw = text[cursor:]
-    left = len(raw) - len(raw.lstrip())
-    right = len(raw.rstrip())
-    if right > left:
-        paragraph_spans.append((cursor + left, cursor + right))
+
+    if preserve_structural_boundaries:
+        cursor = 0
+        for line_match in re.finditer(r"(?m)^[ \\t]*[^\\r\\n]+[ \\t]*$", text):
+            line = line_match.group().strip()
+            is_boundary = (
+                is_reference_section_heading(line)
+                or is_appendix_section_heading(line)
+                or bool(_METADATA_ONLY_RE.fullmatch(line))
+                or bool(_REVIEWER_COMMENT_RE.match(line))
+            )
+            if not is_boundary:
+                continue
+            append_normal_paragraph_spans(cursor, line_match.start())
+            paragraph_spans.append((line_match.start(), line_match.end()))
+            cursor = line_match.end()
+        append_normal_paragraph_spans(cursor, len(text))
+    else:
+        append_normal_paragraph_spans(0, len(text))
 
     groups: List[Tuple[int, int]] = []
     pending: Optional[Tuple[int, int]] = None
@@ -425,7 +446,9 @@ def split_page_passages(
             while start < end and text[start].isspace():
                 start += 1
         excerpt = text[start:end].strip()
-        if len(excerpt) >= 60 or (preserve_structural_boundaries and is_structural_boundary_passage(excerpt)):
+        if len(excerpt) >= 60 or (
+            preserve_structural_boundaries and is_structural_boundary_passage(excerpt)
+        ):
             passages.append(excerpt)
     return passages
 
