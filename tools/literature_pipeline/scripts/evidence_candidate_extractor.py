@@ -388,6 +388,13 @@ def split_page_passages(page_text: str, max_chars: int = 1600) -> List[str]:
     groups: List[Tuple[int, int]] = []
     pending: Optional[Tuple[int, int]] = None
     for start, end in paragraph_spans:
+        paragraph = text[start:end].strip()
+        if is_structural_boundary_passage(paragraph):
+            if pending is not None:
+                groups.append(pending)
+                pending = None
+            groups.append((start, end))
+            continue
         if pending is not None:
             pending = (pending[0], end)
             if end - pending[0] >= 180:
@@ -416,7 +423,7 @@ def split_page_passages(page_text: str, max_chars: int = 1600) -> List[str]:
             while start < end and text[start].isspace():
                 start += 1
         excerpt = text[start:end].strip()
-        if len(excerpt) >= 60:
+        if len(excerpt) >= 60 or is_structural_boundary_passage(excerpt):
             passages.append(excerpt)
     return passages
 
@@ -480,6 +487,17 @@ def is_metadata_only_passage(passage: str) -> bool:
 def is_reviewer_comment_passage(passage: str) -> bool:
     """Detect explicit editorial/reviewer labels without filtering ordinary critique."""
     return bool(_REVIEWER_COMMENT_RE.match(_first_nonempty_line(passage)))
+
+
+def is_structural_boundary_passage(passage: str) -> bool:
+    """Keep short structural headings visible to the page/section state machine."""
+    first_line = _first_nonempty_line(passage)
+    return bool(
+        _REFERENCE_HEADING_RE.fullmatch(first_line)
+        or _APPENDIX_HEADING_RE.fullmatch(first_line)
+        or _METADATA_ONLY_RE.match(first_line)
+        or _REVIEWER_COMMENT_RE.match(first_line)
+    )
 
 
 def is_metric_definition_passage(passage: str) -> bool:
