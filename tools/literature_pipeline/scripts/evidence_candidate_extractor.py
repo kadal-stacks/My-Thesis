@@ -376,7 +376,7 @@ def split_page_passages(
 
     def append_normal_paragraph_spans(chunk_start: int, chunk_end: int) -> None:
         cursor = chunk_start
-        for separator in re.finditer(r"\\n[ \\t]*\\n+", text, chunk_start, chunk_end):
+        for separator in re.finditer(r"\n[ \t]*\n+", text, chunk_start, chunk_end):
             raw = text[cursor:separator.start()]
             left = len(raw) - len(raw.lstrip())
             right = len(raw.rstrip())
@@ -391,7 +391,7 @@ def split_page_passages(
 
     if preserve_structural_boundaries:
         cursor = 0
-        for line_match in re.finditer(r"(?m)^[ \\t]*[^\\r\\n]+[ \\t]*$", text):
+        for line_match in re.finditer(r"(?m)^[ \t]*[^\r\n]+[ \t]*$", text):
             line = line_match.group().strip()
             is_boundary = (
                 is_reference_section_heading(line)
