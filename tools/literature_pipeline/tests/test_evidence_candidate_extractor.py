@@ -223,7 +223,7 @@ class SourceQualificationTests(unittest.TestCase):
             (
                 "The soft sensor estimates air temperature from independent meteorological "
                 "observations. This main-text paragraph describes the model and its evaluation "
-                "on a held-out validation dataset.\\n\\nReferences\\n\\n"
+                "on a held-out validation dataset.\n\nReferences\n\n"
                 "Smith et al. describe a soft sensor for temperature estimation in a separate application.",
                 self.source_id,
             ),
