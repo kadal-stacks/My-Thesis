@@ -104,7 +104,7 @@ def main() -> int:
 
     payload = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "input_directory": str(root),
+        "input_directory": root.name,
         "document_count": len(records),
         "ok_count": sum(item["status"] == "ok" for item in records),
         "error_count": sum(item["status"] == "error" for item in records),

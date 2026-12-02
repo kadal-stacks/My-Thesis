@@ -93,7 +93,7 @@ def main() -> int:
     csv_path = output / "metadata_candidates.csv"
     payload = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "input_directory": str(root),
+        "input_directory": root.name,
         "document_count": len(records),
         "documents": records,
     }

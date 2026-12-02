@@ -1,0 +1,83 @@
+{
+  "package": "C4 Academic Writing Governance",
+  "version": "1.0.0",
+  "files": [
+    {
+      "path": "00_PRD/PRD_C4_Academic_Writing_Governance.md",
+      "bytes": 20593,
+      "sha256": "cb0129f92dc087e0652c916b7bb7096f47dba28683d21764d82c6af200553a92"
+    },
+    {
+      "path": "01_SKILL/.agents/skills/c4-academic-writing/SKILL.md",
+      "bytes": 10373,
+      "sha256": "88c587d1f65e2354efa150ca02772eac1468ca98fd2ed92570061cefe342598a"
+    },
+    {
+      "path": "01_SKILL/.agents/skills/c4-academic-writing/references/C4_Academic_Analysis_Vocabulary.md",
+      "bytes": 54302,
+      "sha256": "55c764edacfed3ec9b7428b39348ee1c6cc382cf20eb4f7bee40771cbb8776af"
+    },
+    {
+      "path": "02_POLICY/c4_academic_writing_dependencies.yaml",
+      "bytes": 3626,
+      "sha256": "f9cb7f4f1daf46fc825da1431921bd5bc12905cf6438e6c97546412004ee86b5"
+    },
+    {
+      "path": "02_POLICY/c4_academic_writing_policy.yaml",
+      "bytes": 4577,
+      "sha256": "ec2690575139e2dbeb0f2a50b6baa70758845bb0c8559eb011121bac7e8f52fc"
+    },
+    {
+      "path": "03_TEMPLATES/C4_ALIGNMENT_MATRIX.csv",
+      "bytes": 286,
+      "sha256": "ae0f5f36929c1a96b7be7b976d30ef1b42c659f26f4d7d3f2e6fc234ff6af659"
+    },
+    {
+      "path": "03_TEMPLATES/C4_SENTENCE_REVIEW_TEMPLATE.md",
+      "bytes": 2250,
+      "sha256": "92d0ee5a9a657e291c3bcd9e3f5f5ad60893d45d41948770628e5ce2aa55c911"
+    },
+    {
+      "path": "04_CHATGPT/AGENTS_C4_AWG_SNIPPET.md",
+      "bytes": 1529,
+      "sha256": "35002f0db8597c6971e97fb8dad769c21ebdc80e1b3db308444e6b1315e5bee4"
+    },
+    {
+      "path": "04_CHATGPT/CHATGPT_PROJECT_INSTRUCTIONS.md",
+      "bytes": 3210,
+      "sha256": "d1a73095bcf8b87f94d4140f484d21c77cdb2e028ece38f363fbd16e14196ee3"
+    },
+    {
+      "path": "05_EXAMPLES/C4_EXAMPLE_CASES.md",
+      "bytes": 3097,
+      "sha256": "393b9ac8528522836849cb45dab2702ff052d59aeee1b60e1324513e82815e53"
+    },
+    {
+      "path": "05_EXAMPLES/SAMPLE_AUDIT_OUTPUT.md",
+      "bytes": 1108,
+      "sha256": "00ae4516bdd511ca7d30715eed92a7f6b7b1de14bcfe2151231264c07163a782"
+    },
+    {
+      "path": "DEPENDENCIES_AND_INSTALLATION.md",
+      "bytes": 6027,
+      "sha256": "2696dfb10e7c78801e8a49a34ac95f052287fc5ddf048cec7cff2ac8909a9370"
+    },
+    {
+      "path": "INSTALL_TO_CODEX_PROJECT.ps1",
+      "bytes": 2553,
+      "sha256": "3d805a2f977cce97d1ba5553e681a0f39a4e0d08e18c9fb2d696b46e93ba8079"
+    },
+    {
+      "path": "README_INSTALL.md",
+      "bytes": 2180,
+      "sha256": "3bc3a9c8cab1d067935256f89429e39f44099aa54c7a1ed2998ec1cdb6530d5a"
+    }
+  ],
+  "runtime_dependencies": {
+    "python": [],
+    "node": [],
+    "api": [],
+    "database": [],
+    "mcp": []
+  }
+}

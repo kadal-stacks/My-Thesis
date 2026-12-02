@@ -28,12 +28,72 @@ def extract_one(path: Path, root: Path, output_dir: Path, overwrite: bool) -> di
         "status": "ok",
         "page_count": 0,
         "pages_extracted": 0,
-        "output_file": str(destination),
+        "output_file": destination.name,
         "error": "",
     }
+    
     if destination.exists() and not overwrite:
-        result["status"] = "skipped_existing"
-        return result
+        try:
+            # Verify actual PDF page count without re-extracting text.
+            with open_pdf(path) as doc:
+                expected_pages = len(doc)
+
+            records = 0
+
+            # Validate existing JSONL and recover its page count.
+            with destination.open("r", encoding="utf-8") as stream:
+                for line_no, line in enumerate(stream, start=1):
+                    if not line.strip():
+                        raise ValueError(
+                            f"Blank JSONL record at line {line_no}"
+                        )
+
+                    record = json.loads(line)
+
+                    page_no = record.get("page_number")
+                    if (
+                        not isinstance(page_no, int)
+                        or isinstance(page_no, bool)
+                        or page_no != line_no
+                    ):
+                        raise ValueError(
+                            f"Invalid page number at line {line_no}"
+                        )
+
+                    record_hash = record.get("sha256")
+                    if (
+                        not isinstance(record_hash, str)
+                        or record_hash.lower() != digest
+                    ):
+                        raise ValueError(
+                            f"Source hash mismatch at line {line_no}"
+                        )
+
+                    if not isinstance(record.get("text"), str):
+                        raise ValueError(
+                            f"Invalid text field at line {line_no}"
+                        )
+
+                    records += 1
+
+            if records != expected_pages:
+                raise ValueError(
+                    f"Page count mismatch: PDF={expected_pages}, "
+                    f"JSONL={records}"
+                )
+
+            result["page_count"] = expected_pages
+            result["pages_extracted"] = records
+            result["status"] = "skipped_existing"
+            return result
+
+        except Exception as exc:
+            result["status"] = "error"
+            result["error"] = (
+                "Existing JSONL validation failed: " + str(exc)
+            )
+            return result
+
 
     temp_path = destination.with_suffix(destination.suffix + ".tmp")
     try:
@@ -97,7 +157,12 @@ def main() -> int:
         writer.writerows(records)
     payload = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "input_directory": str(root),
+        "input_directory": root.name,
+        "output_directory": output.name,
+        "path_convention": {
+            "relative_path": "relative to the configured --input directory",
+            "output_file": "relative to the configured --output directory",
+        },
         "document_count": len(records),
         "success_count": sum(r["status"] == "ok" for r in records),
         "skipped_count": sum(r["status"] == "skipped_existing" for r in records),

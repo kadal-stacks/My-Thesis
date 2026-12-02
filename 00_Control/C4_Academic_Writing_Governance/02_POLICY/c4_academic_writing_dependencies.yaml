@@ -1,0 +1,86 @@
+package:
+  name: "C4 Academic Writing Governance"
+  version: "1.0.0"
+  purpose: "Reusable academic-writing policy based on Revised Bloom's Taxonomy, with a contextual C4 Analyze review."
+
+codex:
+  skill_name: "c4-academic-writing"
+  skill_source: "01_SKILL/.agents/skills/c4-academic-writing/"
+  install_locations:
+    project: "<project-root>/.agents/skills/c4-academic-writing/"
+    global: "$HOME/.agents/skills/c4-academic-writing/"
+  activation: "$c4-academic-writing"
+  required_skill_files:
+    - "SKILL.md"
+    - "references/C4_Academic_Analysis_Vocabulary.md"
+
+chatgpt:
+  instruction_file: "04_CHATGPT/CHATGPT_PROJECT_INSTRUCTIONS.md"
+  canonical_reference: "01_SKILL/.agents/skills/c4-academic-writing/references/C4_Academic_Analysis_Vocabulary.md"
+  installation_method:
+    - "Add the instruction file to Project Instructions or attach it as project context."
+    - "Attach the canonical reference to Project Files."
+  native_skill_required: false
+
+required_files:
+  - path: "00_PRD/PRD_C4_Academic_Writing_Governance.md"
+    role: "System specification and acceptance criteria"
+  - path: "01_SKILL/.agents/skills/c4-academic-writing/SKILL.md"
+    role: "Operational instructions for Codex/AI agents"
+  - path: "01_SKILL/.agents/skills/c4-academic-writing/references/C4_Academic_Analysis_Vocabulary.md"
+    role: "Canonical C4 conceptual and vocabulary reference"
+  - path: "02_POLICY/c4_academic_writing_policy.yaml"
+    role: "Machine-readable writing and classification policy"
+  - path: "03_TEMPLATES/C4_SENTENCE_REVIEW_TEMPLATE.md"
+    role: "Human/AI sentence-level review template"
+  - path: "03_TEMPLATES/C4_ALIGNMENT_MATRIX.csv"
+    role: "Objective-question-method-evidence-output alignment matrix"
+
+optional_project_context:
+  - "Institutional writing guidelines and proposal/article template"
+  - "Target journal author guidelines"
+  - "Research context handoff and confirmed decisions"
+  - "Evidence map, data dictionary, and bibliography"
+  - "Discipline-specific vocabulary and methodological conventions"
+  - "Citation style requirement (APA, IEEE, Vancouver, Chicago, or institutional style)"
+
+runtime_dependencies:
+  python_packages: []
+  node_packages: []
+  external_apis: []
+  databases: []
+  mcp_servers: []
+  external_services: []
+  notes:
+    - "No runtime package is required for the base skill."
+    - "Markdown and YAML files are context/configuration dependencies, not executable libraries."
+    - "A citation manager or scholarly search connector is optional and does not determine Bloom classification."
+
+document_profiles:
+  research_proposal:
+    language_mode: "prospective"
+    constraints:
+      - "Do not describe expected results as completed findings."
+      - "Ensure objectives map to planned methods and observable outputs."
+      - "Keep unresolved methodological decisions explicit."
+      - "Do not claim novelty without a prior-art basis."
+  research_article:
+    language_mode: "report_actual_work"
+    constraints:
+      - "Separate measured results from interpretation."
+      - "Ensure analysis claims match the analyses actually performed."
+      - "Report limitations and uncertainty."
+      - "Do not retrofit objectives after the fact to exaggerate the cognitive level."
+
+governance:
+  bloom_framework: "Revised Bloom's Taxonomy"
+  classify_complete_action_not_single_verb: true
+  c4_subprocesses:
+    - "Differentiating"
+    - "Organizing"
+    - "Attributing"
+  do_not_force_all_objectives_to_c4: true
+  preserve_author_intent: true
+  require_evidence_method_alignment: true
+  prohibit_unsupported_causality: true
+  prohibit_fabricated_data_or_references: true

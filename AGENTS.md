@@ -1,4 +1,6 @@
-@RTK.md
+# RTK command-output guidance
+
+Before using terminal commands in this repository, read `RTK.md` and follow its output-handling guidance. The file is a reference, not an assumed automatic include.
 
 <!-- BEGIN MANAGED: THESIS-COPILOT-RULES -->
 # Thesis Copilot Project Rules

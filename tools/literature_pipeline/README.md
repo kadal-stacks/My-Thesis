@@ -62,3 +62,27 @@ uv run python scripts/profile_pdfs.py --sample-pages 8
 uv run python scripts/extract_text.py --overwrite
 uv run python scripts/enrich_metadata.py --preview-pages 5
 ```
+
+
+## Thesis Copilot local workflow
+
+The integrated local CLI is implemented in scripts/thesis_copilot.py. It uses Python standard library modules and does not require an LLM, external API, embeddings or vector database.
+
+Run from this directory:
+
+    python scripts/thesis_copilot.py --help
+    python scripts/thesis_copilot.py doctor
+    python scripts/thesis_copilot.py audit-extraction
+    python scripts/thesis_copilot.py db-init
+    python scripts/thesis_copilot.py db-import
+    python scripts/thesis_copilot.py db-check
+    python scripts/thesis_copilot.py search "soft sensor"
+
+Prefer the existing uv environment without syncing packages:
+
+    uv run --no-sync python -m unittest discover -s tests -p "test_*.py" -v
+    uv run --no-sync python scripts/thesis_copilot.py doctor
+
+Read 00_Control/CLI_REFERENCE.md and 00_Control/LOCAL_VALIDATION_RUNBOOK.md before importing the real corpus. The audit is read-only and must run before DB import. DB import indexes quality-pass pages by default and skips review-required content. Do not rerun extraction.
+
+Source PDFs, extracted JSONL, SQLite, reports, evidence, drafts and generated DOCX files are local working data. Do not commit them.
