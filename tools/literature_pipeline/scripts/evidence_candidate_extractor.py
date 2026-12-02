@@ -499,6 +499,7 @@ def is_structural_boundary_passage(passage: str) -> bool:
         or _APPENDIX_HEADING_RE.fullmatch(first_line)
         or _METADATA_ONLY_RE.match(first_line)
         or _REVIEWER_COMMENT_RE.match(first_line)
+        or _METRIC_DEFINITION_RE.search(passage or "")
     )
 
 
