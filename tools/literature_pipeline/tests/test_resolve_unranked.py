@@ -15,6 +15,35 @@ spec.loader.exec_module(resolver)
 
 
 class SelectUnrankedTests(unittest.TestCase):
+    def test_classifies_explicit_first_page_thesis_imprint_as_non_journal(self):
+        curator = resolver._load_curator_module()
+        first_page = """
+        THESIS
+        ESTIMATING DIURNAL PATTERNS OF LAND SURFACE TEMPERATURE
+        Submitted by
+        In partial fulfillment of the requirements
+        For the Degree of Master of Science
+        Colorado State University
+        """
+        venue = curator.classify_venue(
+            filename="misleading-year-2026.pdf",
+            first_page_text=first_page,
+        )
+        self.assertEqual("THESIS_OR_REPORT", venue)
+
+    def test_does_not_classify_incidental_thesis_word_as_non_journal(self):
+        curator = resolver._load_curator_module()
+        first_page = (
+            "This paper tests a thesis about temperature reconstruction. "
+            "Department of Atmospheric Science, University Research Center."
+        )
+        venue = curator.classify_venue(
+            filename="paper.pdf",
+            journal_title="Journal of Meteorological Research",
+            first_page_text=first_page,
+        )
+        self.assertEqual("JOURNAL", venue)
+
     def test_selects_yearpass_unranked_candidates_and_validates_legacy_issns(self):
         xml = """<?xml version="1.0"?>
 <JournalCurationReport>
