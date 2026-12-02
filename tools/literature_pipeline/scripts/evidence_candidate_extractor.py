@@ -430,34 +430,34 @@ def _first_nonempty_line(passage: str) -> str:
 
 
 _REFERENCE_HEADING_RE = re.compile(
-    r"^(?:(?:\\d+(?:\\.\\d+)*|[A-Z])(?:[.)])?\\s+)?"
+    r"^(?:(?:\d+(?:\.\d+)*|[A-Z])(?:[.)])?\s+)?"
     r"(?:references|bibliography|literature cited|works cited|reference list)"
-    r"\\s*[:.]?\\s*$",
+    r"\s*[:.]?\s*$",
     re.IGNORECASE,
 )
 _APPENDIX_HEADING_RE = re.compile(
-    r"^(?:appendix(?:\\s+[A-Z0-9]+)?|appendices|supplementary material|"
-    r"supplementary information|supplemental material)\\s*[:.]?\\s*$",
+    r"^(?:appendix(?:\s+[A-Z0-9]+)?|appendices|supplementary material|"
+    r"supplementary information|supplemental material)\s*[:.]?\s*$",
     re.IGNORECASE,
 )
 _METADATA_ONLY_RE = re.compile(
     r"^(?:keywords?|index terms?|nomenclature|glossary|abbreviations?|"
     r"list of symbols|list of abbreviations|symbols and abbreviations)"
-    r"\\s*(?:[:—–-].*)?$",
+    r"\s*(?:[:—–-].*)?$",
     re.IGNORECASE,
 )
 _REVIEWER_COMMENT_RE = re.compile(
-    r"^(?:reviewer\\s*(?:#|no\\.?|number)?\\s*\\d+|"
+    r"^(?:reviewer\s*(?:#|no\.?|number)?\s*\d+|"
     r"comments? from (?:the )?reviewers?|reviewers?['’] comments?|"
     r"response to (?:the )?reviewers?|response to reviewer|"
     r"editor(?:ial)? comments?|associate editor comments?)"
-    r"\\s*[:—–-]?",
+    r"\s*[:—–-]?",
     re.IGNORECASE,
 )
 _METRIC_DEFINITION_RE = re.compile(
-    r"\\b(?:is|are|was|were)?\\s*(?:defined as|calculated as|computed as|"
+    r"\b(?:is|are|was|were)?\s*(?:defined as|calculated as|computed as|"
     r"formulated as|given by|denotes|refers to|measures?|quantifies?|"
-    r"is the square root of|can be expressed as)\\b",
+    r"is the square root of|can be expressed as)\b",
     re.IGNORECASE,
 )
 
@@ -489,7 +489,7 @@ def is_metric_definition_passage(passage: str) -> bool:
 
 def has_numeric_result_value(passage: str) -> bool:
     """Require a numeric literal for quantitative-result evidence."""
-    return bool(re.search(r"(?<![A-Za-z])[-+]?\\d+(?:[.,]\\d+)?", passage or ""))
+    return bool(re.search(r"(?<![A-Za-z])[-+]?\d+(?:[.,]\d+)?", passage or ""))
 
 
 def score_passage(passage: str, category: Dict[str, Any]) -> Dict[str, Any]:
