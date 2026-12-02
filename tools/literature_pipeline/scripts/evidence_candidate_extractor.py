@@ -421,6 +421,77 @@ def split_page_passages(page_text: str, max_chars: int = 1600) -> List[str]:
     return passages
 
 
+def _first_nonempty_line(passage: str) -> str:
+    for line in (passage or "").splitlines():
+        value = line.strip()
+        if value:
+            return value
+    return ""
+
+
+_REFERENCE_HEADING_RE = re.compile(
+    r"^(?:(?:\\d+(?:\\.\\d+)*|[A-Z])(?:[.)])?\\s+)?"
+    r"(?:references|bibliography|literature cited|works cited|reference list)"
+    r"\\s*[:.]?\\s*$",
+    re.IGNORECASE,
+)
+_APPENDIX_HEADING_RE = re.compile(
+    r"^(?:appendix(?:\\s+[A-Z0-9]+)?|appendices|supplementary material|"
+    r"supplementary information|supplemental material)\\s*[:.]?\\s*$",
+    re.IGNORECASE,
+)
+_METADATA_ONLY_RE = re.compile(
+    r"^(?:keywords?|index terms?|nomenclature|glossary|abbreviations?|"
+    r"list of symbols|list of abbreviations|symbols and abbreviations)"
+    r"\\s*(?:[:—–-].*)?$",
+    re.IGNORECASE,
+)
+_REVIEWER_COMMENT_RE = re.compile(
+    r"^(?:reviewer\\s*(?:#|no\\.?|number)?\\s*\\d+|"
+    r"comments? from (?:the )?reviewers?|reviewers?['’] comments?|"
+    r"response to (?:the )?reviewers?|response to reviewer|"
+    r"editor(?:ial)? comments?|associate editor comments?)"
+    r"\\s*[:—–-]?",
+    re.IGNORECASE,
+)
+_METRIC_DEFINITION_RE = re.compile(
+    r"\\b(?:is|are|was|were)?\\s*(?:defined as|calculated as|computed as|"
+    r"formulated as|given by|denotes|refers to|measures?|quantifies?|"
+    r"is the square root of|can be expressed as)\\b",
+    re.IGNORECASE,
+)
+
+
+def is_reference_section_heading(passage: str) -> bool:
+    """Detect a standalone bibliography heading, not incidental body mentions."""
+    return bool(_REFERENCE_HEADING_RE.fullmatch(_first_nonempty_line(passage)))
+
+
+def is_appendix_section_heading(passage: str) -> bool:
+    """Recognize appendices that may legitimately follow a reference section."""
+    return bool(_APPENDIX_HEADING_RE.fullmatch(_first_nonempty_line(passage)))
+
+
+def is_metadata_only_passage(passage: str) -> bool:
+    """Detect keyword/index/glossary blocks by their explicit opening label."""
+    return bool(_METADATA_ONLY_RE.match(_first_nonempty_line(passage)))
+
+
+def is_reviewer_comment_passage(passage: str) -> bool:
+    """Detect explicit editorial/reviewer labels without filtering ordinary critique."""
+    return bool(_REVIEWER_COMMENT_RE.match(_first_nonempty_line(passage)))
+
+
+def is_metric_definition_passage(passage: str) -> bool:
+    """Detect text defining or deriving a metric rather than reporting a result."""
+    return bool(_METRIC_DEFINITION_RE.search(passage or ""))
+
+
+def has_numeric_result_value(passage: str) -> bool:
+    """Require a numeric literal for quantitative-result evidence."""
+    return bool(re.search(r"(?<![A-Za-z])[-+]?\\d+(?:[.,]\\d+)?", passage or ""))
+
+
 def score_passage(passage: str, category: Dict[str, Any]) -> Dict[str, Any]:
     normalized = " " + norm_text(passage) + " "
     matches = []
@@ -497,11 +568,41 @@ def process_one_source(
             metadata = {}
 
         candidates: List[Dict[str, Any]] = []
+        structural_filters = profile.get("structural_filters") or {}
+        in_reference_section = False
         for page in pages:
             page_number = int(page["page_number"])
             for passage in split_page_passages(str(page["text"] or ""), max_chars=max_passage_chars):
+                if structural_filters.get("exclude_reference_sections", False):
+                    if is_reference_section_heading(passage):
+                        in_reference_section = True
+                        continue
+                    if in_reference_section and is_appendix_section_heading(passage):
+                        in_reference_section = False
+                    if in_reference_section:
+                        continue
+
+                if (
+                    structural_filters.get("exclude_metadata_only_passages", False)
+                    and is_metadata_only_passage(passage)
+                ):
+                    continue
+                if (
+                    structural_filters.get("exclude_reviewer_comments", False)
+                    and is_reviewer_comment_passage(passage)
+                ):
+                    continue
+
                 for category in profile["categories"]:
                     category_id = category["category_id"]
+                    category_filters = category.get("retrieval_filters") or {}
+                    if category_filters.get("require_numeric_value", False) and not has_numeric_result_value(passage):
+                        continue
+                    if (
+                        category_filters.get("exclude_metric_definitions", False)
+                        and is_metric_definition_passage(passage)
+                    ):
+                        continue
                     score = score_passage(passage, category)
                     if not score["matched_terms"]:
                         continue
