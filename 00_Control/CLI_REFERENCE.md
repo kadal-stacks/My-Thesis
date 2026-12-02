@@ -90,6 +90,15 @@ DOCX export requires a draft and a template path. The generator never overwrites
 
     python scripts/thesis_copilot.py docx-export <draft-uuid> --output 03_Proposal/drafts/thesis_draft.docx
 
+## Experimental AWS evidence profiles
+
+The AWS evidence-candidate extractor has three tracked profiles:
+- `evidence_profile_aws_soft_sensor_v1.json`: v1.1 lexical baseline.
+- `evidence_profile_aws_soft_sensor_v1_2_experimental.json`: stricter lexical experiment.
+- `evidence_profile_aws_soft_sensor_v1_3_structural_experimental.json`: v1.2 plus opt-in reference-section, metadata-only, reviewer-comment, and numerical-result filters.
+
+Run v1.3 with a fresh prefix and inspect its separate review sample. Do not reuse v1.1/v1.2 checkpoints or treat candidate counts as a quality metric. See `EVIDENCE_PROFILE_V1_3_STRUCTURAL_EXPERIMENT.md` for exact commands, behavior, tests and limitations.
+
 ## Data and safety boundaries
 
 - No source PDF is opened by audit, import, search, evidence, matrix, or draft commands; original-PDF inspection is a separate human review step.
