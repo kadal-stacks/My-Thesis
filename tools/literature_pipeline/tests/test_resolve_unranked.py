@@ -31,6 +31,23 @@ class SelectUnrankedTests(unittest.TestCase):
         )
         self.assertEqual("THESIS_OR_REPORT", venue)
 
+    def test_classifies_indonesian_skripsi_title_page_as_non_journal(self):
+        curator = resolver._load_curator_module()
+        first_page = """
+        UNIVERSITAS INDONESIA
+        DETEKSI ANOMALI DAN KLASIFIKASI KONDISI KERUSAKAN
+        SKRIPSI
+        Diajukan sebagai salah satu syarat memperoleh gelar
+        Sarjana
+        FAKULTAS MATEMATIKA DAN ILMU PENGETAHUAN ALAM
+        PROGRAM STUDI SARJANA FISIKA
+        """
+        venue = curator.classify_venue(
+            filename="Skripsi - Author 2026.pdf",
+            first_page_text=first_page,
+        )
+        self.assertEqual("THESIS_OR_REPORT", venue)
+
     def test_does_not_classify_incidental_thesis_word_as_non_journal(self):
         curator = resolver._load_curator_module()
         first_page = (
