@@ -98,3 +98,40 @@ The working direction is a meteorology-informed / physics-informed soft sensor t
 M7 implementation tests do not replace visual inspection of an exported DOCX made from the actual UI template. The actual Word/LibreOffice rendering, page layout, and university citation style still require confirmation before academic use.
 
 Generated SQLite, reports, evidence, matrices, drafts, and DOCX outputs remain local and must not be committed to GitHub.
+
+
+## 7. Current proposal fast-track update — 2026-12-02
+
+This section supersedes earlier evidence-count and immediate-next-action statements where they conflict with the latest user-reported progress. The November 26 software validation results above remain a historical local validation receipt; they were not rerun for this update.
+
+### Literature and extraction
+- 20/20 sources passed the user's curation process (13 previous + 7 additional).
+- Candidate extraction v1.3: 229 candidates from 20 unique sources; 0 reported processing errors.
+- All 229 remain unverified. Curator PASS and source-quality PASS are pipeline statuses, not human verification.
+- Candidate category counts: evaluation methodology 63; limitations/uncertainty 60; physics-informed ML 34; numerical results 22; psychrometric/thermodynamic constraints 21; meteorological temperature estimation 14; sensor fault diagnosis 8; soft-sensor architecture 7.
+- Batch summary reports staging_only=true, sqlite_modified=false, and pdfs_reextracted=false.
+- Visual extraction checkpoint reported by the user: 635 visuals (422 previous + 213 from seven additional sources). Relevance curation remains pending.
+
+### Zotero and Word
+- User reports Zotero is integrated with Microsoft Word and 20 journal references have been bibliographed in Word.
+- This is a user-reported workstation state, not independently verified by GitHub CI or this documentation update.
+- Remaining check: confirm in-text citations are live Zotero fields and bibliography is refreshable through Zotero, not merely static text.
+
+### Research and writing direction
+- Proposal revision is now the primary deliverable; full Thesis Copilot roadmap completion is not a prerequisite.
+- The user's intended central method emphasis is a **classification model with physics-based rules integrated into the loss function**.
+- Exact classes, physical rules, loss formula/weighting, independent inputs, assumptions, and evaluation criteria remain to be checked against the latest proposal and confirmed by the researcher. Do not invent these details or silently substitute a PINN/regression/anomaly-detection framing.
+- Apply PROPOSAL_REVISION_GUARDRAILS.md for diction, revised Bloom taxonomy, evidence discipline, and minimal-change editing.
+
+### Citation automation
+- Recommended automation: scripts for citation inventory, DOI/metadata reconciliation, citation/reference consistency checks, and QA, while retaining Zotero Word Plugin for live citation-field insertion and bibliography refresh.
+- Direct generation of Zotero Word field codes is technically possible but fragile; it must be tested on a copy and is not the default.
+- Pandoc/CSL is an alternative for generated documents but may not preserve live Zotero fields or the official UI template.
+
+### Current next steps
+1. Confirm Zotero live-field behavior in Word.
+2. Reconcile the proposal's in-text citations with the 20 Zotero items.
+3. Verify relevant evidence candidates against source PDFs, starting with evidence for the physics-based loss/classification method.
+4. Revise the latest proposal incrementally.
+5. Curate the 635 visuals and run figure insertion on a copy.
+6. Final citation, bibliography, figure, and DOCX QA.
