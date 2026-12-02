@@ -602,7 +602,11 @@ def process_one_source(
                     if is_reference_section_heading(passage):
                         in_reference_section = True
                         continue
-                    if in_reference_section and is_appendix_section_heading(passage):
+                    if (
+                        in_reference_section
+                        and structural_filters.get("resume_after_appendix_heading", True)
+                        and is_appendix_section_heading(passage)
+                    ):
                         in_reference_section = False
                     if in_reference_section:
                         continue
