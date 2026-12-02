@@ -549,6 +549,21 @@ def classify_venue(
     if local_conference_cue or proceedings_imprint:
         return "CONFERENCE_PROCEEDINGS"
 
+    # Legacy reports may not carry PublicationType or VenueCategory. Use only
+    # explicit first-page thesis/degree language; filename and year are not
+    # sufficient publication-type evidence.
+    local_thesis_cue = bool(
+        re.search(
+            r"\\b(?:a thesis submitted|thesis submitted|dissertation submitted|"
+            r"submitted in partial fulfillment|thesis for the degree|"
+            r"master of science|master of arts|doctor of philosophy)\\b",
+            first_page,
+            re.IGNORECASE,
+        )
+    )
+    if local_thesis_cue:
+        return "THESIS_OR_REPORT"
+
     if journal_title:
         return "JOURNAL"
     if re.search(r"\b(?:journal|jurnal)\b", metadata_names):
