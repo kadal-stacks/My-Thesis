@@ -39,6 +39,54 @@ class PassageTests(unittest.TestCase):
         self.assertEqual(["soft sensor", "air temperature"], score["matched_terms"])
         self.assertEqual(3.0, score["match_score"])
 
+    def test_v13_structural_passage_detectors_are_conservative(self):
+        self.assertTrue(extractor.is_reference_section_heading("References"))
+        self.assertTrue(extractor.is_reference_section_heading("9. References"))
+        self.assertFalse(extractor.is_reference_section_heading(
+            "The references are discussed in the following paragraph."
+        ))
+        self.assertTrue(extractor.is_appendix_section_heading("Appendix A"))
+        self.assertTrue(extractor.is_metadata_only_passage(
+            "Keywords—soft sensor, air temperature, relative humidity"
+        ))
+        self.assertTrue(extractor.is_metadata_only_passage("Nomenclature"))
+        self.assertFalse(extractor.is_metadata_only_passage(
+            "The nomenclature of the sensor is discussed below."
+        ))
+        self.assertTrue(extractor.is_reviewer_comment_passage(
+            "Reviewer 1: Please clarify the validation split."
+        ))
+        self.assertFalse(extractor.is_reviewer_comment_passage(
+            "The reviewer can inspect the validation split."
+        ))
+        self.assertTrue(extractor.is_metric_definition_passage(
+            "RMSE is defined as the square root of the mean squared error."
+        ))
+        self.assertFalse(extractor.is_metric_definition_passage(
+            "The model achieved an RMSE of 0.42 degrees Celsius."
+        ))
+        self.assertTrue(extractor.has_numeric_result_value(
+            "The model achieved an RMSE of 0.42 degrees Celsius."
+        ))
+        self.assertFalse(extractor.has_numeric_result_value(
+            "RMSE measures the square root of mean squared error."
+        ))
+
+    def test_structural_boundaries_are_preserved_only_when_opted_in(self):
+        text = (
+            "The main text explains a soft sensor method and its validation design. "
+            "The estimate uses independent meteorological observations.\\n\\n"
+            "References\\n\\n"
+            "Smith et al. describe a soft sensor approach in a separate study."
+        )
+        legacy = extractor.split_page_passages(text)
+        structural = extractor.split_page_passages(
+            text, preserve_structural_boundaries=True
+        )
+        self.assertEqual(1, len(legacy))
+        self.assertTrue(any(p.strip() == "References" for p in structural))
+        self.assertTrue(any("main text explains" in p and "References" not in p for p in structural))
+
 
 class SourceQualificationTests(unittest.TestCase):
     def setUp(self):
@@ -167,6 +215,117 @@ class SourceQualificationTests(unittest.TestCase):
             conn.close()
         self.assertIsNone(source)
         self.assertEqual("source_hash_invalid", reason)
+
+    def test_reference_filter_is_section_aware_across_pages_and_resumes_at_appendix(self):
+        conn = sqlite3.connect(self.db)
+        conn.execute(
+            "UPDATE pages SET text=? WHERE source_id=? AND page_number=2",
+            (
+                "The soft sensor estimates air temperature from independent meteorological "
+                "observations. This main-text paragraph describes the model and its evaluation "
+                "on a held-out validation dataset.",
+                self.source_id,
+            ),
+        )
+        conn.executemany(
+            "INSERT INTO pages VALUES(?,?,?)",
+            [
+                (
+                    self.source_id, 3,
+                    "References\\n\\nSmith et al. describe a soft sensor for temperature "
+                    "estimation in a separate application.",
+                ),
+                (
+                    self.source_id, 4,
+                    "Appendix A\\n\\nThe soft sensor uses an independent input check and "
+                    "reports the supplementary validation procedure in this appendix.",
+                ),
+            ],
+        )
+        conn.commit()
+        conn.close()
+
+        profile = self.profile()
+        profile["structural_filters"] = {
+            "exclude_reference_sections": True,
+            "exclude_metadata_only_passages": True,
+            "exclude_reviewer_comments": True,
+        }
+        result = extractor.process_one_source(
+            self.db, self.record(), profile,
+            max_per_source_category=10, max_passage_chars=1600,
+            include_review_required=False,
+        )
+        self.assertEqual("", result["error"])
+        self.assertEqual([2, 4], [row["page_number"] for row in result["candidates"]])
+        self.assertTrue(all("Smith et al." not in row["source_excerpt"] for row in result["candidates"]))
+
+    def test_metadata_and_reviewer_passages_are_filtered_only_when_enabled(self):
+        conn = sqlite3.connect(self.db)
+        conn.execute(
+            "UPDATE pages SET text=? WHERE source_id=? AND page_number=2",
+            (
+                "Keywords: soft sensor, air temperature, meteorological observations.\\n\\n"
+                "Reviewer 1: The soft sensor validation should be clarified.",
+                self.source_id,
+            ),
+        )
+        conn.commit()
+        conn.close()
+
+        legacy = extractor.process_one_source(
+            self.db, self.record(), self.profile(),
+            max_per_source_category=10, max_passage_chars=1600,
+            include_review_required=False,
+        )
+        filtered_profile = self.profile()
+        filtered_profile["structural_filters"] = {
+            "exclude_metadata_only_passages": True,
+            "exclude_reviewer_comments": True,
+        }
+        filtered = extractor.process_one_source(
+            self.db, self.record(), filtered_profile,
+            max_per_source_category=10, max_passage_chars=1600,
+            include_review_required=False,
+        )
+        self.assertGreater(len(legacy["candidates"]), 0)
+        self.assertEqual([], filtered["candidates"])
+
+    def test_numerical_results_can_require_values_and_exclude_metric_definitions(self):
+        conn = sqlite3.connect(self.db)
+        conn.execute(
+            "UPDATE pages SET text=? WHERE source_id=? AND page_number=2",
+            (
+                "RMSE is defined as the square root of the mean squared error.\\n\\n"
+                "The model achieved an RMSE of 0.42 degrees Celsius on the independent test set.",
+                self.source_id,
+            ),
+        )
+        conn.commit()
+        conn.close()
+        profile = {
+            "profile_name": "numeric test",
+            "categories": [{
+                "category_id": "numerical_results",
+                "label": "Numerical results",
+                "evidence_type": "numerical_finding",
+                "phrases": ["rmse of", "rmse is defined as"],
+                "required_any_phrases": ["rmse of", "rmse is defined as"],
+                "retrieval_filters": {
+                    "require_numeric_value": True,
+                    "exclude_metric_definitions": True,
+                },
+            }],
+        }
+        result = extractor.process_one_source(
+            self.db, self.record(), profile,
+            max_per_source_category=10, max_passage_chars=1600,
+            include_review_required=False,
+        )
+        self.assertEqual("", result["error"])
+        self.assertEqual(1, len(result["candidates"]))
+        self.assertIn("0.42", result["candidates"][0]["source_excerpt"])
+        self.assertNotIn("defined as", result["candidates"][0]["source_excerpt"])
 
     def test_review_required_is_excluded_without_opt_in(self):
         conn = sqlite3.connect(self.db)
