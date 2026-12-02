@@ -552,15 +552,21 @@ def classify_venue(
     # Legacy reports may not carry PublicationType or VenueCategory. Use only
     # explicit first-page thesis/degree language; filename and year are not
     # sufficient publication-type evidence.
-    local_thesis_cue = bool(
+    has_thesis_term = bool(
+        re.search(r"\b(?:thesis|dissertation|skripsi|tesis|disertasi)\b", first_page, re.IGNORECASE)
+    )
+    has_degree_context = bool(
         re.search(
             r"\b(?:a thesis submitted|thesis submitted|dissertation submitted|"
             r"submitted in partial fulfillment|thesis for the degree|"
-            r"master of science|master of arts|doctor of philosophy)\b",
+            r"master of science|master of arts|doctor of philosophy|"
+            r"diajukan sebagai salah satu syarat|memperoleh gelar|"
+            r"program studi|fakultas)\b",
             first_page,
             re.IGNORECASE,
         )
     )
+    local_thesis_cue = has_thesis_term and has_degree_context
     if local_thesis_cue:
         return "THESIS_OR_REPORT"
 
