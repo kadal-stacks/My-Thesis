@@ -75,8 +75,8 @@ class PassageTests(unittest.TestCase):
     def test_structural_boundaries_are_preserved_only_when_opted_in(self):
         text = (
             "The main text explains a soft sensor method and its validation design. "
-            "The estimate uses independent meteorological observations.\\n\\n"
-            "References\\n\\n"
+            "The estimate uses independent meteorological observations.\n\n"
+            "References\n\n"
             "Smith et al. describe a soft sensor approach in a separate study."
         )
         legacy = extractor.split_page_passages(text)
@@ -232,12 +232,12 @@ class SourceQualificationTests(unittest.TestCase):
             [
                 (
                     self.source_id, 3,
-                    "References\\n\\nSmith et al. describe a soft sensor for temperature "
+                    "References\n\nSmith et al. describe a soft sensor for temperature "
                     "estimation in a separate application.",
                 ),
                 (
                     self.source_id, 4,
-                    "Appendix A\\n\\nThe soft sensor uses an independent input check and "
+                    "Appendix A\n\nThe soft sensor uses an independent input check and "
                     "reports the supplementary validation procedure in this appendix.",
                 ),
             ],
@@ -265,7 +265,7 @@ class SourceQualificationTests(unittest.TestCase):
         conn.execute(
             "UPDATE pages SET text=? WHERE source_id=? AND page_number=2",
             (
-                "Keywords: soft sensor, air temperature, meteorological observations.\\n\\n"
+                "Keywords: soft sensor, air temperature, meteorological observations.\n\n"
                 "Reviewer 1: The soft sensor validation should be clarified.",
                 self.source_id,
             ),
@@ -296,7 +296,7 @@ class SourceQualificationTests(unittest.TestCase):
         conn.execute(
             "UPDATE pages SET text=? WHERE source_id=? AND page_number=2",
             (
-                "RMSE is defined as the square root of the mean squared error.\\n\\n"
+                "RMSE is defined as the square root of the mean squared error.\n\n"
                 "The model achieved an RMSE of 0.42 degrees Celsius on the independent test set.",
                 self.source_id,
             ),
