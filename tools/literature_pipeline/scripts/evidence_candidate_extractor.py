@@ -364,7 +364,7 @@ def load_profile(profile_path: Path) -> Dict[str, Any]:
     return profile
 
 
-def split_page_passages(page_text: str, max_chars: int = 1600) -> List[str]:
+def split_page_passages(\n    page_text: str, max_chars: int = 1600, preserve_structural_boundaries: bool = False,\n) -> List[str]:
     """Split page text into bounded excerpts that remain literal source substrings."""
     text = page_text or ""
     if not text.strip():
@@ -389,7 +389,7 @@ def split_page_passages(page_text: str, max_chars: int = 1600) -> List[str]:
     pending: Optional[Tuple[int, int]] = None
     for start, end in paragraph_spans:
         paragraph = text[start:end].strip()
-        if is_structural_boundary_passage(paragraph):
+        if preserve_structural_boundaries and is_structural_boundary_passage(paragraph):
             if pending is not None:
                 groups.append(pending)
                 pending = None
@@ -423,7 +423,7 @@ def split_page_passages(page_text: str, max_chars: int = 1600) -> List[str]:
             while start < end and text[start].isspace():
                 start += 1
         excerpt = text[start:end].strip()
-        if len(excerpt) >= 60 or is_structural_boundary_passage(excerpt):
+        if len(excerpt) >= 60 or (preserve_structural_boundaries and is_structural_boundary_passage(excerpt)):
             passages.append(excerpt)
     return passages
 
@@ -590,7 +590,7 @@ def process_one_source(
         in_reference_section = False
         for page in pages:
             page_number = int(page["page_number"])
-            for passage in split_page_passages(str(page["text"] or ""), max_chars=max_passage_chars):
+            for passage in split_page_passages(\n                str(page["text"] or ""), max_chars=max_passage_chars,\n                preserve_structural_boundaries=preserve_structural_boundaries,\n            ):
                 if structural_filters.get("exclude_reference_sections", False):
                     if is_reference_section_heading(passage):
                         in_reference_section = True
