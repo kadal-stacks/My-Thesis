@@ -90,6 +90,15 @@ DOCX export requires a draft and a template path. The generator never overwrites
 
     python scripts/thesis_copilot.py docx-export <draft-uuid> --output 03_Proposal/drafts/thesis_draft.docx
 
+## Experimental AWS evidence profiles
+
+The AWS evidence-candidate extractor has three tracked profiles:
+- `evidence_profile_aws_soft_sensor_v1.json`: v1.1 lexical baseline.
+- `evidence_profile_aws_soft_sensor_v1_2_experimental.json`: stricter lexical experiment.
+- `evidence_profile_aws_soft_sensor_v1_3_structural_experimental.json`: v1.2 plus opt-in reference-section, metadata-only, reviewer-comment, and numerical-result filters.
+
+Run v1.3 with a fresh prefix and inspect its separate review sample. Do not reuse v1.1/v1.2 checkpoints or treat candidate counts as a quality metric. See `EVIDENCE_PROFILE_V1_3_STRUCTURAL_EXPERIMENT.md` for exact commands, behavior, tests and limitations.
+
 ## Data and safety boundaries
 
 - No source PDF is opened by audit, import, search, evidence, matrix, or draft commands; original-PDF inspection is a separate human review step.
@@ -100,3 +109,46 @@ DOCX export requires a draft and a template path. The generator never overwrites
 - Local database, evidence, draft, quality and generated DOCX outputs must remain local and ignored by Git.
 - Metadata candidates are not upgraded to verified automatically.
 - DOCX citation formatting is deliberately conservative. Section-level evidence links are placeholders, not sentence-level citations; researchers must place citations at the correct claim locations and confirm UI citation style.
+
+## Curator Scopus diagnostics and report-only resolver
+
+The updated Curator keeps CiteScore and Scimago/SJR as separate metrics. Scopus Serial Title API results are supplemental metadata; a CiteScore-derived quartile never populates `ScimagoQuartile` or satisfies the Scimago screening gate. Diagnostics are exported to the XML and Excel reports. The optional institution token is read from `SCOPUS_INST_TOKEN`; do not put API credentials directly into source files.
+
+For the existing report, resolve only year-eligible journal rows still marked `UNRANKED`:
+
+```powershell
+$env:SCOPUS_API_KEY = "..."
+# Set this only when Elsevier issued an institution token for the associated API key:
+$env:SCOPUS_INST_TOKEN = "..."
+python "..\..\02_Code\Journal Curator\resolve_unranked.py" --report "..\..\01_Literature\index\journal_curation_report_YYYYMMDD_HHMMSS.xml" --max-items 2
+```
+
+The resolver uses the report's title, publisher and ISSNs; it does not re-run Crossref/OpenAlex/Semantic Scholar or open PDFs. It writes a JSON/CSV diagnostic report and a separate manual-review suggestion CSV. A candidate found on Scimago is marked `candidate_found_review_required`; it is not automatically accepted and no manual override is applied. Inspect the journal profile before copying a quartile into the manual override sheet.
+
+API status values distinguish missing credentials, invalid credentials, missing entitlement, throttling, quota exhaustion, malformed response, no matching serial, and successful match. Elsevier documents the Serial Title API's default throttle as 6 requests/second and its default weekly quota as 20,000 requests; actual access depends on the key's entitlement. See `02_Code/Journal Curator/README.md`.
+
+## Threaded evidence candidate discovery
+
+Run the evidence-candidate extractor only after the new Curator report and local SQLite database correspond to the same PDF corpus:
+
+```powershell
+uv run --no-sync python scripts/evidence_candidate_extractor.py --curator-report "..\..\01_Literature\index\journal_curation_report_YYYYMMDD_HHMMSS.xml" --workers 2 --max-sources 2
+```
+
+The default profile is `config/evidence_profile_aws_soft_sensor_v1.json`. It reads page text from SQLite using one read-only connection per worker and uses a `ThreadPoolExecutor`. A single main-thread writer creates candidate JSONL/CSV/checkpoint files. It does not insert rows into SQLite.
+
+Resume with `--resume-from-checkpoint <checkpoint.jsonl>` only when the database snapshot, Curator source set, profile, and extraction parameters are unchanged. Checkpoints created before the fingerprinted format are rejected for resume; start a fresh run rather than mixing candidates from different retrieval profiles. Candidates are ranked by lexical phrase matches, not by a language model. Their excerpts, page numbers, source IDs, matching terms, and candidate categories are retained. Findings and researcher interpretations remain empty, and every status remains `unverified`. The original PDF still has to be inspected before calling a passage source-checked.
+
+## Human review sample for evidence candidates
+
+Create a balanced, reproducible review CSV from a full candidate JSONL before changing retrieval rules:
+
+```powershell
+uv run --no-sync python .\scripts\evidence_candidate_review_sample.py `
+    --input "..\..\01_Literature\evidence\candidates\evidence_v11_full_YYYYMMDD_HHMMSS.jsonl" `
+    --per-category 5 `
+    --seed 20261202
+```
+
+This selects the highest-scoring candidate per category plus up to four deterministic samples from different source papers. Fill only the human-review columns in the CSV. See `00_Control/EVIDENCE_CANDIDATE_REVIEW.md` for label definitions and interpretation limits. The sample remains a diagnostic, not a statistical estimate of corpus-wide precision.
+

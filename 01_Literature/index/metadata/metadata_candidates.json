@@ -1,7 +1,7 @@
 {
-  "generated_at_utc": "2026-11-25T20:51:34.115790+00:00",
-  "input_directory": "C:\\Users\\Kadal\\Documents\\Skripsi\\01_Literature\\source_PDFs",
-  "document_count": 38,
+  "generated_at_utc": "2026-11-30T06:11:14.457812+00:00",
+  "input_directory": "source_PDFs",
+  "document_count": 39,
   "documents": [
     {
       "filename": "764712458-A-Review-on-Soft-Sensors-for-Monitoring-Control-and-Optimization-of-Industrial-Processes.pdf",
@@ -2378,6 +2378,101 @@
         }
       ],
       "first_page_preview": "      UNDERSTANDING AND MITIGATING GRADIENT PATHOLOGIES IN\n                PHYSICS-INFORMED NEURAL NETWORKS\n\n\n                                     A PREPRINT\n\n\n                                     Sifan Wang                               Yujun Teng\n                       Graduate Group in Applied Mathematics           Department of Mechanichal Engineering\n                            and Computational Science                       and Applied Mechanics\n                                University of Pennsylvania                          University of Pennsylvania\n                                   Philadelphia, PA 19104                              Philadelphia, PA 191042020                     sifanw@sas.upenn.edu                    yjteng@seas.upenn.edu\n\n\n                                                           Paris PerdikarisJan\n                                             Department of Mechanichal Engineering\n                                                    and Applied Mechanics13                                                          University of Pennsylvania\n                                                              Philadelphia, PA 19104\n                                               pgp@seas.upenn.edu\n\n\n\n                                                           January 15, 2020[cs.LG]\n\n                                     ABSTRACT\n\n                   The widespread use of neural networks across different scientiﬁc domains often involves constraining\n                    them to satisfy certain symmetries, conservation laws, or other domain knowledge. Such constraints\n                       are often imposed as soft penalties during model training and effectively act as domain-speciﬁc\n                        regularizers of the empirical risk loss. Physics-informed neural networks is an example of this\n                     philosophy in which the outputs of deep neural networks are constrained to approximately satisfy\n                     a given set of partial differential equations. In this work we review recent advances in scientiﬁc\n                    machine learning with a speciﬁc focus on the effectiveness of physics-informed neural networks in\n                        predicting outcomes of physical systems and discovering hidden physics from noisy data. We will\n                         also identify and analyze a fundamental mode of failure of such approaches that is related to numerical\n                          stiffness leading t",
+      "status": "ok",
+      "error": "",
+      "review_note": "Candidates only. Confirm against the article itself or a trusted bibliographic record."
+    },
+    {
+      "filename": "Wicaksana_2022_AWS_ARIMA_MLP.pdf",
+      "relative_path": "Wicaksana_2022_AWS_ARIMA_MLP.pdf",
+      "pdf_metadata_title": "Paper Title (use style: paper title)",
+      "pdf_metadata_author": "IEEE",
+      "pdf_metadata_subject": "",
+      "pdf_metadata_keywords": "",
+      "doi_candidates": [],
+      "year_candidates_with_context": [
+        {
+          "year": "2085",
+          "context": "ISSN 2085-4552 Air Temperature Sensor Estimation on Automatic Weather Station U"
+        },
+        {
+          "year": "2022",
+          "context": "tarari@gmail.com Accepted 05 November 2022 Approved 26 November 2022 Abstract— Surf"
+        },
+        {
+          "year": "2022",
+          "context": "ted 05 November 2022 Approved 26 November 2022 Abstract— Surface meteorological quantities are now open air environme"
+        },
+        {
+          "year": "2022",
+          "context": "Air temperature sensor of AWS is calibrated Serang data in August of 2022 period is segmented into"
+        },
+        {
+          "year": "2007",
+          "context": "48 of RMSE, 0.0260C for MAE, order to minimize loss data. Smith et.al. (2007), have 5% of MAPE and 4.83% of SMAPE. Overall, ARIMA designed hourly"
+        },
+        {
+          "year": "2016",
+          "context": "cedo- (World Meteorological Organization) accuracy Sanz et.al. (2016) forecast monthly temperature in New requirements for air temperature meas"
+        },
+        {
+          "year": "2020",
+          "context": "(PDO) as model inputs [5]. Then, Rahayu et.al. (2020) designed daily temp"
+        },
+        {
+          "year": "2013",
+          "context": "Neural Network (RNN) and Long-Short Term Memory Since 2013, Meteorology Climatology and (LSTM) with air temperature, relative hu"
+        },
+        {
+          "year": "2021",
+          "context": "tomatic Tran et.al. (2021) has reviewed air temperatureWeather Station is a digital mete"
+        },
+        {
+          "year": "2022",
+          "context": "Ultimatics : Jurnal Teknik Informatika, Vol. 14, No. 2 | December 2022 103 ISSN 2085-4552 Integral Moving Average (ARIMA) model for future b"
+        },
+        {
+          "year": "2085",
+          "context": "tics : Jurnal Teknik Informatika, Vol. 14, No. 2 | December 2022 103 ISSN 2085-4552 Integral Moving Average (ARIMA) model for future by using multiva"
+        },
+        {
+          "year": "2022",
+          "context": "(1 −θ1B−. . . −θpBp) 2022 period. The parameter includes minutely air (1 −B)dYt = μ +"
+        },
+        {
+          "year": "2022",
+          "context": "om errors. Value of p,d,q are TABLE I. RAW DATA OF AWS SERANG IN AUGUST 2022 ARIMA number models where p as auto regression"
+        },
+        {
+          "year": "2022",
+          "context": "or linear and stationary time 1 - 22 August of 2022 23 - 31 August of 2022 series data. It also"
+        },
+        {
+          "year": "2022",
+          "context": "1 - 22 August of 2022 23 - 31 August of 2022 series data. It also widely used for hydro-climatology parameters [8]. Ho"
+        },
+        {
+          "year": "2022",
+          "context": "s 104 Ultimatics : Jurnal Teknik Informatika, Vol. 14, No. 2 | December 2022 ISSN 2085-4552"
+        },
+        {
+          "year": "2085",
+          "context": "December 2022 ISSN 2085-4552 80% Training Data"
+        },
+        {
+          "year": "2022",
+          "context": "𝑚 (8) 1 - 25 August of 2022 26 - 31 August of 2022 ∑ 𝑖="
+        },
+        {
+          "year": "2022",
+          "context": "1 - 25 August of 2022 26 - 31 August of 2022 ∑ 𝑖=1(𝑌̅ −𝑌𝑖)2 Fig. 2. Second scenario of s"
+        },
+        {
+          "year": "2022",
+          "context": "i=1 1 - 28 August of 2022 29 - 31 August of 2022"
+        }
+      ],
+      "first_page_preview": "                                                       ISSN 2085-4552\n\n    Air Temperature Sensor Estimation on\nAutomatic Weather Station Using ARIMA and\n            MLP\n\n  Haryas Subyantara Wicaksana1, Naufal Ananda2, Irvan Budiawan3, Bayu Santoso4, Roy Handoko5,\n                       Asep Irwan Maulana6, Suciarti7, Ari Utoro8\n                   1,2,3,4,5 Faculty of Industrial Technology, Institut Teknologi Bandung, Bandung, Indonesia\n                    6,7,8 Center of Instrumentation, Calibration and Engineering, BMKG, Jakarta, Indonesia\n                     3 Faculty of Engineering, Jenderal Achmad Yani University, Cimahi, Indonesia\n        1haryas.wicaksana@bmkg.go.id, 2naufal.ananda17@gmail.com, 3budiawan.irvan@gmail.com,\n       4bayusantos003@gmail.com, 5rhandk@gmail.com, 6aimmdo@gmail.com, 7cafeinku@gmail.com,\n                                         8utarari@gmail.com\n\n                                    Accepted 05 November 2022\n                                 Approved 26 November 2022\n\nAbstract— Surface meteorological quantities are now    open air environment. Such shield covers the sensor\nmeasured by Automatic Weather Station (AWS). AWS    material from solar direct radiation [2]. This parameter\nSerang records weather parameters minutely in Banten     is  measured by  air  temperature  sensor  of AWS\nProvince of Indonesia. Air temperature sensor  is one                                                        minutely, hourly and daily. The sensor  is installed\ninstrument of this system. This study aims to design an\n                                                            inside an enclosure within relative humidity sensor 1,2air temperature sensor estimator model using ARIMA\n                                                     meters of height above ground.and Artificial Neural Network (ANN) as solution for\navoiding loss data. Air temperature sensor on AWS       Air  temperature  sensor  of AWS  is  calibrated\nSerang data in August of 2022 period is segmented into                                                       annually by field verification procedure. It is compared\ntraining,  validating and  testing  sections. Based on\n                                                             to reference portable AWS [3]. Nonetheless, the sensorcriterion calculation, ARIMA  (1,1,5)  is simulated.  It\n                                                     has potential failure during operational time due toobtains not more than 0.12 of RMSE, 0.052",
       "status": "ok",
       "error": "",
       "review_note": "Candidates only. Confirm against the article itself or a trusted bibliographic record."

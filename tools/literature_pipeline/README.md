@@ -86,3 +86,30 @@ Prefer the existing uv environment without syncing packages:
 Read 00_Control/CLI_REFERENCE.md and 00_Control/LOCAL_VALIDATION_RUNBOOK.md before importing the real corpus. The audit is read-only and must run before DB import. DB import indexes quality-pass pages by default and skips review-required content. Do not rerun extraction.
 
 Source PDFs, extracted JSONL, SQLite, reports, evidence, drafts and generated DOCX files are local working data. Do not commit them.
+
+## Evidence candidate extraction
+
+After a fresh Curator report has been produced and the SQLite database already contains the corresponding page text, run the candidate-discovery pass:
+
+```powershell
+uv run --no-sync python scripts/evidence_candidate_extractor.py --curator-report "..\..\01_Literature\index\journal_curation_report_YYYYMMDD_HHMMSS.xml" --workers 2
+```
+
+The default profile is `config/evidence_profile_aws_soft_sensor_v1.json`. It searches the existing SQLite page text for soft-sensor architecture, sensor fault diagnosis, meteorological temperature estimation, psychrometrics, physics-informed learning, evaluation methodology, numerical results, and limitations/uncertainty.
+
+Outputs are written under `01_Literature/evidence/candidates/` as JSONL, CSV, a summary JSON, and a per-source checkpoint JSONL. To resume an interrupted run, use the same checkpoint path:
+
+```powershell
+uv run --no-sync python scripts/evidence_candidate_extractor.py --curator-report "..\..\01_Literature\index\journal_curation_report_YYYYMMDD_HHMMSS.xml" --resume-from-checkpoint "C:\path\to\evidence_candidates_YYYYMMDD_HHMMSS_checkpoint.jsonl" --workers 2
+```
+
+The extractor selects Curator `PASS` + `YearPass=true` journal records, matches them to SQLite by full SHA-256 where the report provides it, and requires source quality `pass` by default. Review-required sources need the explicit `--include-review-required` option. Non-journal sources need `--include-non-journal`.
+
+This is deterministic lexical candidate discovery, not automated academic verification or LLM synthesis. It does not re-extract PDFs, write to SQLite, or change verification states. Candidates retain exact source/page provenance and remain `unverified`; inspect the original PDF before promoting anything through `evidence-add`.
+
+## Scopus resolver
+
+The report-only Scimago resolver lives in `02_Code/Journal Curator/resolve_unranked.py`. It consumes an existing Curator XML report and only selects journal records with `YearPass=true` and `ScimagoQuartile=UNRANKED`. It does not re-open PDFs, re-run metadata enrichment, extract visuals, change the source report, or update `manual_overrides.csv`.
+
+See `02_Code/Journal Curator/README.md` for credentials, API diagnostics, and the command.
+
